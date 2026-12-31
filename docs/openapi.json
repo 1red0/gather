@@ -676,6 +676,34 @@
         ],
         "additionalProperties": false
       },
+      "addedTasks": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "added",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "apiDefinition": {
         "type": "object",
         "propertyNames": {
@@ -3979,6 +4007,46 @@
         },
         "additionalProperties": false
       },
+      "firstSteps": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "date",
+                "restaurant",
+                "guests",
+                "partner",
+                "invitation",
+                "tasks"
+              ]
+            }
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "The couple put the list away."
+          }
+        },
+        "required": [
+          "done",
+          "hidden"
+        ],
+        "additionalProperties": false
+      },
+      "firstStepsSchema": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hidden"
+        ],
+        "additionalProperties": false
+      },
       "foundExchangeRate": {
         "anyOf": [
           {
@@ -4149,7 +4217,14 @@
             ]
           },
           "gift_amount": {
-            "description": "In RON.",
+            "description": "The lei they gave.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "gift_amount_eur": {
+            "description": "The euros they gave, besides the lei.",
             "type": [
               "number",
               "null"
@@ -4276,6 +4351,7 @@
           "table_id",
           "menu_type",
           "gift_amount",
+          "gift_amount_eur",
           "rsvp_token",
           "rsvp_responded_at",
           "rsvp_by_link",
@@ -4369,6 +4445,18 @@
             ]
           },
           "gift_amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gift_amount_eur": {
             "anyOf": [
               {
                 "type": "number",
@@ -4743,6 +4831,18 @@
             ]
           },
           "gift_amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gift_amount_eur": {
             "anyOf": [
               {
                 "type": "number",
@@ -7040,7 +7140,14 @@
                   ]
                 },
                 "gift_amount": {
-                  "description": "In RON.",
+                  "description": "The lei they gave.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gift_amount_eur": {
+                  "description": "The euros they gave, besides the lei.",
                   "type": [
                     "number",
                     "null"
@@ -7167,6 +7274,7 @@
                 "table_id",
                 "menu_type",
                 "gift_amount",
+                "gift_amount_eur",
                 "rsvp_token",
                 "rsvp_responded_at",
                 "rsvp_by_link",
@@ -10798,6 +10906,33 @@
         ],
         "additionalProperties": false
       },
+      "savedFirstSteps": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean",
+            "description": "The couple put the list away."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "hidden",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "savedInvitation": {
         "type": "object",
         "properties": {
@@ -11922,6 +12057,60 @@
         },
         "required": [
           "title"
+        ],
+        "additionalProperties": false
+      },
+      "tasksCreateSchema": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "due_date": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "done": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tasks"
         ],
         "additionalProperties": false
       },
@@ -16172,6 +16361,109 @@
         }
       }
     },
+    "/api/v1/first-steps": {
+      "get": {
+        "operationId": "getFirstSteps",
+        "summary": "Get which first steps of a new wedding are done",
+        "description": "",
+        "tags": [
+          "Event"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/firstSteps"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setFirstSteps",
+        "summary": "Hide the list of first steps, or show it again",
+        "description": "",
+        "tags": [
+          "Event"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/firstStepsSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedFirstSteps"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
     "/api/v1/event/ceremony-guests": {
       "put": {
         "operationId": "setCeremonyGuests",
@@ -16898,7 +17190,7 @@
       "patch": {
         "operationId": "updateGuest",
         "summary": "Change a guest",
-        "description": "Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount` and `notes` can be emptied with null.\nA guest and their plus-one bring at most 10 children together. A godparent who becomes an ordinary guest loses the\nseat at the wedding party's table, and both go on with `rsvp_status` (\"pending\" when left out).",
+        "description": "Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount`, `gift_amount_eur` and `notes` can be\nemptied with null.\nA guest and their plus-one bring at most 10 children together. A godparent who becomes an ordinary guest loses the\nseat at the wedding party's table, and both go on with `rsvp_status` (\"pending\" when left out).",
         "tags": [
           "Guests"
         ],
@@ -23332,6 +23624,76 @@
                 }
               }
             }
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/many": {
+      "post": {
+        "operationId": "createTasks",
+        "summary": "Add several tasks at once",
+        "description": "They are one change in the history.",
+        "tags": [
+          "Tasks"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tasksCreateSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/addedTasks"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
           },
           "409": {
             "$ref": "#/components/responses/409"

@@ -40,6 +40,7 @@ export const guestCreateSchema = z
     table_id: optionalId,
     menu_type: z.enum(MENU_TYPES),
     gift_amount: optionalMoney,
+    gift_amount_eur: optionalMoney,
     /** Left out: the couple and godparents attend, others don't. */
     attends_church: z.boolean().optional(),
     attends_city_hall: z.boolean().optional(),
@@ -68,6 +69,7 @@ export const guestUpdateSchema = z.strictObject({
   table_id: z.number().int().positive().nullish(),
   menu_type: z.enum(MENU_TYPES).nullish(),
   gift_amount: money.nullish(),
+  gift_amount_eur: money.nullish(),
   attends_church: z.boolean().optional(),
   attends_city_hall: z.boolean().optional(),
   children_count: childrenCount.optional(),
