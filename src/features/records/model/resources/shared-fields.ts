@@ -13,6 +13,13 @@ export const bookingField: FieldConfig = {
   hint: "Only what is booked counts in the budget. Add every offer you get, to compare them.",
 };
 
+/** Who it is from and how to reach them: the same on every vendor's form. */
+export const contactFields: FieldConfig[] = [
+  { name: "vendor_name", label: "Supplier's name", wide: true },
+  { name: "contact_phone", label: "Contact phone", kind: "tel" },
+  { name: "contact_email", label: "Contact email", kind: "email" },
+];
+
 /** The currency a venue, vendor or item is priced and paid in; asked before its prices. */
 export const currencyField: FieldConfig = {
   name: "currency",
