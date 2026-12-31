@@ -8,32 +8,37 @@ import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
 
+import { createPortal } from "react-dom";
+
+import { useFullScreen } from "../../hooks/useFullScreen";
 import { usePlanControls } from "../../hooks/usePlanControls";
 import { usePhoneView } from "../../hooks/usePhoneView";
-import { usePlanSpace } from "../../hooks/usePlanSpace";
-import { usePlanZoom } from "../../hooks/usePlanZoom";
+import { usePlanLook } from "../../hooks/usePlanLook";
+import { isPhone } from "../../hooks/usePlanSpace";
 import { useRoomChanges } from "../../hooks/useRoomChanges";
 import { seatByTap } from "../../hooks/seat-by-tap";
-import { useRoomLayout } from "../../hooks/useRoomLayout";
 import type { LoadedSeating } from "../../hooks/useSeating";
 import { useSelectedItem, type ShownOnPlan } from "../../hooks/useSelectedItem";
 import type { ChangeRoom } from "../../hooks/useTableSpots";
 import type { Moving } from "../../model/room/items";
-import { planBounds } from "../../model/room/room-size";
 import { placeText, problemTexts } from "../../model/room/spoken";
 import type { PlanFeature, RoomPlanData } from "../../model/room/types";
-import { planView } from "../../model/room/view";
-import { ArrangeDialog } from "./arrange/ArrangeDialog";
+import { ArrangeDialog, type ArrangeProps } from "./arrange/ArrangeDialog";
 import { ArrangeOnPlan } from "./arrange/ArrangeOnPlan";
+import { classes } from "./ItemOnPlan";
 import { PlanDrawing } from "./PlanDrawing";
 import { RoomHint, RoomStatus, RoomVoice } from "./RoomNotes";
 import { RoomProblems } from "./RoomProblems";
 import { RoomToolbar } from "./RoomToolbar";
 import { SelectedPanel } from "./SelectedPanel";
 
+type DropFirst<T extends unknown[]> = T extends [unknown, ...infer Rest] ? Rest : never;
+
 interface RoomPlanProps {
   seating: LoadedSeating;
   show: ShownOnPlan;
+  /** Where a computer shows the panel of what is selected: over the list of guests, not over the plan. */
+  side: HTMLElement | null;
   onEditTable: (table: SeatingTable) => void;
 }
 
@@ -55,9 +60,18 @@ export function RoomPlan(props: RoomPlanProps) {
   return <OpenRoomPlan {...props} data={data} changeRoom={(change) => setData((now) => now && change(now))} />;
 }
 
+/** On a phone the plan itself shows the layouts to choose from; a computer has a window. */
+const Arranging = ({ onPlan, ...arranging }: ArrangeProps & { onPlan: boolean }) =>
+  onPlan ? <ArrangeOnPlan {...arranging} /> : <ArrangeDialog {...arranging} />;
+
+/** What a screen reader says while the keyboard moves something. */
+const spokenMove = (moving: Moving | null, ...where: DropFirst<Parameters<typeof problemTexts>>): string =>
+  moving ? [placeText(moving.at), ...problemTexts(moving, ...where)].join(", ") : "";
+
 function OpenRoomPlan({
   seating,
   show,
+  side,
   onEditTable,
   data,
   changeRoom,
@@ -70,12 +84,9 @@ function OpenRoomPlan({
   const panel = useRef<HTMLElement>(null);
   const [isArranging, setIsArranging] = useState(false);
   const [moving, setMoving] = useState<Moving | null>(null);
-  const zooming = usePlanZoom(svg, canvas);
-  const space = usePlanSpace(canvas);
-  const layout = useRoomLayout(data, tables, moving);
+  const { isFull, toggleFull } = useFullScreen(isArranging && isPhone());
+  const { zooming, space, layout, view } = usePlanLook(svg, canvas, { tables, data, moving, isFull });
   const { room, positions, spots, resting } = layout;
-  // The edges stay where they are while something moves.
-  const view = planView(planBounds(tables, spots, resting.features, room), room, zooming.zoom, space);
   const changes = useRoomChanges(seating, data, layout, changeRoom);
   const selection = useSelectedItem(svg, panel, show);
   const named = { tables, features: data.features };
@@ -86,36 +97,57 @@ function OpenRoomPlan({
       selection.clear();
       svg.current?.focus({ preventScroll: true });
     });
-  const { controls, handlers, isMovingByKeys } = usePlanControls(svg, canEdit, seatByTap(seating, selection), {
-    ...named,
-    room,
-    positions,
-    moving,
-    onMoving: setMoving,
-    onMoved: changes.move,
-    onRemove: ({ id }) => {
-      const feature = data.features.find((one) => one.id === id);
-      if (feature) remove(feature);
+  const { controls, handlers, isMovingByKeys } = usePlanControls(
+    { svg, canvas },
+    canEdit,
+    seatByTap(seating, selection),
+    {
+      ...named,
+      room,
+      positions,
+      moving,
+      onMoving: setMoving,
+      onMoved: changes.move,
+      onRemove: ({ id }) => {
+        const feature = data.features.find((one) => one.id === id);
+        if (feature) remove(feature);
+      },
     },
-  });
+  );
 
   usePhoneView(plan, canvas, show, seating.selected);
 
-  const saying =
-    moving && isMovingByKeys ? [placeText(moving.at), ...problemTexts(moving, layout.problems, named)].join(", ") : "";
-  const arranging = isArranging && {
-    seating,
-    layout,
-    selected: selection.selected,
-    changes,
-    onClose: () => setIsArranging(false),
-  };
+  const saying = spokenMove(isMovingByKeys ? moving : null, layout.problems, named);
   // Hidden, not gone, while a phone shows the layouts in its place: it keeps its zoom and its listeners.
   const isCovered = isArranging && space.phone;
+  const isBeside = !space.phone && !isFull;
+  const details = (
+    <SelectedPanel
+      selected={selection.selected}
+      seating={seating}
+      features={data.features}
+      spots={spots}
+      room={room}
+      canEdit={canEdit}
+      changes={changes}
+      onEditTable={onEditTable}
+      onRemove={remove}
+      frame={{ panelRef: panel, onClose: selection.clear }}
+    />
+  );
   return (
     <>
-      {arranging && (space.phone ? <ArrangeOnPlan {...arranging} /> : <ArrangeDialog {...arranging} />)}
-      <div className="room-plan" ref={plan} hidden={isCovered}>
+      {isArranging && (
+        <Arranging
+          onPlan={space.phone}
+          seating={seating}
+          layout={layout}
+          selected={selection.selected}
+          changes={changes}
+          onClose={() => setIsArranging(false)}
+        />
+      )}
+      <div className={classes({ "room-plan": true, "is-full": isFull })} ref={plan} hidden={isCovered}>
         <RoomToolbar
           canEdit={canEdit}
           room={room}
@@ -123,11 +155,12 @@ function OpenRoomPlan({
           onArrange={() => setIsArranging(true)}
           changes={changes}
           onAdded={({ id }) => selection.open({ type: "feature", id })}
+          isFull={isFull}
+          toggleFull={toggleFull}
           {...zooming}
         />
-        <RoomStatus layout={layout} sizeIsSaved={data.saved} canEdit={canEdit} />
         <div className="room-stage">
-          <div className="room-canvas" ref={canvas}>
+          <div className={classes({ "room-canvas": true, "is-zoomed": zooming.zoom > 1 })} ref={canvas}>
             <PlanDrawing
               svg={svg}
               seating={seating}
@@ -138,19 +171,9 @@ function OpenRoomPlan({
               handlers={handlers}
             />
           </div>
-          <SelectedPanel
-            selected={selection.selected}
-            seating={seating}
-            features={data.features}
-            spots={spots}
-            room={room}
-            canEdit={canEdit}
-            changes={changes}
-            onEditTable={onEditTable}
-            onRemove={remove}
-            frame={{ left: selection.panelLeft, panelRef: panel, onClose: selection.clear }}
-          />
+          {side && isBeside ? createPortal(details, side) : details}
         </div>
+        <RoomStatus layout={layout} sizeIsSaved={data.saved} canEdit={canEdit} />
         {canEdit && <RoomProblems {...resting} named={named} onShow={selection.open} />}
         {!selection.selected && <RoomHint canEdit={canEdit} />}
         <RoomVoice canEdit={canEdit} saying={saying} />
