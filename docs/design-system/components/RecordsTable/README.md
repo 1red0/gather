@@ -15,6 +15,8 @@ Every resource list: a `list-frame` card holding a table with 44px uppercase 12p
 - Payment: a badge ("Neplătit", "500,00 RON plătit" in amber, "Plătit" in green); until it is paid in full, "Rămas de plată: 1.500,00 RON" sits under it at 12px/600 in `text`, then the due date in `muted`.
 - A venue's email, phone and website each start with a 16px icon in `icon-leaf` (mail, phone, web), as they have no labels.
 - The tag with a guest's children and their menus wraps on two lines rather than widen the list.
+- On phones a guest is one short card: the name, the answer and a 44px arrow ("Mai multe despre …", `aria-expanded`) that unfolds the rest. A vendor's card has its name in bold at the top and its kind as a badge.
+- Payments on the Budget page, on phones: two lines without labels. The name at 650 and what is left on the first; the date in `muted` (late in `danger`) and "Am plătit" on the second. A tap anywhere else opens the item's payments. Under them "Arată și 4 cheltuieli plătite", full width.
 - RSVP is an inline select tinted by its answer.
 
 Source: `src/features/records/ui/list/RecordsTable.tsx`, `RecordRow.tsx`, `list.css`, `src/shared/styles/tables.css`, `src/features/guests/ui/picked/`.

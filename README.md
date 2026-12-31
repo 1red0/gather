@@ -27,7 +27,9 @@ the ceremonies and the reception, seating, vendors, budget and PDF exports.
 It is built with Next.js 16 and React 19, has a JSON API under `/api/v1`, and
 runs on **SQLite** locally or **PostgreSQL** in production.
 
-Every page works on a phone and has a light and a dark theme.
+Every page works on a phone and has a light and a dark theme. There a guest is one
+short row that a tap unfolds, the add button floats in reach of a thumb, and
+downloads are behind the ⋯ button.
 The interface is in Romanian by default, with an RO/EN switch in the sidebar, on
 the sign-in page and on RSVP links (remembered in a cookie).
 
@@ -304,6 +306,11 @@ picked, and after adding the first of its type it asks whether it is the one.
 With a ceremony held at a restaurant, no church (or City Hall) counts, and the
 restaurant's menus count only if the party is there too. Money already paid to a venue that isn't picked still
 counts as spent.
+
+The Budget page starts with what is paid, what is left and the next payment. An
+item opens its payments right there. On phones a payment takes two lines, and
+what is paid, the comparison and the calculations stay folded until asked for.
+A list longer than 25 comes in pages.
 
 A **total budget** can be set for the whole wedding, in RON or EUR. The page
 then shows it next to the two figures, with what the estimate leaves of it or by

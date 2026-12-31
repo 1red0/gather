@@ -11,6 +11,7 @@ The main action control: primary (`forest` ground, `on-forest` text), secondary 
 - Icons inside buttons are 16px line drawings in the text colour; on primary they turn lime.
 - **Google** ("Continuă cu Google", "Leagă contul Google"): a secondary button with Google's four-colour G (`.google-mark`, 18px) before the label. The mark is the only drawing whose colours aren't tokens, because Google asks for its own; never redraw, recolour or put it on a primary button. On the sign-in and sign-up cards it is full width and 48px tall (`.login-google`).
 - Labels: verb first, sentence case, Romanian by default (English via the RO/EN switch).
-- Phones: page buttons stretch to share the row in equal columns (`minmax(0, 1fr)`, so one label can't widen the row); under 380px they stack.
+- Phones, in a page's heading: the add button floats as a 56px `forest` circle with a lime `+`, 16px from the right and 14px above the tab bar, its label for screen readers only (`.button-add`). Downloads and the other secondary actions go in a small panel behind a 44px ⋯ circle (`.more-actions`), and the heading drops its eyebrow and description.
+- Phones, elsewhere: page buttons stretch to share the row in equal columns (`minmax(0, 1fr)`, so one label can't widen the row); under 380px they stack.
 
-Classes: `.button` + `.button-primary | .button-secondary | .button-quiet`. Source: `src/shared/styles/buttons.css`.
+Classes: `.button` + `.button-primary | .button-secondary | .button-quiet`. Source: `src/shared/styles/buttons.css`, `more-actions.css`, `src/shared/ui/MoreActions.tsx`.
