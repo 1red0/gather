@@ -371,6 +371,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .party-chip.is-selected::after { content: "✓"; position: absolute; top: 8px; right: 10px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; color: var(--lime); background: var(--forest); font-size: 12px; font-weight: 800; }
 .party-name { color: var(--ink); font-size: 14px; font-weight: 600; }
 .party-chip.is-declined .party-name { color: var(--muted); text-decoration: line-through; }
+.guest-diet { display: block; overflow-wrap: anywhere; color: var(--tint-clay-ink); font-size: var(--text-small, 13px); font-weight: 600; }
 .seated-matches button { width: 100%; min-height: 44px; display: grid; gap: 2px; padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); text-align: left; }
 .missing-table { display: grid; justify-items: start; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm); color: var(--tint-amber-ink); background: var(--tint-amber); }
 .tag-declined { color: var(--tint-clay-ink); background: var(--tint-clay); }
