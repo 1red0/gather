@@ -60,6 +60,11 @@ export function Safety({ google }: { google: boolean }) {
         )}
         <p>
           {t(
+            "When the couple sends an invitation with WhatsApp, WhatsApp receives the guest's phone number, if the couple wrote it down, and the message with the link, and handles them under its own privacy policy.",
+          )}
+        </p>
+        <p>
+          {t(
             "These are American companies, so some data can reach the United States. It is then protected by the EU-U.S. Data Privacy Framework or by the European Commission's standard contractual clauses.",
           )}
         </p>

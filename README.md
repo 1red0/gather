@@ -115,8 +115,14 @@ each family with their children and menus, and exports to PDF or CSV.
 
 ### RSVP links
 
-Each invitation gets a private link (one click copies it) that the guest opens
-without an account. It greets them by name, shows the date, time and map link
+Each invitation gets a private link that the guest opens without an account. The
+link button on the guest list opens a message that is ready to send, in Romanian or
+English: on WhatsApp, in the guest's own chat when their phone number is on the list;
+with the phone's share button; or copied, with or without the words. What you change in it is there
+for the next guests too, until you leave the page. The **Invitation** page lists who still
+has to be sent theirs, who has it and who answered (also those whose answer you
+noted), each pair once. A guest counts as sent once their link was made.
+ It greets them by name, shows the date, time and map link
 of every venue they are invited to, and lets them:
 
 - answer yes or no: one no declines everything, and after a yes they answer for
@@ -133,8 +139,14 @@ Sent before everything is answered, the form goes to the first question that is
 missing and marks it. It doesn't ask who of them goes to which place: a hint says
 to write that in the message.
 
+On the same page you choose what RSVP links open with. Write your names and,
+if you want, a few words; then tap one of the eleven drawings to watch it as
+one guest or as two get it, see the form that follows (nothing is sent from
+there), and choose it. "No invitation" (the default)
+opens the form directly. It can be undone.
+
 Before the form, the link can open with an animated invitation the couple picks
-in Settings: their names, the date, a greeting and a short message, in one of
+on the Invitation page: their names, the date, a greeting and a short message, in one of
 eleven drawings. The guest taps on to the form, and can watch it again from there.
 The form
 and the thank-you carry on the same drawing: the cats sit on their edge, or
@@ -208,8 +220,10 @@ column in the CSV.
 
 The **room plan** shows the tables in the room, seen from above, drawn to scale
 from their seats (round by default, the wedding party at a long table facing
-the room). Drag tables to move them (on a phone, hold one until it lifts; two
-fingers zoom), or use the keyboard: the arrows go from table to table, Space
+the room). It moves like a map: drag the empty floor to look around, zoom with two
+fingers or with Ctrl and the mouse wheel, and give it the whole screen with one
+button (a phone turned on its side does so by itself). It opens where you left it.
+Drag tables to move them (on a phone, hold one until it lifts), or use the keyboard: the arrows go from table to table, Space
 picks one up and puts it down. Turn long tables,
 switch a table between round and long, and drop guests from the list onto a
 table. Set the room's size and add the dance floor, stage, DJ, bar, buffet, cake
@@ -446,7 +460,7 @@ the role to another account; it can't be left with nobody.
 ### Settings
 
 In groups: the wedding's own (colours, the app's look,
-lettering and material, the guests' invitation and, for admins, its storage) for those who can edit, then what each person sets for
+lettering and material and, for admins, its storage) for those who can edit, then what each person sets for
 themselves, view-only accounts included, and last what only the master account sets:
 
 - **Appearance:** System (the default, follows the phone's or computer's light or
@@ -470,11 +484,6 @@ themselves, view-only accounts included, and last what only the master account s
 - **The app's material:** smooth, or a soft watercolour paper painted in the
   palette's own colours, with any look. On screens only, not in the PDFs. Saved
   and undone like the look.
-- **Your guests' invitation:** what RSVP links open with. Write your names and,
-  if you want, a few words; then tap one of the eleven drawings to watch it as
-  one guest or as two get it, see the form that follows (nothing is sent from
-  there), and choose it. "No invitation" (the default)
-  opens the form directly. It can be undone.
 - **Email:** add or change yours. Nothing is sent to it; it only keeps a second
   account from being made with it (see [Emails](#emails)). With a Google account
   linked it is that one's and can't be changed here.

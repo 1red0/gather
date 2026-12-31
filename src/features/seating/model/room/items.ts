@@ -15,7 +15,11 @@ export interface Item {
 export const isLocked = ({ plan_locked }: Pick<PlanTable, "plan_locked">): boolean => Boolean(plan_locked);
 
 /** An item on its way, and where it is now (saved when let go). */
-export type Moving = Item & { at: Point };
+export type Moving = Item & {
+  at: Point;
+  /** A finger hides what it drags. */
+  byFinger?: boolean;
+};
 
 export const isSame = (a: Item | null, b: Item | null): boolean => a?.type === b?.type && a?.id === b?.id;
 

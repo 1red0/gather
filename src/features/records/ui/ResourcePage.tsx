@@ -7,7 +7,7 @@ import { EraseGuestDialog } from "@/features/guests/ui/EraseGuestDialog";
 import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPdfButton";
 import { ImportGuestsButton } from "@/features/guests/ui/import/ImportGuestsButton";
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
-import { RsvpLinkDialog } from "@/features/guests/ui/RsvpLinkDialog";
+import { SendInvitationDialog } from "@/features/guests/ui/invitations/SendInvitationDialog";
 import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
@@ -17,6 +17,7 @@ import { ListPages } from "@/shared/ui/ListPages";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { usePlanner } from "@/shared/ui/PlannerContext";
+import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 import { useToast } from "@/shared/ui/Toast";
 
@@ -60,6 +61,11 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
       <div className="heading-actions">
         {isGuests && <GuestDownloads list={list} />}
         {isGuests && canEdit && <ImportGuestsButton onChanged={list.reloadAll} />}
+        {isGuests && (
+          <PlannerLink className="button button-secondary" href="/invitation">
+            {t("The invitation")}
+          </PlannerLink>
+        )}
         {canEdit && (
           <button className="button button-primary" id="add-button" type="button" onClick={onAdd}>
             <span aria-hidden="true">+</span> {config.phrases.add}
@@ -208,7 +214,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           }}
         />
       )}
-      {links.shown && <RsvpLinkDialog {...links.shown} onClose={links.hideShown} />}
+      {links.shown && <SendInvitationDialog {...links} {...links.shown} onClose={links.close} />}
       {actions.asking && (
         <GuestMessageDialog
           writers={actions.asking.writers}

@@ -234,4 +234,8 @@ export const seating = {
   "{table} can be moved again.": "{table} poate fi mutată din nou.",
   "FOR THE KITCHEN": "PENTRU BUCĂTĂRIE",
   "Allergies and diets": "Alergii și diete",
+  "Floor plan": "Plan",
+  "Edit the plan": "Editează planul",
+  "Full screen": "Tot ecranul",
+  "Leave full screen": "Ieși din tot ecranul",
 };
