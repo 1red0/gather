@@ -1,6 +1,6 @@
 /** Seating one guest after another: the bar that asks for a table stays in reach, and a drop on the plan counts. */
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, ro, uniqueName, showPlan } from "./helpers";
 
 const seatBar = (page: Page) => page.getByRole("region", { name: ro("Seat the selected guest") });
 const chip = (page: Page, name: string) => page.getByRole("button", { name: new RegExp(name) }).first();
@@ -54,7 +54,7 @@ test("seating: a guest dropped on a table of the room plan sits there", async ({
   // Tall enough for the whole plan: a table below the window's edge can't be dropped on.
   await page.setViewportSize({ width: 1280, height: 1600 });
   await page.goto("/seating");
-  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  await showPlan(page);
   const target = page.getByRole("group", { name: ro("Room plan") }).getByRole("button", { name: new RegExp(title) });
   await page.getByRole("searchbox").fill(name);
   await chip(page, name).hover();

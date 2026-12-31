@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useEffectEvent, useState, type RefObject } from "react";
 
 import type { Point } from "../model/room/types";
 import { clampZoom } from "../model/room/view";
-import { onPlan, onScreen } from "./plan-point";
+import { lastView, rememberView } from "./last-view";
+import { onPlan } from "./plan-point";
+import { middleOf, usePlanSpot } from "./usePlanSpot";
 
 /** The point between two fingers, and how far apart they are. */
 function fingers({ touches }: TouchEvent): { middle: Point; apart: number } | null {
@@ -16,42 +18,33 @@ function fingers({ touches }: TouchEvent): { middle: Point; apart: number } | nu
   };
 }
 
-function middleOf(box: HTMLElement | null): Point {
-  const { left, top, width, height } = box?.getBoundingClientRect() ?? { left: 0, top: 0, width: 0, height: 0 };
-  return { x: left + width / 2, y: top + height / 2 };
-}
+/** A notch of a mouse's wheel counts for no more than this; a trackpad sends many small steps. */
+const WHEEL_STEP = 30;
 
-/** Zooming the plan with the buttons or two fingers: what is in the middle, or between the fingers, stays there. */
-export function usePlanZoom(svg: RefObject<SVGSVGElement | null>, box: RefObject<HTMLElement | null>) {
-  const [zoom, setZoom] = useState(1);
-  /** The spot on the plan that stays, and where on the screen. */
-  const kept = useRef<{ spot: Point; at: Point } | null>(null);
-  const latest = useRef(zoom);
+type ZoomAt = (next: number, spot: Point, at: Point) => void;
 
-  useLayoutEffect(() => {
-    latest.current = zoom;
-    if (!kept.current || !box.current) return;
-    const { spot, at } = kept.current;
-    const now = onScreen(svg.current, spot);
-    box.current.scrollBy(now.x - at.x, now.y - at.y);
-    kept.current = null;
-  }, [zoom, svg, box]);
-
+function usePinch(
+  svg: RefObject<SVGSVGElement | null>,
+  box: RefObject<HTMLElement | null>,
+  zoom: number,
+  zoomAt: ZoomAt,
+) {
+  const zoomNow = useEffectEvent(() => zoom);
+  const change = useEffectEvent(zoomAt);
   useEffect(() => {
     const area = box.current;
     if (!area) return;
     let pinch: { spot: Point; apart: number; zoom: number } | null = null;
     const onStart = (event: TouchEvent) => {
       const two = fingers(event);
-      pinch = two && { spot: onPlan(svg.current, two.middle), apart: two.apart, zoom: latest.current };
+      pinch = two && { spot: onPlan(svg.current, two.middle), apart: two.apart, zoom: zoomNow() };
     };
     const onMove = (event: TouchEvent) => {
       const two = fingers(event);
       if (!pinch || !two) return;
       // The plan zooms, not the page.
       event.preventDefault();
-      kept.current = { spot: pinch.spot, at: two.middle };
-      setZoom(clampZoom((pinch.zoom * two.apart) / pinch.apart));
+      change((pinch.zoom * two.apart) / pinch.apart, pinch.spot, two.middle);
     };
     const onEnd = () => (pinch = null);
     area.addEventListener("touchstart", onStart, { passive: true });
@@ -65,13 +58,65 @@ export function usePlanZoom(svg: RefObject<SVGSVGElement | null>, box: RefObject
       area.removeEventListener("touchcancel", onEnd);
     };
   }, [svg, box]);
+}
+
+/** Ctrl with the wheel, which is also what a trackpad's two fingers send. */
+function useWheel(
+  svg: RefObject<SVGSVGElement | null>,
+  box: RefObject<HTMLElement | null>,
+  zoom: number,
+  zoomAt: ZoomAt,
+) {
+  const onWheel = useEffectEvent((event: WheelEvent) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    const step = Math.max(-WHEEL_STEP, Math.min(WHEEL_STEP, event.deltaY));
+    const at = { x: event.clientX, y: event.clientY };
+    zoomAt(zoom * Math.exp(-step / 100), onPlan(svg.current, at), at);
+  });
+  useEffect(() => {
+    const area = box.current;
+    const listener = (event: WheelEvent) => onWheel(event);
+    area?.addEventListener("wheel", listener, { passive: false });
+    return () => area?.removeEventListener("wheel", listener);
+  }, [box]);
+}
+
+/**
+ * Zooming the plan with the buttons, two fingers or Ctrl and the wheel: what is
+ * in the middle, between the fingers or under the pointer stays there. With
+ * `opening` it starts at that zoom and spot, or where this device last left it.
+ */
+export function usePlanZoom(
+  svg: RefObject<SVGSVGElement | null>,
+  box: RefObject<HTMLElement | null>,
+  opening?: { zoom: number; spot: Point | undefined },
+) {
+  const [last] = useState(() => (opening ? lastView() : null));
+  const [chosen, setChosen] = useState(last?.zoom);
+  const zoom = clampZoom(chosen ?? opening?.zoom ?? 1);
+  const keep = usePlanSpot(
+    svg,
+    box,
+    zoom,
+    opening && { first: last?.spot ?? opening.spot, onRest: (spot) => rememberView({ spot }) },
+  );
+
+  const zoomAt: ZoomAt = (wanted, spot, at) => {
+    const next = clampZoom(wanted);
+    if (next === zoom) return;
+    keep(spot, at);
+    setChosen(next);
+    if (opening) rememberView({ zoom: next });
+  };
+  usePinch(svg, box, zoom, zoomAt);
+  useWheel(svg, box, zoom, zoomAt);
 
   return {
     zoom,
     onZoom(next: number) {
       const at = middleOf(box.current);
-      kept.current = { spot: onPlan(svg.current, at), at };
-      setZoom(next);
+      zoomAt(next, onPlan(svg.current, at), at);
     },
   };
 }

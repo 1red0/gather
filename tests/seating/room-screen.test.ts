@@ -11,7 +11,9 @@ import {
 import { featureLabel, tableDrawing } from "@/features/seating/model/room/labels";
 import { featureChanges, itemSizeIn, roomSizeIn } from "@/features/seating/model/room/sizes";
 import type { PlanFeature, PlanTable } from "@/features/seating/model/room/types";
-import { planView } from "@/features/seating/model/room/view";
+import { openingZoom, planView } from "@/features/seating/model/room/view";
+import { tableNear } from "@/features/seating/model/room/walk";
+import { readView } from "@/features/seating/hooks/last-view";
 import { itemAt } from "@/shared/item-at";
 
 const room = { width: 20, length: 14 };
@@ -31,6 +33,36 @@ describe("the room plan on the screen", () => {
     expect(planView(walls, { width: 80, length: 14 }, 1, desk).gridStep).toBe(5);
   });
 
+  it("fills the height it is given, and opens on a phone where a finger can hit a table", () => {
+    expect(planView(walls, room, 1, { ...desk, filled: 300 }).pixels.height).toBeCloseTo(300);
+    const phone = { width: 340, screenHeight: 700, phone: true };
+    const zoom = openingZoom(walls, room, phone, true);
+    expect(planView(walls, room, zoom, phone).pxPerMetre * 1.8).toBeGreaterThan(40);
+    expect(openingZoom(walls, room, phone, false)).toBe(1);
+    expect(openingZoom(walls, room, desk, true)).toBe(1);
+  });
+
+  it("finds the table a finger just missed", () => {
+    const stops = [
+      { type: "table" as const, id: 1, at: { x: 2, y: 2 } },
+      { type: "table" as const, id: 2, at: { x: 6, y: 2 } },
+      { type: "feature" as const, id: 3, at: { x: 4, y: 2 } },
+    ];
+    const near = (x: number) => tableNear({ x, y: 2 }, stops, () => ({ x: 1, y: 1 }), 0.8)?.id;
+    expect(near(3.6)).toBe(1);
+    expect(near(4.4)).toBe(2);
+    expect(near(4)).toBeUndefined();
+  });
+
+  it("remembers how the page was looked at, and reads what older versions stored", () => {
+    expect(readView("plan")).toEqual({ view: "plan", tab: "guests" });
+    expect(readView("list")).toEqual({ view: "list", tab: "guests" });
+    expect(readView(null)).toEqual({ view: "list", tab: "guests" });
+    const last = { view: "plan", tab: "tables", zoom: 2, spot: { x: 3, y: 4 } };
+    expect(readView(JSON.stringify(last))).toEqual(last);
+    expect(readView('{"view":"map","zoom":"big","spot":{"x":1}}')).toEqual({ view: "list", tab: "guests" });
+  });
+
   it("cuts a long name short, and writes none on a wall or an item too thin for it", () => {
     expect(featureLabel(bar, "Bar", 0.2)?.text).toBe("Bar");
     expect(featureLabel(bar, "The groom's favourite whisky corner", 0.5)?.text).toMatch(/^The.*…$/);
@@ -39,12 +71,12 @@ describe("the room plan on the screen", () => {
     expect(featureLabel({ ...bar, width: 1, length: 4 }, "Bar", 0.2)?.sideways).toBe(true);
   });
 
-  it("draws a table big enough for its number, with its chairs around it", () => {
+  it("draws a table as big as it is, with a number that can be read and its chairs around it", () => {
     const texts = { number: "12", count: "3/10" };
     const near = tableDrawing(table(), texts, view);
     expect(near).toMatchObject({ shape: "round", width: 1.8, showsCount: true });
     const far = tableDrawing(table(), texts, { ...view, minLabel: 2, pxPerMetre: 5 });
-    expect(far.width).toBeGreaterThan(1.8);
+    expect(far).toMatchObject({ width: 1.8, textSize: 2 });
     expect(far.showsCount).toBe(false);
     expect(Math.hypot(itemAt(far.chairs, 0).x, itemAt(far.chairs, 0).y)).toBeGreaterThan(far.width / 2);
     // A turned long table leaves only its depth for upright text.
