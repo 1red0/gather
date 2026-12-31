@@ -371,7 +371,7 @@ test("an answer reached with the arrow keys is saved with Enter, not on the way"
   expect(sent).toEqual([]);
   await answer.press("ArrowDown");
   await answer.press("Enter");
-  await expect(page.getByRole("status")).toContainText(ro("RSVP updated for the guest and their plus-one."));
+  await expect(page.getByRole("status")).toContainText(`${name}: Nu vin`);
   expect(sent).toEqual([{ status: "no" }]);
   await expect(answer).toBeFocused();
 });

@@ -63,7 +63,7 @@ test("room plan: nothing moves until a layout is kept, and Undo puts it back", a
   await dialog.getByRole("button", { name: ro("Keep this layout") }).click();
   await expect(dialog).toBeHidden();
   await expect.poll(async () => (await saved()).plan_x).not.toBe(1.07);
-  await page.getByRole("button", { name: ro("Undo") }).click();
+  await page.getByRole("button", { name: ro("Undo"), exact: true }).click();
   await expect.poll(saved).toMatchObject({ plan_x: 1.07, plan_y: 12.93 });
 });
 

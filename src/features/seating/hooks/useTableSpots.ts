@@ -3,7 +3,6 @@
 import { api } from "@/shared/client/api";
 import { failedWith, refusalText } from "@/shared/client/error-text";
 import type { SeatingTable } from "@/shared/domain/records";
-import { useUndoChange } from "@/shared/hooks/useUndo";
 import { useToast } from "@/shared/ui/Toast";
 
 import { offThePlan, withTableChange, type TableChange } from "../model/room/items";
@@ -51,13 +50,12 @@ function isAsSent(answer: Placed, sent: TableChange[], room: Room | undefined): 
  * `off` leave the plan: there is no place for them.
  */
 export function useTableSpots(
-  { tables, setTables, reload }: LoadedSeating,
+  { tables, setTables, reload, steps }: LoadedSeating,
   layout: RoomLayout,
   saved: boolean,
   { changeRoom, queue }: Saving,
 ) {
   const showToast = useToast();
-  const sayUndo = useUndoChange(reload);
 
   /** Puts these rows, by id, in place of those shown. */
   const show = (rows: SeatingTable[]) => {
@@ -93,9 +91,8 @@ export function useTableSpots(
     settle(result.tables);
     if (result.room) changeRoom((data) => ({ ...data, ...result.room, saved: true }));
     const isSaved = ({ id }: TableChange) => result.tables.some((table) => table.id === id);
-    if (changes.some(isSaved)) {
-      if (!queue.justFailed()) sayUndo(message, result.change_id);
-    } else showToast(refusalText({ code: "tableNotFound" }), true);
+    if (changes.some(isSaved)) steps.say(message, result.change_id, queue.justFailed());
+    else showToast(refusalText({ code: "tableNotFound" }), true);
     if (!isAsSent(result, body, room)) queue.afterAll(reload);
   };
 }
