@@ -81,7 +81,7 @@ export function PaymentsEditor({
     onChange([...payments, { key: crypto.randomUUID(), paid_on: today, amount: "", currency, note: "", saved: null }]);
 
   return (
-    <div className="form-field is-wide payments-editor" role="group" aria-labelledby="payments-label" tabIndex={-1}>
+    <div className="form-field is-wide payments-editor" role="group" aria-labelledby="payments-label">
       <span id="payments-label">{label}</span>
       {payments.length > 0 && (
         <ol className="payment-rows">
