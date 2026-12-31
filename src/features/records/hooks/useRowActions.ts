@@ -30,11 +30,11 @@ function answerSaid(guest: Guest, partner: Guest | undefined, status: string): s
   return `${who}: ${enumLabel("rsvp_status", status) ?? status}`;
 }
 
-/** What can be done to a record from its row, without opening it. `keep` holds the rows that change in their place. */
+/** What can be done to a record from its row, without opening it. `keep` holds the rows that change in their place, in a list that is filtered. */
 export function useRowActions(
   config: ResourceConfig,
   { records, reload, reloadAll, showChange }: ResourceList,
-  keep: (ids: number[]) => void,
+  keep?: (ids: number[]) => void,
 ) {
   const { run } = useToastAction();
   const sayUndo = useUndoChange(reloadAll);
@@ -47,7 +47,7 @@ export function useRowActions(
   async function saveRsvp({ guest, status }: NewRsvp, keep_message?: boolean) {
     await api(`/api/v1/guests/${guest.id}/rsvp`, { method: "PATCH", body: { status, keep_message } });
     const partner = findPartner(guest, records as Guest[]);
-    keep(partner ? [guest.id, partner.id] : [guest.id]);
+    keep?.(partner ? [guest.id, partner.id] : [guest.id]);
     sayUndo(answerSaid(guest, partner, status), await findChangeEntry("update", guest.id));
   }
 
@@ -71,7 +71,7 @@ export function useRowActions(
 
   async function toggleTask({ id, title, done }: Task) {
     if (savingId === id) return;
-    keep([id]);
+    keep?.([id]);
     // Tick the box right away; undo the tick if saving fails.
     showChange(id, { done: !done });
     setSavingId(id);

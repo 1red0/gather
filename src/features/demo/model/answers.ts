@@ -45,8 +45,11 @@ type Answer = (store: DemoStore, request: Request) => unknown;
 const listed = (store: DemoStore, name: string, { table }: DemoList) =>
   name === "tables" ? allTables(store) : store.rows[table];
 
-const overview: Answer = (store) =>
-  Object.fromEntries(Object.entries(LISTS).map(([name, list]) => [name, listed(store, name, list)]));
+/** Every list but the wedding day's, which has a page of its own. */
+const overview: Answer = (store) => {
+  const { "day-moments": _own, ...lists } = LISTS;
+  return Object.fromEntries(Object.entries(lists).map(([name, list]) => [name, listed(store, name, list)]));
+};
 
 const saveEventOrCeremony: Answer = (store, { key, body }) =>
   key === "ceremony-guests" ? setCeremony(store, body) : saveEvent(store, body);
