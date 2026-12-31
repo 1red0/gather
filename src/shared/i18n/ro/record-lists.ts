@@ -200,6 +200,12 @@ export const recordLists = {
   "Add each fee the church or City Hall charges, if any. They are added to the budget.":
     "Adaugă fiecare taxă a bisericii sau a primăriei, dacă există. Se adaugă la buget.",
   Prices: "Prețuri",
+  "Notes and files": "Notițe și fișiere",
+  "Other menu prices: vegetarian, children, vendor teams": "Alte prețuri de meniu: vegetarian, copii, echipe furnizori",
+  "Exchange rates, for the amounts in euros": "Cursuri valutare, pentru sumele în euro",
+  "The numbers stayed the same: {before} is now {after}.": "Cifrele au rămas aceleași: {before} e acum {after}.",
+  "At today's rate, {before} makes {converted}.": "La cursul de azi, {before} înseamnă {converted}.",
+  "Convert the amounts": "Transformă sumele",
   "Add expense": "Adaugă cheltuială",
   "Edit expense": "Editează cheltuiala",
   "Expense added.": "Cheltuială adăugată.",
