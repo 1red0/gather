@@ -22,11 +22,13 @@ export const tasks: ResourceConfig = {
     ["done", "Done"],
     ["title", "Task"],
     ["due_date", "Due"],
+    ["assignee", "Who"],
     ["notes", "Notes"],
   ],
   fields: [
     { name: "title", label: "Task", required: true, wide: true },
     { name: "due_date", label: "Due date", kind: "date" },
+    { name: "assignee", label: "Who does it", wide: true, hint: "One person or more, with commas between them." },
     { name: "done", label: "Done", kind: "checkbox", default: false },
     { name: "notes", label: "Notes", kind: "textarea", wide: true },
   ],

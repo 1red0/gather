@@ -154,6 +154,7 @@ export const task = z.strictObject({
   id,
   title: z.string(),
   due_date: day.nullable(),
+  assignee: text,
   done: z.boolean(),
   notes: text,
 }) satisfies z.ZodType<Selectable<TasksTable>>;

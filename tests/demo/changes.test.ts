@@ -84,7 +84,12 @@ describe("changes in the demo", () => {
 
     await send("PUT", "first-steps", { hidden: true });
     await send("PUT", "first-steps", { hidden: false });
-    await send("POST", "tasks/many", { tasks: [{ title: "Lumânări" }, { title: "Flori", due_date: "2099-05-01" }] });
+    await send("POST", "tasks/many", {
+      tasks: [
+        { title: "Lumânări", assignee: "Nașii" },
+        { title: "Flori", due_date: "2099-05-01" },
+      ],
+    });
 
     const table = await send("POST", "tables", { table_type: "guests" });
     await send("PATCH", `guests/${added.id}`, { table_id: table.id });

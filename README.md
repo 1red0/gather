@@ -353,11 +353,11 @@ Separate lists for attire (bride, groom, shared), decor (flowers, lighting,
 tableware, furniture), entertainment (music, objects) and photo/video, each
 with the supplier's name, phone and email, price, payments, due date and notes.
 Tapping a phone number, an email or a website calls, writes or opens it, for
-venues, vendors and guests alike. The to-do list tracks tasks with deadlines, in
-three parts: still to do (by month), late and finished. The dashboard shows what
-is overdue or coming up. "Add the usual list" puts what most couples have to do on
-it, from booking the church to the papers for City Hall, with dates counted back
-from the wedding.
+venues, vendors and guests alike. The to-do list tracks tasks with deadlines and who
+does each one, in three parts: still to do (by month), late and finished. It can show
+only yours, or somebody else's. The dashboard shows what is overdue or coming up.
+"Add the usual list" puts what most couples have to do on it, from booking the church
+to the papers for City Hall, with dates counted back from the wedding.
 
 A new wedding's dashboard starts with its first steps: the date, the restaurant, the
 guests, a link for your partner, the invitation and the to-dos. Each ticks itself off,
@@ -875,7 +875,7 @@ otherwise. Errors look like
 | Accounts | The master account only (403 otherwise). `GET /accounts` (with their `email`, whether `google` is linked, their `weddings`, and their `wedding_limit`, null for the usual one), `PATCH /accounts/{id}` with `email` (null to remove it; 409 while Google is linked) or `wedding_limit` (null for the usual one) or `blocked` (true or false; 409 for the master account; the account then has `blocked_at`), `GET/PUT /accounts/limit` (`limit`: how many weddings an account may usually own), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. `PUT /accounts/{id}/weddings/{weddingId}` (`role`) lets it into a wedding or changes its role there, `DELETE` takes it out; both answer with the account. |
 | Members | Admins only (403 otherwise). `GET /members`, `POST /members` (the master account only; `username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`, `budget?` = `none` or `see`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`, `budget`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password (the master account only). `POST /members/{id}/owner` hands the wedding over (its owner only; 409 when they own as many as they may) and answers with the members. |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
-| Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`). `POST /tasks/many` adds up to 100 (`tasks`) as one change. |
+| Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `assignee`, `done`, `notes`). `POST /tasks/many` adds up to 100 (`tasks`) as one change. |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). `POST /event/move` takes the same plus `move_due_dates` and `ask_again`, and answers with the `change_id` to undo. `GET /first-steps` says which first steps of a new wedding are `done`, and `PUT /first-steps` (`hidden`) puts the list away. |
 | Wedding colours | `GET /palette`, `PUT /palette` (`palette`: `green` \| `blue` \| `red` \| `orange`). `PUT` also returns `change_id`, the history entry to undo it by (null when nothing changed). |
 | App look | `GET /look`, `PUT /look` (`look`: `vine-numbers` \| `vine` \| `leaves` \| `numbers` \| `save-the-date` \| `plain`). `PUT` also returns `change_id`, as above. |

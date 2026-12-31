@@ -34,6 +34,13 @@ describe("a list in the address", () => {
     expect(address).toBe("?rsvp_status=no#search=Pop");
   });
 
+  it("keeps whose tasks are shown after the # too", () => {
+    const tasks = resource("tasks");
+    const shown = { choice: { ...EVERYTHING, filters: { assignee: "is:ana" } }, page: 1 };
+    expect(addressOf(shown, tasks)).toBe("#assignee=is%3Aana");
+    expect(listIn("#assignee=is%3Aana", tasks)).toEqual(shown);
+  });
+
   it("leaves out what the list doesn't have", () => {
     expect(listIn("?colour=red&sort=-salary&page=-2", guests)).toEqual({ choice: EVERYTHING, page: 1 });
   });

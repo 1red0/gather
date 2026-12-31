@@ -3,17 +3,18 @@ import { dayFromNow, demoWeddingDay } from "../dates";
 import type { WeddingWriter } from "./writer";
 
 export function addTasks({ add, say }: WeddingWriter): void {
-  for (const [ro, en, days, done] of [
-    ["Alege meniul cu restaurantul", "Choose the menu with the restaurant", 11, false],
-    ["Plătește restul la formație", "Pay the band the rest", -3, false],
-    ["Trimite linkurile de invitație", "Send the invitation links", 5, false],
-    ["Programează proba de machiaj", "Book the make-up trial", 33, false],
-    ["Verifică actele pentru cununia civilă", "Check the papers for the civil ceremony", 61, false],
-    ["Alege melodia pentru dansul mirilor", "Pick the song for the first dance", 75, false],
-    ["Rezervă restaurantul", "Book the restaurant", -75, true],
-    ["Comandă verighetele", "Order the rings", -40, true],
+  const godparents = say("Nașii", "The godparents");
+  for (const [ro, en, days, done, assignee] of [
+    ["Alege meniul cu restaurantul", "Choose the menu with the restaurant", 11, false, "Ana, Mihai"],
+    ["Plătește restul la formație", "Pay the band the rest", -3, false, "Mihai"],
+    ["Trimite linkurile de invitație", "Send the invitation links", 5, false, "Ana"],
+    ["Programează proba de machiaj", "Book the make-up trial", 33, false, "Ana"],
+    ["Verifică actele pentru cununia civilă", "Check the papers for the civil ceremony", 61, false, "Mihai"],
+    ["Alege melodia pentru dansul mirilor", "Pick the song for the first dance", 75, false, null],
+    ["Rezervă restaurantul", "Book the restaurant", -75, true, "Ana, Mihai"],
+    ["Comandă verighetele", "Order the rings", -40, true, godparents],
   ] as const)
-    add("tasks", { title: say(ro, en), due_date: dayFromNow(days), done });
+    add("tasks", { title: say(ro, en), due_date: dayFromNow(days), assignee, done });
 }
 
 export function addDetails({ add }: WeddingWriter): void {

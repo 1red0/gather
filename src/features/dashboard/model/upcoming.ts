@@ -38,7 +38,7 @@ export function upcomingItems(
       kind: "task",
       date: null,
       title: task.title,
-      detail: null,
+      detail: task.assignee,
       record: { resource: "tasks", id: task.id },
     }));
   const waiting = notAnswered(guests);
