@@ -45,7 +45,7 @@ export function useSeating() {
       : deleted;
     await run(async () => {
       await api(`/api/v1/tables/${table.id}`, { method: "DELETE" });
-      if (seats.selected?.tableId === table.id) seats.clearSelected();
+      if (seats.picked?.parties.some(({ tableId }) => tableId === table.id)) seats.clearPicked();
       reload();
       steps.say(message, await findDeleteEntry(table.id));
     }, t("Could not delete this item."));

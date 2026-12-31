@@ -9,15 +9,15 @@ export interface Seats {
   guests: ShownGuest[];
 }
 
-/** Why a party can't sit at a table, or null when it can. `leaving`: how many go from there at the same time. */
-export function noRoomText(party: Party, tableId: number, { tables, guests }: Seats, leaving = 0): string | null {
+/** Why so many people can't sit at a table, or null when they can. `leaving`: how many go from there at the same time. */
+export function noRoomText(needed: number, tableId: number, { tables, guests }: Seats, leaving = 0): string | null {
   const table = tables.find(({ id }) => id === tableId);
   const free = table ? freeSeats(guests, table) + leaving : 0;
-  if (free >= party.seats || (table && leaving >= party.seats)) return null;
+  if (free >= needed || (table && leaving >= needed)) return null;
   return t("{table} has {free}; this needs {n}.", {
     table: table ? tableTitle(table) : t("That table"),
     free: tn(Math.max(0, free), "{n} free seat", "{n} free seats"),
-    n: party.seats,
+    n: needed,
   });
 }
 
@@ -28,7 +28,7 @@ export const canTrade = (one: Party, other: Party): boolean =>
 /** Why two parties can't have each other's table, or null when they can. */
 export function noSwapText(one: Party, other: Party, seats: Seats): string | null {
   const comes = (party: Party, instead: Party) =>
-    instead.tableId === null ? null : noRoomText(party, instead.tableId, seats, instead.seats);
+    instead.tableId === null ? null : noRoomText(party.seats, instead.tableId, seats, instead.seats);
   return comes(one, other) ?? comes(other, one);
 }
 

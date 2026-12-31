@@ -8,6 +8,7 @@ import { MenuIcon } from "@/shared/ui/MenuIcon";
 
 import type { GuestDrop } from "../../hooks/useGuestDrop";
 import type { LoadedSeating } from "../../hooks/useSeating";
+import { comingTo, wouldFit } from "../../model/picked-parties";
 import { freeSeats, menuCounts, seatsFor, tableTitle, type MenuCounts } from "../../model/seating";
 import { PartyList } from "./PartyList";
 
@@ -91,9 +92,9 @@ const Menus = ({ menus }: { menus: MenuCounts }) => (
   </span>
 );
 
-function SeatHere({ table, seating: { guests, selected, busy, move } }: CardProps) {
-  if (!selected || selected.tableId === table.id) return null;
-  const isFull = freeSeats(guests, table) < selected.seats;
+function SeatHere({ table, seating: { guests, picked, busy, movePicked } }: CardProps) {
+  if (!picked || !comingTo(picked.parties, table.id).length) return null;
+  const isFull = !wouldFit(picked.parties, table.id, freeSeats(guests, table));
   return (
     <button
       className="button button-primary seat-here"
@@ -102,7 +103,7 @@ function SeatHere({ table, seating: { guests, selected, busy, move } }: CardProp
       data-about-row
       // Whichever words it shows, it says of which table.
       aria-label={`${isFull ? t("No room") : t("Seat here")}: ${tableTitle(table)}`}
-      onClick={() => move(selected.holder.id, table.id)}
+      onClick={() => movePicked(table.id)}
     >
       {isFull ? t("No room") : t("Seat here")}
     </button>
@@ -157,7 +158,7 @@ export function TableCard({
       <TableSeats capacity={capacity} taken={taken} />
       <PartyList
         parties={parties}
-        selected={seating.selected}
+        picked={seating.picked}
         onPick={seating.pickParty}
         canEdit={canEdit}
         empty={t("Empty table")}

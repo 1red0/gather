@@ -118,6 +118,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Hid the first steps$/, () => t("Hid the first steps")],
   [/^Showed the first steps$/, () => t("Showed the first steps")],
   [/^Added (\d+) tasks?$/, (m) => tn(Number(m[1]), "Added {n} task", "Added {n} tasks")],
+  [/^Changed the phone for guests' questions$/, () => t("Changed the phone for guests' questions")],
   [/^Removed the wedding budget$/, () => t("Removed the wedding budget")],
   [
     /^Set the wedding budget to ([\d.]+) (RON|EUR)$/,
@@ -264,7 +265,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     (m) => t('Permanently deleted file "{name}" from {what}', { name: itemAt(m, 1), what: named(itemAt(m, 2)) }),
   ],
   [
-    /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|other expense|task) "([\s\S]*)"$/,
+    /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|other expense|task|moment) "([\s\S]*)"$/,
     (m) => verb(itemAt(m, 1), kindNamed(itemAt(m, 2), itemAt(m, 3))),
   ],
 ];

@@ -21,6 +21,7 @@ import type { GuestsTable } from "./tables/guests";
 import type { RoomFeaturesTable, RoomPlanTable, TablesTable } from "./tables/seating";
 import type {
   AuditLogTable,
+  DayMomentsTable,
   EventDetailsTable,
   EventInvitesTable,
   EventMembersTable,
@@ -46,6 +47,7 @@ export interface Database {
   event_members: EventMembersTable;
   event_invites: EventInvitesTable;
   tasks: TasksTable;
+  day_moments: DayMomentsTable;
   event_details: EventDetailsTable;
   audit_log: AuditLogTable;
   throttle_events: ThrottleEventsTable;

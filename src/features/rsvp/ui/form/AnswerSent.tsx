@@ -10,6 +10,7 @@ import { ceremoniesOf, isForSeveral, namesOn, sentAnswer, type RsvpLink } from "
 import { DateChanged } from "./DateChanged";
 import { type Phase, phaseOf } from "../../model/wedding-day";
 import { Places } from "./Places";
+import { Questions } from "./Questions";
 import { dearGuests, onlyAnswer, placeAnswer, weddingDay } from "./words";
 
 const CHILD_MENU_LABEL: Record<ChildMenu, string> = {
@@ -156,8 +157,9 @@ function headline(link: RsvpLink, phase: Phase): { title: string; text: string }
 /** The answer, the message left with it, the places and whether it can be changed; on the day the places come first. */
 function Details({ link, phase, onChange }: { link: RsvpLink; phase: Phase; onChange: () => void }) {
   // Whoever doesn't come has no use for a map.
-  const places = sentAnswer(link).anywhere && <Places link={link} />;
-  if (phase === "after") return places;
+  const { anywhere, comesTo } = sentAnswer(link);
+  if (phase === "after") return anywhere && <Places link={link} />;
+  const places = anywhere && <Places link={link} comesTo={comesTo} />;
   return (
     <>
       {phase === "today" && places}
@@ -169,6 +171,7 @@ function Details({ link, phase, onChange }: { link: RsvpLink; phase: Phase; onCh
         </div>
       )}
       {phase !== "today" && places}
+      <Questions link={link} />
       <ChangeAnswer link={link} onChange={onChange} />
     </>
   );

@@ -13,7 +13,7 @@ export function NextGuests({ seating }: { seating: SeatingData }) {
       <strong>
         {t("Not seated")} <span className="count-pill">{seatsNeeded(waiting)}</span>
       </strong>
-      <PartyList parties={waiting} selected={null} onPick={seating.pickParty} canEdit empty={null} />
+      <PartyList parties={waiting} picked={null} onPick={seating.pickParty} canEdit empty={null} />
     </section>
   );
 }

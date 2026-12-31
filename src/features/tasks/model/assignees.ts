@@ -1,8 +1,8 @@
-/** Who takes care of the tasks: names as people typed them, not accounts. */
+/** Who takes care of the tasks, and of the moments of the wedding day: names as people typed them, not accounts. */
 import { foldText } from "@/shared/domain/search";
 import type { Task } from "@/shared/domain/records";
 
-type Assigned = Pick<Task, "assignee">;
+export type Assigned = Pick<Task, "assignee">;
 
 /** What a list of tasks can be narrowed to; the rest are names. */
 const NOBODY = "nobody";

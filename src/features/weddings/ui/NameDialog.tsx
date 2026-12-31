@@ -19,7 +19,7 @@ export const WeddingNameField = ({
   value,
   onChange,
 }: {
-  confirming?: Wedding | undefined;
+  confirming?: Pick<Wedding, "name"> | undefined;
   value: string;
   onChange: (value: string) => void;
 }) => (

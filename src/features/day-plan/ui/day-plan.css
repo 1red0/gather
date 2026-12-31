@@ -1,0 +1,59 @@
+/* The wedding day: an hour on the left of each thing that happens. */
+.day-plan-panel {
+  max-width: 52rem;
+}
+.day-plan-date {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+.day-plan {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day-plan li {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.day-plan time {
+  color: var(--ink);
+  font: 1.25rem/1.3 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.day-plan strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.day-plan .place-glyph {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+.day-plan :is(small, p) {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.day-plan p {
+  color: var(--text);
+  white-space: pre-line;
+}
+.day-plan-actions {
+  display: flex;
+  gap: 6px;
+}
+.day-plan-link {
+  color: var(--link);
+  font-size: var(--text-small);
+  line-height: 1.9;
+}

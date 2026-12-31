@@ -23,6 +23,8 @@ export interface EventsTable {
   created_at: Millis;
   /** How much its receipts may take; null for the usual limit (domain/storage.ts). */
   storage_limit_mb: ColumnType<number | null, number | null | undefined, number | null>;
+  /** When its owner cancelled it (features/weddings/server/cancelling.ts); null while it takes place. */
+  cancelled_at: ColumnType<number | string | null, number | null | undefined, number | null>;
 }
 
 /** Who may open a wedding, and what they may do in it. */
@@ -91,6 +93,8 @@ export interface EventDetailsTable {
   invitation_names: ColumnType<string | null, string | null | undefined, string | null>;
   /** Their own words on it; null shows the usual ones. */
   invitation_message: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Whom guests call with questions, on their RSVP links; null until it is set. */
+  questions_phone: ColumnType<string | null, string | null | undefined, string | null>;
   /** The most they want to spend in all; null until they set it. */
   budget_amount: ColumnType<number | null, number | null | undefined, number | null>;
   /** What it was typed in; null without a budget. */
@@ -108,10 +112,24 @@ export interface TasksTable {
   title: string;
   /** ISO date (YYYY-MM-DD). */
   due_date: string | null;
+  /** HH:MM, when the day has an hour. */
+  due_time: string | null;
   /** Who takes care of it, as typed: "Ana, Mihai". */
   assignee: string | null;
   done: DbBoolean;
   notes: string | null;
+}
+
+/** Something that happens on the wedding day; the ceremonies and the party are in `event_details`. */
+export interface DayMomentsTable {
+  id: Generated<number>;
+  /** HH:MM; the small hours are the night after. */
+  time: string;
+  title: string;
+  place: string | null;
+  /** Who is in charge, as typed. */
+  assignee: string | null;
+  details: string | null;
 }
 
 export interface AuditLogTable {

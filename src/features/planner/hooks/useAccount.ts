@@ -20,7 +20,7 @@ interface Account {
   /** The master account. */
   master?: true;
   /** The open one; null when they are in none. */
-  wedding: { id: number; name: string } | null;
+  wedding: { id: number; name: string; cancelled_at: number | null } | null;
   /** How many they can open. */
   weddings: number;
 }
@@ -52,6 +52,7 @@ const UNKNOWN = {
   readOnly: false,
   ask: null,
   noWedding: false,
+  cancelledAt: null,
 } as const;
 
 export interface KnownAccount {
@@ -71,6 +72,8 @@ export interface KnownAccount {
   ask: string | null;
   /** Someone who left (or deleted) their only wedding: they only have their account, and can make a new one. */
   noWedding: boolean;
+  /** Since when the open wedding is cancelled: nobody can change its plan. */
+  cancelledAt: number | null;
 }
 
 const describe = ({
@@ -90,12 +93,13 @@ const describe = ({
   seesBudget: budget === "see",
   wedding,
   severalWeddings: weddings > 1,
-  canEdit: role !== "viewer",
-  isAdmin: role === "admin",
+  canEdit: role !== "viewer" && !wedding?.cancelled_at,
+  isAdmin: role === "admin" && !wedding?.cancelled_at,
   isMaster: master === true,
   readOnly: role === "viewer",
   ask: ask ?? null,
   noWedding: wedding === null,
+  cancelledAt: wedding?.cancelled_at ?? null,
 });
 
 /** The signed-in account. Without an answer a 401 already went to the login page. */
