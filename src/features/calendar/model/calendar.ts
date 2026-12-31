@@ -1,6 +1,6 @@
 import type { CeremonyMoment, WeddingDates } from "@/shared/client/event-details";
 import type { PaidRecord, PlannerData } from "@/shared/domain/records";
-import { answerChangeDeadline, dateParts } from "@/shared/domain/dates";
+import { addDays, answerChangeDeadline, dateParts } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 
@@ -171,11 +171,6 @@ export const movedTo = ({ plan }: CalendarItem, day: string) =>
   plan ? { planned_payments: plannedMoved(plan.of, plan.at, day) } : { due_date: day };
 
 const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
-
-export function addDays(day: string, days: number): string {
-  const [year, month, date] = dateParts(day);
-  return iso(Date.UTC(year, month - 1, date + days));
-}
 
 /** "2027-01" for any of its days. */
 export const monthOf = (day: string): string => day.slice(0, 7);

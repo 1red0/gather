@@ -1,4 +1,5 @@
 import type { DB } from "@/server/db";
+import { inDayOrder } from "@/shared/domain/day-order";
 import { type Ceremony, type InvitationDesign, MAX_COUPLE_NAMES } from "@/shared/domain/enums";
 import type { InvitationInput } from "@/shared/domain/schemas/appearance";
 
@@ -69,8 +70,8 @@ export interface InvitationPlace extends Place {
 
 /**
  * The places on an invitation, in the order of the day: City Hall and church
- * (only when someone on the invitation attends and the ceremony is set up),
- * then the party. A ceremony without its own date takes the event date.
+ * (only when someone on the invitation attends and the ceremony is set up) and
+ * the party, which comes last as long as the hours don't say otherwise. A ceremony without its own date takes the event date.
  */
 export function invitationPlaces(event: EventDetails, attends: Record<Ceremony, boolean>): InvitationPlace[] {
   const places: InvitationPlace[] = [];
@@ -95,5 +96,5 @@ export function invitationPlaces(event: EventDetails, attends: Record<Ceremony, 
     location_address: event.location_address,
     location_url: event.location_url,
   });
-  return places;
+  return inDayOrder(places);
 }
