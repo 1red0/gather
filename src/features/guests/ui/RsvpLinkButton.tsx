@@ -12,22 +12,22 @@ const STATE_TEXT: Record<RsvpLinkState, string> = {
 };
 
 function whatItDoes(state: RsvpLinkState, guest: Guest): string {
-  if (state === "none") return t("Copy a private link the guest can use to answer");
-  if (state === "sent") return t("Link created, no reply yet. Click to copy it again.");
-  return t("Replied {when}. Click to copy their RSVP link.", { when: formatDateTime(Number(guest.rsvp_responded_at)) });
+  if (state === "none") return t("Send them the invitation, with a private link to answer on");
+  if (state === "sent") return t("Link created, no reply yet. Click to send it again.");
+  return t("Replied {when}. Click for their RSVP link.", { when: formatDateTime(Number(guest.rsvp_responded_at)) });
 }
 
-/** Copies a guest's RSVP link. Coloured by state: grey (no link yet), amber (link created, no reply), green (replied). */
+/** Opens a guest's RSVP link, with a message to send it in. Coloured by state: grey (no link yet), amber (link created, no reply), green (replied). */
 export function RsvpLinkButton({
   guest,
   guests,
   busy,
-  onCopy,
+  onOpen,
 }: {
   guest: Guest;
   guests: Guest[];
   busy: boolean;
-  onCopy: () => void;
+  onOpen: () => void;
 }) {
   const state = rsvpLinkState(guest, guests);
   return (
@@ -37,7 +37,7 @@ export function RsvpLinkButton({
       aria-label={`${t("RSVP link")}: ${guest.name}. ${t(STATE_TEXT[state])}`}
       title={whatItDoes(state, guest)}
       aria-busy={busy}
-      onClick={onCopy}
+      onClick={onOpen}
     >
       <NavIcon name="link" />
       {state === "replied" && (

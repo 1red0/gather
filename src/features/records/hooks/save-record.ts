@@ -1,6 +1,8 @@
 import { isCouple } from "@/features/guests/model/pairs";
 import { api, type ApiRecord } from "@/shared/client/api";
 
+import { GIFT_FIELDS } from "@/shared/domain/gifts";
+
 import type { FormRules, FormState, Subject } from "../model/editor/form-state";
 import { guestFacts, newPairing } from "../model/editor/pairing";
 import { beforePairing, changesOf, onlyChanged, payloadOf } from "../model/editor/payload";
@@ -25,6 +27,9 @@ interface Filled {
   rules: FormRules;
 }
 
+const withoutGift = (changes: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(changes).filter(([name]) => !GIFT_FIELDS.some((field) => field === name)));
+
 /** Saves what changed in a record; one with nothing new stays as it is. */
 async function patchChanges(path: string, record: ApiRecord, changes: Record<string, unknown>): Promise<ApiRecord> {
   return Object.keys(changes).length > 0 ? patch(path, changes) : record;
@@ -41,13 +46,13 @@ export async function saveRecord(
   if (!record) return addOnce(config.endpoint, payload);
 
   const path = `${config.endpoint}/${record.id}`;
-  const changes = changesOf(subject, form, opened, rules);
+  let changes = changesOf(subject, form, opened, rules);
   const { guest, partner } = guestFacts(subject, form);
   if (guest && !partner) {
     const first = beforePairing(subject, form, payload);
     if (first) await patch(path, first);
     // Paired, the gift is the two of them's together: this form's amount would overwrite it.
-    if (await pair(guest.id, form)) delete changes.gift_amount;
+    if (await pair(guest.id, form)) changes = withoutGift(changes);
   }
   const saved = await patchChanges(path, record, changes);
   if (guest && partner && isCouple(guest.guest_type)) {

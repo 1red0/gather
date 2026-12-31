@@ -2,7 +2,9 @@
 .settings-group > .page-description {
   margin: 4px 0 14px;
 }
-.member-form .inline-notice {
+.member-form .inline-notice,
+/* Between panels, which are already apart. */
+.insight-content > .inline-notice {
   margin: 0;
 }
 .page-content {

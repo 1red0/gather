@@ -5,10 +5,10 @@ import { useCallback, useMemo } from "react";
 import { useAttachments } from "@/features/attachments/hooks/useAttachments";
 import { pageData, paymentLinesFor } from "@/features/expenses/model/payment-report";
 import { recordInRon, usesEur } from "@/features/expenses/model/item-money";
-import { compareVenues } from "@/features/expenses/model/venue-choice";
+import { priceVenues, type PickedVenues } from "@/features/expenses/model/venue-choice";
 import type { ApiRecord } from "@/shared/client/api";
 import { FALLBACK_RATE } from "@/shared/domain/currency";
-import type { PaidRecord, PlannerData, VenueChoice } from "@/shared/domain/records";
+import type { Guest, PaidRecord, PlannerData, VenueChoice } from "@/shared/domain/records";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
@@ -20,16 +20,21 @@ import { useResource } from "./useResource";
 
 const NOT_YET: ListData = { records: [] };
 
+const NONE_PICKED: PickedVenues = { restaurant: null, church: null, city_hall: null };
+
 /** The venues of a list by id, with what each would cost and whether it counts. */
 const venueOptionsIn = (listed: ApiRecord[], party: ListData["party"]) =>
   new Map(
-    compareVenues(pageData("venues", listed as VenueChoice[], party)).flatMap(({ options }) =>
+    priceVenues(pageData("venues", listed as VenueChoice[], party)).flatMap(({ options }) =>
       options.map((option) => [option.venue.id, option] as const),
     ),
   );
 
-const confirmedIn = (party: ListData["party"]): number =>
-  (party?.guests ?? []).filter((guest) => guest.rsvp_status === "yes").length;
+/** Everyone on the guest list, and how many said yes; only for the venues. */
+const guestsIn = (party: ListData["party"]) => {
+  const guests: Guest[] = party?.guests ?? [];
+  return { guests, confirmedGuests: guests.filter((guest) => guest.rsvp_status === "yes").length };
+};
 
 /** A list's records with their files, and what is worked out about money. */
 export function useResourceList(resourceKey: ResourceKey) {
@@ -40,7 +45,7 @@ export function useResourceList(resourceKey: ResourceKey) {
   const { files, reload: reloadFiles } = useAttachments(table !== null);
   const load = useCallback(() => loadList(resourceKey), [resourceKey]);
   const { data, setData, error, reload } = useLoaded(load, t("Could not load this list."));
-  const { records, party, picked = [] } = data ?? NOT_YET;
+  const { records, party, picked = NONE_PICKED } = data ?? NOT_YET;
   // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
   const awaitsRate = hasPayments && !exchangeRate && usesEur(records as PaidRecord[]);
 
@@ -72,11 +77,15 @@ export function useResourceList(resourceKey: ResourceKey) {
       reload();
       reloadFiles();
     },
-    payments: hasPayments ? paymentLinesFor(resourceKey, listed as PlannerData[typeof resourceKey], party) : null,
+    payments:
+      hasPayments && resourceKey !== "day-moments"
+        ? paymentLinesFor(resourceKey, listed as PlannerData[typeof resourceKey], party)
+        : null,
     venueOptions: resourceKey === "venues" ? venueOptionsIn(listed, party) : null,
-    confirmedGuests: confirmedIn(party),
+    ...guestsIn(party),
     /** Whether the wedding takes place at this venue. */
-    isPicked: (id: number) => picked.includes(id),
+    isPicked: (id: number) => Object.values(picked).includes(id),
+    picked,
   };
 }
 

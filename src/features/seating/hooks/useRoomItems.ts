@@ -2,11 +2,10 @@
 
 import { api } from "@/shared/client/api";
 import { failedWith } from "@/shared/client/error-text";
-import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 
-import { spotForFeature } from "../model/room/feature-spot";
-import { featureName, kindName, newFeatureSize } from "../model/room/features";
+import { spotForCopy, spotForFeature } from "../model/room/feature-spot";
+import { featureHalfExtent, featureName, newFeatureSize } from "../model/room/features";
 import type { PlanFeature, Room, RoomPlanData } from "../model/room/types";
 import type { LoadedSeating } from "./useSeating";
 import type { RoomLayout } from "./useRoomLayout";
@@ -25,23 +24,36 @@ const withRows = (data: RoomPlanData, rows: PlanFeature[]): RoomPlanData => {
 
 /** Saves the room's size and the items in it (the bar, the dance floor and so on). */
 export function useRoomItems(
-  { tables, reload }: LoadedSeating,
+  { tables, reload, steps }: LoadedSeating,
   { room, spots, resting }: RoomLayout,
   sizeIsSaved: boolean,
   { changeRoom, queue }: Saving,
 ) {
-  const sayUndo = useUndoChange(reload);
   const show = (rows: PlanFeature[]) => changeRoom((data) => withRows(data, rows));
   const unconfirmed = useUnconfirmed(show);
-  const say = (message: string, changeId: number | null) => {
-    if (!queue.justFailed()) sayUndo(message, changeId);
-  };
+  const say = (message: string, changeId: number | null) => steps.say(message, changeId, queue.justFailed());
 
   /** Someone else deleted the item meanwhile: the plan loads again without it. */
   const refused = (failure: unknown): never => {
     if (failedWith(failure, "roomItemNotFound")) queue.afterAll(reload);
     throw failure;
   };
+
+  /** Put in the room that is shown, so its size is saved with it when none is yet. */
+  async function put(item: Omit<PlanFeature, "id">): Promise<PlanFeature> {
+    const body = { ...item, ...(!sizeIsSaved && { room }) };
+    const result = await queue.inTurn(() =>
+      api<SavedFeature & { room: Room | null }>("/api/v1/room/features", { method: "POST", body }),
+    );
+    changeRoom((data) => ({
+      ...data,
+      ...(result.room && { ...result.room, saved: true }),
+      features: [...data.features, result.feature],
+    }));
+    say(t("{item} added to the room.", { item: featureName(item) }), result.change_id);
+    return result.feature;
+  }
+  const standing = { room, tables, positions: spots, features: resting.features };
 
   return {
     /** Shown at once, and put back when it can't be saved. */
@@ -58,22 +70,14 @@ export function useRoomItems(
       say(message, result.change_id);
     },
 
-    /** Put in the room that is shown, so its size is saved with it when none is yet. */
-    async add(kind: string): Promise<PlanFeature> {
-      const size = newFeatureSize(kind, room);
-      const at = spotForFeature({ kind, ...size }, { room, tables, positions: spots, features: resting.features });
-      const body = { kind, ...size, ...at, ...(!sizeIsSaved && { room }) };
-      const result = await queue.inTurn(() =>
-        api<SavedFeature & { room: Room | null }>("/api/v1/room/features", { method: "POST", body }),
-      );
-      changeRoom((data) => ({
-        ...data,
-        ...(result.room && { ...result.room, saved: true }),
-        features: [...data.features, result.feature],
-      }));
-      say(t("{item} added to the room.", { item: kindName(kind) }), result.change_id);
-      return result.feature;
+    add(kind: string): Promise<PlanFeature> {
+      const item = { kind, label: null, rotation: 0, ...newFeatureSize(kind, room) };
+      return put({ ...item, ...spotForFeature(item, standing) });
     },
+
+    /** Another one like it, beside it. */
+    copy: ({ id, ...item }: PlanFeature): Promise<PlanFeature> =>
+      put({ ...item, ...spotForCopy(item, featureHalfExtent(item), standing) }),
 
     async remove(feature: PlanFeature) {
       const send = () => api<Saved>(`/api/v1/room/features/${feature.id}`, { method: "DELETE" });

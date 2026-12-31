@@ -16,6 +16,7 @@ import { ToastProvider } from "@/shared/ui/Toast";
 
 import { useAccount } from "../hooks/useAccount";
 import { useMenuOpen } from "../hooks/useMenuOpen";
+import { useTab } from "../hooks/useTab";
 import { buildMenu, currentItem, shownItems } from "../model/navigation";
 import { BehindThePages } from "./BehindThePages";
 import { MobileBar } from "./MobileBar";
@@ -48,10 +49,7 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
     if (!demo) loadAppearance().catch(() => undefined);
   }, [demo]);
 
-  // Tab title in the current language.
-  useEffect(() => {
-    if (current) document.title = `${current.label} | Gather`;
-  }, [current]);
+  useTab(current, account);
 
   return (
     <PlannerProvider {...account} demo={demo} reloadAccount={reload}>

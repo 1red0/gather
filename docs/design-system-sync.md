@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798651964-9fa9` |
-| Synced on | 2026-12-30 |
-| Direction | repo → artifact (preset layouts in the room plan itself on phones) |
-| App code it describes | branch `bugfix/phone-layout-previews`, from `main@0242fe5` |
+| Artifact version | `1798676007-c4f4` |
+| Synced on | 2026-12-31 |
+| Direction | repo → artifact (the Invitation page) |
+| App code it describes | branch `feature/send-invitations`, from `main@a83fb4d` |
 
 Update this table every time you sync, in either direction.
 

@@ -1,6 +1,7 @@
 import { isPast } from "@/shared/client/format";
-import type { Venue } from "@/shared/domain/records";
-import { t } from "@/shared/i18n";
+import { CapacityWarning } from "@/features/seating/ui/CapacityWarning";
+import type { Guest, Venue } from "@/shared/domain/records";
+import { t, tn } from "@/shared/i18n";
 import { DateInput } from "@/shared/ui/DateInput";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
@@ -20,25 +21,36 @@ const slotTexts = (slot: Slot): { title: string; who: string; choose: string; no
     church: {
       title: t("Religious ceremony · Church"),
       who: t("Only the guests ticked below."),
-      choose: t("Choose a church"),
+      choose: t("Choose a church or a restaurant"),
       none: t("No church yet"),
     },
     city_hall: {
       title: t("Civil ceremony · City Hall"),
       who: t("Only the guests ticked below."),
-      choose: t("Choose a City Hall"),
+      choose: t("Choose a City Hall or a restaurant"),
       none: t("No City Hall yet"),
     },
   })[slot];
 
+/** "Vila Lac · 120 guests", so that restaurants can be told apart by how many they hold. */
+const optionText = ({ name, venue_type, capacity }: Venue): string =>
+  venue_type === "restaurant" && capacity !== null ? `${name} · ${tn(capacity, "{n} guest", "{n} guests")}` : name;
+
+const VenueOptions = ({ venues }: { venues: Venue[] }) =>
+  venues.map((venue) => (
+    <option key={venue.id} value={String(venue.id)}>
+      {optionText(venue)}
+    </option>
+  ));
+
 function VenueField({
   value,
-  options,
+  options: { own, restaurants },
   empty,
   onChange,
 }: {
   value: string;
-  options: Venue[];
+  options: ReturnType<typeof venuesFor>;
   /** The first choice: none. */
   empty: string;
   onChange: (id: string) => void;
@@ -49,13 +61,14 @@ function VenueField({
       <span>{t("Venue")}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">{empty}</option>
-        {options.map(({ id, name }) => (
-          <option key={id} value={String(id)}>
-            {name}
-          </option>
-        ))}
+        <VenueOptions venues={own} />
+        {restaurants.length > 0 && (
+          <optgroup label={t("At a restaurant")}>
+            <VenueOptions venues={restaurants} />
+          </optgroup>
+        )}
       </select>
-      {canEdit && options.length === 0 && (
+      {canEdit && own.length + restaurants.length === 0 && (
         <small className="field-hint">
           <PlannerLink href="/venues">{t("Add one on the Venues page, with this venue type.")}</PlannerLink>
         </small>
@@ -110,19 +123,23 @@ export function EventSlotFields({
   slot,
   form,
   venues,
+  guests,
   afterParty,
   onChange,
 }: {
   slot: Slot;
   form: SlotForm;
   venues: Venue[];
+  /** Everyone on the list: all of them are invited to the restaurant. */
+  guests: Guest[];
   /** This ceremony is only after the party. */
   afterParty: boolean;
   onChange: (values: Partial<SlotForm>) => void;
 }) {
   const canEdit = useCanEdit();
   const { title, who, choose, none } = slotTexts(slot);
-  const options = venuesFor(slot, form, venues);
+  const options = venuesFor(slot, venues);
+  const venue = chosenVenue(form, venues);
   return (
     <fieldset className={`event-slot is-${slot}`}>
       <legend>
@@ -143,11 +160,12 @@ export function EventSlotFields({
         <VenueField
           value={form.venue_id}
           options={options}
-          empty={options.length ? choose : none}
+          empty={options.own.length + options.restaurants.length ? choose : none}
           onChange={(venue_id) => onChange({ venue_id })}
         />
       </div>
-      {canEdit && <Notices slot={slot} form={form} venue={chosenVenue(form, venues)} afterParty={afterParty} />}
+      {slot === "restaurant" && venue && <CapacityWarning venue={venue} guests={guests} />}
+      {canEdit && <Notices slot={slot} form={form} venue={venue} afterParty={afterParty} />}
     </fieldset>
   );
 }

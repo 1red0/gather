@@ -82,6 +82,52 @@ test("weddings: a member makes their own, switches between the two and deletes i
   await page.request.delete(`/api/v1/members/${id}`);
 });
 
+test("handing over: the other person accepts first, and only then it is theirs", async ({
+  page,
+  browser,
+}, testInfo) => {
+  const suffix = `${testInfo.project.name}-${testInfo.retry}`;
+  const { id, context: ours } = await joinWedding(browser, testInfo, page.request, `e2e-preda-${suffix}`);
+  const name = uniqueName(testInfo, "Nunta");
+  const made = await ours.request.post("/api/v1/weddings", { data: { name } });
+  expect(made.ok(), await made.text()).toBeTruthy();
+  const next = `e2e-preia-${suffix}`;
+  const { context: theirs } = await joinWedding(browser, testInfo, ours.request, next);
+  const card = (on: Page) => on.getByRole("listitem", { name });
+
+  const owner = await ours.newPage();
+  await owner.goto("/weddings");
+  await pickAction(card(owner), name, ro("Hand it over"));
+  const dialog = owner.getByRole("dialog");
+  await expect(dialog).toContainText(ro("You can't take it back by yourself."));
+  await expectNoHorizontalScroll(owner);
+  const confirm = dialog.getByRole("button", { name: ro("Offer it to them") });
+  await dialog.getByRole("combobox").selectOption(next);
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole("textbox").fill(name);
+  await confirm.click();
+  await expect(card(owner)).toContainText(
+    ro("You offered it to {name}. It stays as it is until they accept.", { name: next }),
+  );
+
+  const other = await theirs.newPage();
+  await other.goto("/weddings");
+  await expectNoHorizontalScroll(other);
+  await card(other)
+    .getByRole("button", { name: ro("Take it over") })
+    .click();
+  await expect(other.getByRole("region", { name: ro("My events") }).getByRole("listitem", { name })).toBeVisible();
+  await owner.reload();
+  const given = owner.getByRole("region", { name: ro("Other people's weddings") }).getByRole("listitem", { name });
+  await pickAction(given, name, ro("Leave"));
+  await dialog.getByRole("button", { name: ro("Leave") }).click();
+  await expect(given).toHaveCount(0);
+
+  await ours.close();
+  await theirs.close();
+  await page.request.delete(`/api/v1/members/${id}`);
+});
+
 test("downloads: the CSV and PDF buttons stay off until there is something to download", async ({
   page,
   browser,
@@ -100,7 +146,7 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   const off = (label: string) =>
     other.getByRole("button", { name: ro(label) }).and(other.getByTitle(ro("Nothing to download yet")));
 
-  for (const address of ["/guests", "/seating", "/dashboard"]) {
+  for (const address of ["/guests", "/seating"]) {
     await other.goto(address);
     await expect(off("Download CSV")).toBeDisabled();
     await expect(off("Export PDF")).toBeDisabled();
@@ -108,6 +154,10 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   }
   await other.goto("/expenses");
   await expect(off("Export PDF")).toBeDisabled();
+  // The dashboard of a new wedding has first steps in place of its reports.
+  await other.goto("/dashboard");
+  await expect(other.getByRole("heading", { name: ro("First steps") })).toBeVisible();
+  await expect(other.getByRole("button", { name: ro("Export PDF") })).toHaveCount(0);
 
   // The first guest turns on the guest list and the seating PDF, which lists who has no seat, but nothing else.
   await addGuest(theirs.request, uniqueName(testInfo, "Ana"));
@@ -118,7 +168,9 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();
   await expect(off("Download CSV")).toBeDisabled();
   await other.goto("/dashboard");
+  await expect(off("Download CSV")).toBeDisabled();
   await expect(off("Export PDF")).toBeDisabled();
+  await expectNoHorizontalScroll(other);
 
   await theirs.close();
   await page.request.delete(`/api/v1/members/${id}`);

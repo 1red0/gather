@@ -16,6 +16,16 @@
   flex-direction: column;
   gap: 4px;
 }
+.venue-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  min-height: 34px;
+  padding: 5px 10px;
+  text-align: left;
+  white-space: normal;
+}
 .venue-main-cell strong {
   color: var(--ink);
   font-size: 0.9375rem;
@@ -122,4 +132,15 @@
     align-items: flex-start;
     text-align: left;
   }
+}
+/* Under how many it holds: that not everyone fits. */
+.venue-too-small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--text-tiny);
+  font-weight: 600;
+}
+.venue-too-small.is-over {
+  color: var(--danger);
 }

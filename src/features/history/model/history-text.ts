@@ -66,7 +66,45 @@ function rsvpReply(a: string, answer: string): string {
 /** What a look, a lettering or a material is called; one that no longer exists is shown as stored. */
 const nameIn = (names: Record<string, string>, value: string) => t(names[value] ?? value);
 
+const guestsChanged = (count: string | undefined, one: string, many: string, vars?: Record<string, string | number>) =>
+  tn(Number(count), one, many, vars);
+
+/** What was changed for several guests at once (src/features/guests/model/picked-summary.ts). */
+const PICKED_PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
+  [
+    /^Set (RSVP|the type|the side) of (\d+) guests? to (\w+)$/,
+    (m) => {
+      const lists = { RSVP: "rsvp_status", "the type": "guest_type", "the side": "guest_side" } as const;
+      const list = lists[m[1] as keyof typeof lists];
+      return guestsChanged(m[2], "{n} guest changed: {value}", "{n} guests changed: {value}", {
+        value: choiceLabel(list, itemAt(m, 3)),
+      });
+    },
+  ],
+  [
+    /^Seated (\d+) guests? at table (\d+)$/,
+    (m) =>
+      guestsChanged(m[1], "Seated {n} guest at table {table}", "Seated {n} guests at table {table}", {
+        table: itemAt(m, 2),
+      }),
+  ],
+  [
+    /^Took (\d+) guests? off their tables$/,
+    (m) => guestsChanged(m[1], "Took {n} guest off their table", "Took {n} guests off their tables"),
+  ],
+  [
+    /^(Added|Took) (\d+) guests? (?:to|off) the (church|City Hall) list$/,
+    (m) => {
+      const place = m[3] === "church" ? t("Church") : t("City Hall");
+      return m[1] === "Added"
+        ? guestsChanged(m[2], "{place}: {n} guest added", "{place}: {n} guests added", { place })
+        : guestsChanged(m[2], "{place}: {n} guest taken off", "{place}: {n} guests taken off", { place });
+    },
+  ],
+];
+
 const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
+  ...PICKED_PATTERNS,
   [/^Edited the event details$/, () => t("Edited the event details")],
   [
     /^Moved the wedding from ([\d-]+) to ([\d-]+)$/,
@@ -77,6 +115,10 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
       }),
   ],
   [/^Changed the guests' invitation$/, () => t("Changed the guests' invitation")],
+  [/^Hid the first steps$/, () => t("Hid the first steps")],
+  [/^Showed the first steps$/, () => t("Showed the first steps")],
+  [/^Added (\d+) tasks?$/, (m) => tn(Number(m[1]), "Added {n} task", "Added {n} tasks")],
+  [/^Changed the phone for guests' questions$/, () => t("Changed the phone for guests' questions")],
   [/^Removed the wedding budget$/, () => t("Removed the wedding budget")],
   [
     /^Set the wedding budget to ([\d.]+) (RON|EUR)$/,
@@ -197,6 +239,13 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     },
   ],
   [
+    /^Added (\d+) tables? with (\d+) seats each$/,
+    (m) =>
+      tn(Number(m[1]), "Added {n} table with {seats} seats", "Added {n} tables with {seats} seats each", {
+        seats: itemAt(m, 2),
+      }),
+  ],
+  [
     /^(Added|Edited|Deleted) table (\d+)(?: \((.*?)\))?(?:; (\d+) guests? unseated)?$/,
     (m) => {
       const table = `${t("Table {id}", { id: itemAt(m, 2) })}${m[3] ? ` (${m[3]})` : ""}`;
@@ -216,7 +265,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     (m) => t('Permanently deleted file "{name}" from {what}', { name: itemAt(m, 1), what: named(itemAt(m, 2)) }),
   ],
   [
-    /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|other expense|task) "([\s\S]*)"$/,
+    /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|other expense|task|moment) "([\s\S]*)"$/,
     (m) => verb(itemAt(m, 1), kindNamed(itemAt(m, 2), itemAt(m, 3))),
   ],
 ];

@@ -73,6 +73,8 @@ export const privacy = {
     "Grafana Labs: primește erorile și măsurătorile de viteză, în Statele Unite.",
   "If you sign in with Google, Google learns that you use Gather and handles that under its own privacy policy.":
     "Dacă te conectezi cu Google, Google află că folosești Gather și tratează această informație după propria politică de confidențialitate.",
+  "When the couple sends an invitation with WhatsApp, WhatsApp receives the guest's phone number, if the couple wrote it down, and the message with the link, and handles them under its own privacy policy.":
+    "Când mirii trimit o invitație prin WhatsApp, WhatsApp primește numărul de telefon al invitatului, dacă mirii l-au trecut, și mesajul cu linkul, și le tratează după propria politică de confidențialitate.",
   "These are American companies, so some data can reach the United States. It is then protected by the EU-U.S. Data Privacy Framework or by the European Commission's standard contractual clauses.":
     "Sunt companii americane, așa că unele date pot ajunge în Statele Unite. Acolo sunt protejate prin Cadrul UE-SUA privind confidențialitatea datelor sau prin clauzele contractuale standard ale Comisiei Europene.",
   "How long it is kept": "Cât timp se păstrează",
@@ -100,6 +102,8 @@ export const privacy = {
     "cookie-uri pentru conectarea cu Google, cel mult 30 de minute (gather_google_trip, gather_google_new, gather_google_confirmed);",
   "the language, the light or dark theme, the currency, the wedding's colours and the app's look, for a year (gather.lang, gather.theme, gather.currency, gather.palette, gather.look);":
     "limba, tema deschisă sau închisă, moneda, culorile nunții și decorul aplicației, un an (gather.lang, gather.theme, gather.currency, gather.palette, gather.look);",
+  "in each tab, the number of the wedding it shows, until you close the tab;":
+    "în fiecare filă, numărul nunții pe care o arată, până închizi fila;",
   "how you last viewed the tables, until you clear it (gather.tablesView), and the invitation you are joining, until you close the tab (gather.joining).":
     "cum ai văzut ultima dată mesele, până ștergi datele din browser (gather.tablesView), și invitația pe care o accepți, până închizi fila (gather.joining).",
   "once you have signed in, a small program that says so when there is no internet, until you clear the browser's data. It keeps nothing about you or the wedding.":

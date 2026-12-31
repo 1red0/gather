@@ -10,6 +10,7 @@ import { t } from "@/shared/i18n";
 import { api } from "@/shared/client/api";
 import { doNothing } from "@/shared/nothing";
 import { drawingOn } from "@/shared/client/canvas";
+import { pageWedding } from "@/shared/client/page-wedding";
 
 /** What the file picker offers: any photo (phones add the camera), PDF and Word. */
 export const FILE_ACCEPT = "image/*,.heic,.heif,.pdf,.doc,.docx";
@@ -137,7 +138,11 @@ export async function uploadFile(
   return api<Attachment>(`/api/v1/attachments/${started.id}/complete`, { method: "POST" });
 }
 
-export const fileUrl = (file: Attachment) => `/api/v1/attachments/${file.id}/content`;
+/** Where a file opens, in the wedding of the page that links to it. */
+export function fileUrl(file: Attachment): string {
+  const wedding = pageWedding();
+  return `/api/v1/attachments/${file.id}/content${wedding === null ? "" : `?wedding=${wedding}`}`;
+}
 
 /** "840 KB", "2,4 MB". */
 export function fileSize(bytes: number, locale: string): string {

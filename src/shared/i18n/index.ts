@@ -62,8 +62,8 @@ export function t(text: string, vars?: Vars): string {
 /** `t()` for one language, whatever is being rendered: for pages whose address says their language, which the server writes in it. */
 export const translator =
   (lang: Lang) =>
-  (text: string): string =>
-    lang === "ro" ? (ro[text] ?? text) : text;
+  (text: string, vars?: Vars): string =>
+    fill(lang === "ro" ? (ro[text] ?? text) : text, vars);
 
 /**
  * A counted phrase: `tn(n, "{n} guest", "{n} guests")`. Romanian's plural

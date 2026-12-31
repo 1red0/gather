@@ -1,7 +1,7 @@
 /** The words people write in a guest list, in Romanian and English, without diacritics (see foldText). */
 import type { GuestSide, GuestType, MenuType, RsvpStatus } from "@/shared/domain/enums";
 
-import { foldText } from "../guest-search";
+import { foldText } from "@/shared/domain/search";
 
 /** What a column of a list holds; a column of any other kind isn't imported. */
 export type ColumnKind =

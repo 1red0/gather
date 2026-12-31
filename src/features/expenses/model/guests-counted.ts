@@ -6,7 +6,7 @@
 import type { PlannerData } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 
-import type { ExpenseReport } from "./expense-report";
+import type { BudgetData, ExpenseReport } from "./expense-report";
 
 type Counted = Pick<ExpenseReport, "guestCount">;
 
@@ -16,6 +16,17 @@ export const ifEveryoneComes = (data: PlannerData): PlannerData => ({
   guests: data.guests.map((guest) =>
     guest.rsvp_status === "pending" ? { ...guest, rsvp_status: "yes" as const } : guest,
   ),
+});
+
+/** The same wedding with this many guests, each with a standard menu, whoever is on the list. */
+export const ifSoManyCome = (data: PlannerData, count: number): BudgetData => ({
+  ...data,
+  guests: Array.from({ length: count }, () => ({
+    rsvp_status: "yes" as const,
+    menu_type: "standard" as const,
+    children_count: 0,
+    children_menus: [],
+  })),
 });
 
 /** "For the 40 guests who said yes", children included. */

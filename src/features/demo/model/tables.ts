@@ -79,6 +79,40 @@ export function saveTable(store: DemoStore, id: number | null, body: Values) {
   return summarize(store, table);
 }
 
+/** Adds tables that are all alike, as one change. */
+export function addTables(store: DemoStore, body: Values): { added: number; change_id: number | null } {
+  const { count, capacity } = body as { count: number; capacity: number };
+  const tables = Array.from({ length: count }, () => newRow(store, "tables", { capacity }));
+  const change_id = change(store, {
+    action: "create",
+    summary: `Added ${count} ${count === 1 ? "table" : "tables"} with ${capacity} seats each`,
+    refs: tables.map((table): Ref => ["tables", table.id]),
+    work: () => {
+      for (const table of tables)
+        put(store, ["tables", table.id], { ...table, table_number: firstFreeNumber(store.rows.tables) });
+    },
+  });
+  return { added: count, change_id };
+}
+
+/** Adds a table like this one, with nobody at it. */
+export function copyTable(store: DemoStore, id: number, { at }: Values) {
+  const { table_type, capacity, plan_shape, plan_rotation } = get(store, "tables", id);
+  ensureTypeAllowed(newRow(store, "tables", {}), table_type, store.rows.tables);
+  const place = at as { x: number; y: number } | null | undefined;
+  const table = newRow(store, "tables", {
+    ...{ table_type, capacity, plan_shape, table_number: firstFreeNumber(store.rows.tables) },
+    ...(place && { plan_rotation, plan_x: place.x, plan_y: place.y }),
+  });
+  const change_id = change(store, {
+    action: "create",
+    summary: `Added ${LISTS.tables.describe(table)}`,
+    refs: [["tables", table.id]],
+    work: () => put(store, ["tables", table.id], table),
+  });
+  return { table: summarize(store, table), change_id };
+}
+
 export function deleteTable(store: DemoStore, id: number) {
   const table = get(store, "tables", id);
   const seated = seatedAt(store, id);

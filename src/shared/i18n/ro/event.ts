@@ -40,9 +40,7 @@ export const event = {
   "Everyone on the guest list.": "Toți invitații de pe listă.",
   "Only the guests ticked below.": "Doar invitații bifați mai jos.",
   "Choose a restaurant": "Alege un restaurant",
-  "Choose a church": "Alege o biserică",
   "No church yet": "Nicio biserică încă",
-  "Choose a City Hall": "Alege o primărie",
   "No City Hall yet": "Nicio primărie încă",
   "Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.":
     "Unde și când are loc nunta. Toți invitații vin la restaurant; la biserică și la primărie vin doar invitații pe care îi bifezi. Fiecare invitat își vede locurile în linkul de răspuns.",
@@ -55,9 +53,18 @@ export const event = {
   "{n} guests ticked": "{n} {de}invitați bifați",
   "Only ticked": "Doar cei bifați",
   "Save list": "Salvează lista",
+  "Tick all {n}": "Bifează toți ({n})",
+  "Untick all {n}": "Debifează toți ({n})",
+  "Everyone is ticked, so the form for a new guest starts ticked too.":
+    "Toți sunt bifați, așa că și un invitat nou va fi bifat de la început.",
   "Church guest list saved.": "Lista pentru biserică a fost salvată.",
   "City Hall guest list saved.": "Lista pentru primărie a fost salvată.",
   "The event venue must be a restaurant": "Locația petrecerii trebuie să fie un restaurant",
-  "The church ceremony needs a church venue": "Cununia religioasă are nevoie de o locație de tip biserică",
-  "The civil ceremony needs a City Hall venue": "Cununia civilă are nevoie de o locație de tip primărie",
+  "The religious ceremony needs a church or a restaurant":
+    "Cununia religioasă are nevoie de o biserică sau de un restaurant",
+  "The civil ceremony needs a City Hall or a restaurant":
+    "Cununia civilă are nevoie de o primărie sau de un restaurant",
+  "At a restaurant": "La restaurant",
+  "Choose a church or a restaurant": "Alege o biserică sau un restaurant",
+  "Choose a City Hall or a restaurant": "Alege o primărie sau un restaurant",
 };

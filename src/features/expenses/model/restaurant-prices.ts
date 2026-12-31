@@ -27,6 +27,14 @@ export function menuRates(venue: VenueChoice): MenuRates {
   };
 }
 
+/** What one guest costs: the standard menu, and the drinks when they have a price. */
+export function pricePerPerson(venue: VenueChoice): { total: number; hasDrinks: boolean } | null {
+  const { standard } = menuRates(venue);
+  if (standard === null) return null;
+  const drinks = entered(venue.price_drinks);
+  return { total: standard + (drinks ?? 0), hasDrinks: drinks !== null };
+}
+
 export interface DrinksPrice {
   /** The price per person entered on the restaurant (null: not entered). */
   perPerson: number | null;

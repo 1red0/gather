@@ -13,13 +13,19 @@ interface GuestComboboxProps {
   /** The guests that can be picked. */
   guests: Guest[];
   /** Everyone whose name fits what is typed but who can't be picked, each with the reason. */
-  takenFor: (query: string) => string[];
+  takenFor?: (query: string) => string[];
   /** The picked guest's id, or "" for none. */
   value: string;
   onChange: (id: string) => void;
-  /** Adds the name that is typed as somebody new. */
-  onAddNew: (name: string) => void;
+  /** Adds the name that is typed as somebody new, where that can be done. */
+  onAddNew?: (name: string) => void;
   hint?: string;
+}
+
+/** That a name is typed but nobody is picked, or else what the field is about. */
+function PickerHint({ needsPick, hint }: { needsPick: boolean; hint: string | undefined }) {
+  if (needsPick) return <small className="field-hint combobox-warning">{t("Pick a guest from the list.")}</small>;
+  return hint ? <small className="field-hint">{hint}</small> : null;
 }
 
 /** One field to type a name and pick the guest from the matches below it. */
@@ -80,18 +86,14 @@ export function GuestCombobox({ label, guests, takenFor, value, onChange, onAddN
           >
             <NobodyFree
               id={`${id}-new`}
-              reasons={takenFor(box.query)}
+              reasons={takenFor?.(box.query) ?? []}
               newName={box.isNew ? box.query.trim() : ""}
               onAddNew={box.addNew}
             />
           </GuestOptions>
         )}
       </div>
-      {needsPick ? (
-        <small className="field-hint combobox-warning">{t("Pick a guest from the list to link them.")}</small>
-      ) : (
-        hint && <small className="field-hint">{hint}</small>
-      )}
+      <PickerHint needsPick={needsPick} hint={hint} />
     </div>
   );
 }

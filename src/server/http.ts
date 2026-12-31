@@ -6,10 +6,10 @@ import { runAs, type Actor } from "./actor";
 import { hidesMoney, refuseMoney, withoutMoney } from "./budget-access";
 import { HttpError, isUniqueViolation, refuse } from "@/shared/errors";
 import { refuseSavedBefore } from "./audit/saved-before";
-import { actorFor, requireUser } from "./auth/session";
+import { actorFor, askedWedding, requireUser } from "./auth/session";
 import { getDb } from "./db";
 import { paginationSchema } from "@/shared/domain/schemas/fields";
-import { SAVE_HEADER, WEDDING_HEADER } from "@/shared/domain/weddings";
+import { SAVE_HEADER } from "@/shared/domain/weddings";
 import { reportError, watched } from "./monitoring";
 import { refusedFields } from "./refused-fields";
 
@@ -58,20 +58,21 @@ interface RespondOptions {
    * with none, and for a view-only member too. Planning data is out of reach.
    */
   anyWedding?: boolean;
+  /** The wedding named in the address, for what the browser opens by itself and so without WEDDING_HEADER. */
+  wedding?: string | null;
   /** Not in the monitoring: the monitoring's own reports. */
   unwatched?: boolean;
 }
 
 /** The signed-in user, as the actor of what the route does. */
-async function signedInActor(anyWedding = false): Promise<Actor> {
-  const user = await requireUser();
+async function signedInActor({ anyWedding = false, wedding = null }: RespondOptions): Promise<Actor> {
+  const asked = await askedWedding(wedding);
+  const user = await requireUser(asked);
   if (user.must_change_password) throw refuse(403, "chooseOwnPassword");
   if (anyWedding) return { userId: user.id, name: user.username, ...(user.master && { master: true }) };
+  if (asked !== null && asked !== user.event?.id) throw refuse(403, "noLongerMember");
   const actor = actorFor(user);
-  const sent = await headers();
-  const shown = sent.get(WEDDING_HEADER);
-  if (shown !== null && shown !== String(actor.eventId)) throw refuse(409, "otherWeddingOpen");
-  const saveId = sent.get(SAVE_HEADER);
+  const saveId = (await headers()).get(SAVE_HEADER);
   return saveId === null ? actor : { ...actor, saveId: checkedSaveId(saveId) };
 }
 
@@ -114,7 +115,7 @@ async function answerWith(work: () => Promise<Response>, options: RespondOptions
   let response: Response;
   try {
     let actor: Actor = options.actor ?? { userId: null, name: "system" };
-    if (!options.public) actor = await signedInActor(options.anyWedding);
+    if (!options.public) actor = await signedInActor(options);
     response = await runAs(actor, () => workOnce(actor, work));
   } catch (error) {
     // Let Next.js's own control-flow errors (e.g. "this route is dynamic")
@@ -160,6 +161,14 @@ export function parseEnum<T extends string>(value: string, allowed: readonly T[]
     throw new HttpError(422, `${label} must be one of: ${allowed.join(", ")}`);
   }
   return value as T;
+}
+
+/** The query parameters a schema asks for; an empty one counts as left out. */
+export function parseQuery<T>(request: Request, schema: z.ZodType<T>): T {
+  const given = [...new URL(request.url).searchParams].filter(([, value]) => value !== "");
+  const result = schema.safeParse(Object.fromEntries(given));
+  if (!result.success) throw refusedInput(result.error);
+  return result.data;
 }
 
 /** Bounded `offset`/`limit` query parameters (limit 1-1000, default 25). */

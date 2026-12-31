@@ -1,0 +1,39 @@
+/* The ready-made list: each task on a line, its day across from it. */
+.usual-tasks {
+  max-height: min(46dvh, 26rem);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border-block: 1px solid var(--line);
+  list-style: none;
+}
+.usual-tasks li + li {
+  border-top: 1px solid var(--line);
+}
+.usual-tasks label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  min-height: 44px;
+  padding: 8px 4px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.usual-tasks input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--forest-ink);
+}
+.usual-tasks span {
+  flex: 1 1 11rem;
+}
+.usual-tasks small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.assignee-names {
+  margin: 8px 0 0;
+}

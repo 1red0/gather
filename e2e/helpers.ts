@@ -169,6 +169,16 @@ export async function joinWedding(browser: Browser, testInfo: TestInfo, request:
   return { id, username, context };
 }
 
+/** Types in the search box of a list, again until the page is ready: what is typed before that is lost. */
+export async function searchFor(page: Page, text: string) {
+  const box = page.getByRole("searchbox").first();
+  await expect(async () => {
+    await box.fill("");
+    await box.fill(text);
+    await expect(page.getByRole("button", { name: ro("Clear search") }).first()).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
 /** Picks an action from the ⋯ menu of a wedding's card or an account's row. */
 export async function pickAction(item: Locator, name: string, action: string) {
   await item.getByRole("button", { name: ro("More for {name}", { name }) }).click();
@@ -180,10 +190,10 @@ export async function openMenu(page: Page) {
   const menu = page.getByRole("complementary", { name: ro("Main navigation") });
   const button = page.getByRole("button", { name: ro("Open menu") });
   if (await button.isVisible()) {
-    const weddings = menu.getByRole("link", { name: ro("Weddings") });
+    const link = menu.getByRole("link").first();
     await expect(async () => {
-      if (!(await weddings.isVisible())) await button.click();
-      await expect(weddings).toBeVisible({ timeout: 1000 });
+      if (!(await link.isVisible())) await button.click();
+      await expect(link).toBeVisible({ timeout: 1000 });
     }).toPass();
   }
   return menu;

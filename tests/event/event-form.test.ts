@@ -6,17 +6,21 @@ import {
   countAnswers,
   idsKey,
   inListOrder,
+  isInGroup,
   isTicked,
   toggleWithPartner,
+  withAll,
   withCeremonySaved,
 } from "@/features/event/model/ceremony-guests";
 import {
   type EventForm,
   invitationPreview,
+  type Slot,
   type SlotForm,
   toPayload,
   venuesFor,
 } from "@/features/event/model/event-form";
+import { everyoneComes } from "@/features/guests/model/pairs";
 import { aGuest, aVenue } from "../support/records";
 
 const EMPTY: SlotForm = { date: "", time: "", venue_id: "" };
@@ -38,10 +42,14 @@ describe("the event form", () => {
     expect(sent).toMatchObject({ event_date: "2027-06-12", event_time: null, venue_id: 1, church_venue_id: null });
   });
 
-  it("offers a place's own venues, and the chosen one even when its type changed", () => {
-    const ids = (slot: SlotForm) => venuesFor("church", slot, VENUES).map((venue) => venue.id);
-    expect(ids(EMPTY)).toEqual([2]);
-    expect(ids({ ...EMPTY, venue_id: "1" })).toEqual([1, 2]);
+  it("offers a ceremony its own venues and the restaurants, and the party only restaurants", () => {
+    const ids = (slot: Slot) => {
+      const { own, restaurants } = venuesFor(slot, VENUES);
+      return [own, restaurants].map((venues) => venues.map((venue) => venue.id));
+    };
+    expect(ids("church")).toEqual([[2], [1]]);
+    expect(ids("city_hall")).toEqual([[], [1]]);
+    expect(ids("restaurant")).toEqual([[1], []]);
   });
 
   it("previews the party always, the ceremonies once something is typed, on the party's date unless they have one", () => {
@@ -83,5 +91,22 @@ describe("the guests of a ceremony", () => {
     const after = withCeremonySaved(guests, "church", [ana]);
     expect(after.find((guest) => guest.id === 1)).toEqual(ana);
     expect(after.find((guest) => guest.id === 2)).toMatchObject({ attends_church: false, church_answer: null });
+  });
+
+  it("ticks and unticks everyone shown, with whoever comes along with them", () => {
+    const family = aGuest({ id: 5, name: "Eva", guest_type: "family", guest_side: "groom" });
+    const all = [...guests, family];
+    expect(all.filter((guest) => isInGroup(guest, "guest_type:family"))).toEqual([family]);
+    expect(all.filter((guest) => isInGroup(guest, "guest_side:groom"))).toEqual([family]);
+    expect(all.filter((guest) => isInGroup(guest, ""))).toEqual(all);
+    const ticked = withAll(new Set([3]), [ana, family], true, all);
+    expect([...ticked].sort()).toEqual([1, 2, 3, 5]);
+    expect([...withAll(ticked, [ana], false, all)].sort()).toEqual([3, 5]);
+  });
+
+  it("knows when everyone comes, for the next guest added", () => {
+    expect(everyoneComes([ana, barbu, nasa], "attends_church")).toBe(true);
+    expect(everyoneComes(guests, "attends_church")).toBe(false);
+    expect(everyoneComes([nasa], "attends_church")).toBe(false);
   });
 });

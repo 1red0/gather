@@ -36,6 +36,7 @@ export const LISTS = {
     describe: (row) => `other expense "${plainText(row.name || row.category)}"`,
   },
   tasks: { table: "tasks", describe: (row) => `task "${plainText(row.title)}"` },
+  "day-moments": { table: "day_moments", describe: (row) => `moment "${plainText(row.title)}"` },
 } satisfies Record<string, DemoList>;
 
 /** The list an address names; undefined for one that is no plain list. */

@@ -6,6 +6,7 @@ import { expectNoHorizontalScroll, otherBrowser, ro } from "./helpers";
 const PAGES: Array<[path: string, title: string]> = [
   ["/dashboard", "Dashboard"],
   ["/event", "The event"],
+  ["/event/day", "Day plan"],
   ["/calendar", "Calendar"],
   ["/tasks", "To-do"],
   ["/expenses", "Budget"],
@@ -95,7 +96,7 @@ test("the navigation leads to every section", async ({ page }) => {
   await openMenu(page);
   await page
     .getByRole("complementary", { name: ro("Main navigation") })
-    .getByRole("link", { name: ro("Guests") })
+    .getByRole("link", { name: ro("Guests"), exact: true })
     .click();
   await expect(page).toHaveURL(/\/guests$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Guests"));

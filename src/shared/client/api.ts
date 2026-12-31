@@ -2,6 +2,7 @@ import { HttpError } from "@/shared/errors";
 import { reach } from "./connection";
 import { failedWith } from "./error-text";
 import { leaveFor } from "./leave";
+import { pageWedding, sayRefused } from "./page-wedding";
 import { afterSessionEnd } from "./session-end";
 import type { RecordsByKey } from "@/shared/domain/records";
 import type { Refusal } from "@/shared/domain/refusals";
@@ -15,15 +16,6 @@ export function refusedAnswer(status: number, data: unknown): HttpError {
   const { detail, refusals } = (data ?? {}) as { detail?: string; refusals?: Refusal[] };
   return new HttpError(status, detail ?? "", refusals);
 }
-
-let shownWedding: number | null = null;
-
-/** Says which wedding this page shows: the server then refuses it any other (see WEDDING_HEADER). Kept until the page loads again. */
-export function showsWedding(id: number): void {
-  shownWedding ??= id;
-}
-
-export const weddingOfPage = (): number | null => shownWedding;
 
 /** Answers instead of the server: the demo (demo.ts). */
 export type ApiStandIn = (path: string, method: string, body: unknown) => Promise<unknown>;
@@ -50,10 +42,11 @@ interface ApiInit {
 
 /** What goes along with a request: the body as JSON, and which wedding the page shows. */
 function requestOf({ method = "GET", body, saveId, keepalive = false }: ApiInit): RequestInit {
+  const wedding = pageWedding();
   const headers = {
     ...(body !== undefined && { "Content-Type": "application/json" }),
     ...(saveId !== undefined && { [SAVE_HEADER]: saveId }),
-    ...(shownWedding !== null && { [WEDDING_HEADER]: String(shownWedding) }),
+    ...(wedding !== null && { [WEDDING_HEADER]: String(wedding) }),
   };
   return {
     method,
@@ -87,6 +80,8 @@ export async function apiResponse(path: string, init: ApiInit = {}): Promise<Res
   const refused = refusedAnswer(response.status, await jsonOf(response));
   // Like the login page: nothing works until they choose a password.
   if (failedWith(refused, "chooseOwnPassword")) void leaveFor("/new-password");
+  if (failedWith(refused, "noLongerMember")) sayRefused("wedding");
+  else if (refused.status === 403) sayRefused("change");
   throw refused;
 }
 

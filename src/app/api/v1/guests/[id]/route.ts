@@ -23,7 +23,8 @@ export function GET(_request: Request, { params }: RouteParams<"id">) {
 /**
  * Change a guest
  *
- * Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount` and `notes` can be emptied with null.
+ * Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount`, `gift_amount_eur` and `notes` can be
+ * emptied with null.
  * A guest and their plus-one bring at most 10 children together. A godparent who becomes an ordinary guest loses the
  * seat at the wedding party's table, and both go on with `rsvp_status` ("pending" when left out).
  *

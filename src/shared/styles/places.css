@@ -98,6 +98,17 @@
 .event-map-link:hover {
   background: var(--forest-light);
 }
+.event-calendar-link {
+  justify-self: start;
+  width: fit-content;
+  /* Under the address, past the line's drawing. */
+  margin: -8px 0 0 32px;
+  padding: 8px 0;
+  color: var(--forest-ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: underline;
+}
 .ceremony-guests {
   display: grid;
   gap: 12px;
