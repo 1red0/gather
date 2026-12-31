@@ -5,12 +5,15 @@ import { useEffect } from "react";
 import { closeOnBack } from "@/shared/client/back-button";
 import { t } from "@/shared/i18n";
 
+import { useUnsaved } from "./useUnsaved";
+
 const leavesPage = (link: Element) => link.getAttribute("target") !== "_blank" && !link.hasAttribute("download");
 
 const mayLeave = () => window.confirm(t("Leave without saving your changes?"));
 
 /** While there are unsaved changes, asks before leaving the page: by a link in the app, by Back, or by closing or reloading the tab. */
 export function useUnsavedWarning(changed: boolean): void {
+  useUnsaved(changed);
   useEffect(() => {
     if (!changed) return;
     const watching = new AbortController();
