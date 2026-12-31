@@ -53,6 +53,10 @@ export function formatPostmark(iso: string): [day: string, year: string] {
   return [`${day} ${name.replace(".", "").toUpperCase()}`, String(year)];
 }
 
+/** "Octombrie 2027" for "2027-10". */
+export const formatMonth = (month: string): string =>
+  capitalize(new Date(`${month}-01T12:00:00`).toLocaleDateString(locale(), { month: "long", year: "numeric" }));
+
 /** Whole days from today until a YYYY-MM-DD date (negative when past). */
 export function daysUntil(iso: string): number {
   const [year, month, day] = dateParts(iso);

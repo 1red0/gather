@@ -10,13 +10,15 @@ import { importGuests } from "./guest-import";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, swapSeats, unpairGuests } from "./guests";
 import { listActors, listHistory } from "./history-list";
 import { changePicked, deletePicked } from "./picked-guests";
-import { deleteRow, saveRow } from "./plain-rows";
+import { addTasks, deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
 import {
   appearance,
   budget,
   choice,
   event,
+  firstSteps,
+  hideFirstSteps,
   invitation,
   moveEvent,
   saveBudget,
@@ -25,7 +27,7 @@ import {
   saveInvitation,
 } from "./settings";
 import { get, undo, type DemoStore, type Values } from "./store";
-import { addTables, allTables, deleteTable, saveTable } from "./tables";
+import { addTables, allTables, copyTable, deleteTable, saveTable } from "./tables";
 
 /** The address without /api/v1, split: /guests/12/partner is list "guests", key "12", part "partner". */
 interface Request {
@@ -63,6 +65,8 @@ const PAGES: Record<string, Answer> = {
   "POST event": (store, { body }) => moveEvent(store, body),
   "PATCH event": saveEventOrCeremony,
   "PUT event": saveEventOrCeremony,
+  "GET first-steps": firstSteps,
+  "PUT first-steps": (store, { body }) => hideFirstSteps(store, body),
   "GET budget": budget,
   "PUT budget": (store, { body }) => saveBudget(store, body),
   "GET invitation": invitation,
@@ -85,11 +89,19 @@ const GUEST_PARTS: Record<string, Answer> = {
   },
 };
 
-/** What is done to several guests or tables at once. */
+/** And about one table: /tables/3/copy. */
+const TABLE_PARTS: Record<string, Answer> = {
+  copy: (store, { key, body }) => copyTable(store, Number(key), body),
+};
+
+const PARTS: Partial<Record<string, Record<string, Answer>>> = { guests: GUEST_PARTS, tables: TABLE_PARTS };
+
+/** What is done to several guests, tasks or tables at once. */
 const SEVERAL: Partial<Record<string, Answer>> = {
   "POST guests/import": (store, { body }) => importGuests(store, body),
   "PATCH guests/picked": (store, { body }) => changePicked(store, body),
   "DELETE guests/picked": (store, { body }) => deletePicked(store, body),
+  "POST tasks/many": (store, { body }) => addTasks(store, body),
   "POST tables/several": (store, { body }) => addTables(store, body),
 };
 
@@ -128,7 +140,7 @@ function answerFor({ method, list, key, part }: Request): Answer | undefined {
   if (list in CHOICES) return answerChoice;
   const several = SEVERAL[`${method} ${list}/${key}`];
   if (several) return several;
-  if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
+  if (part) return PARTS[list]?.[part];
   const plain = listNamed(list);
   return plain && ((store, request) => answerList(store, plain, request));
 }

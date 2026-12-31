@@ -17,6 +17,13 @@ function shownValue(field: FieldConfig, value: unknown): string {
   return field.kind === "date" ? formatDate(text) : text;
 }
 
+/** A phone number as it may be typed: its digits alone, with 0 in front and with Romania's 40. */
+function phoneDigits(value: unknown): string {
+  const digits = plainText(value).replace(/\D/g, "").replace(/^00/, "");
+  const national = digits.replace(/^40(?=\d{9}$)/, "0");
+  return national.length === 10 ? `${national} +4${national}` : digits;
+}
+
 /** What a record has besides its own fields: who a guest comes with and their table, a venue's fees, notes on payments. */
 function extraText(record: ApiRecord): string[] {
   const { fees = [], payments = [] } = record as Partial<Venue>;
@@ -28,5 +35,6 @@ function extraText(record: ApiRecord): string[] {
 /** Whether a list's record has what was typed in the search box, among the words people see and not in the stored codes. */
 export function recordMatches(record: ApiRecord, config: Pick<ResourceConfig, "fields">, query: string): boolean {
   const shown = config.fields.map((field) => shownValue(field, record[field.name]));
-  return matchesSearch([...shown, ...extraText(record)].join(" \n "), query);
+  const phones = config.fields.map(({ name, kind }) => (kind === "tel" ? phoneDigits(record[name]) : ""));
+  return matchesSearch([...shown, ...phones, ...extraText(record)].join(" \n "), query);
 }

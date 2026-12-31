@@ -19,10 +19,12 @@ import { useRecordSaving, type OnSaved } from "../hooks/useRecordSaving";
 import { shownField } from "../model/editor/form-rules";
 import { fieldsOf } from "../model/editor/form-state";
 import type { GuestFacts } from "../model/editor/pairing";
+import { sectionsOf } from "../model/editor/sections";
 import type { ResourceConfig } from "../model/resource-config";
 import { paidTableOf } from "../model/resources";
 import { EditorActions } from "./editor/EditorActions";
 import { EditorField } from "./editor/EditorField";
+import { EditorSections } from "./editor/EditorSections";
 import { PartnerSection } from "./editor/PartnerSection";
 import { SameNameDialog } from "./editor/SameNameDialog";
 
@@ -138,17 +140,20 @@ export function RecordEditor(props: RecordEditorProps) {
         <ViewOnlyFields viewOnly={readOnly}>
           <div className="form-grid">
             <GuestMessage {...facts} />
-            {fields.map((field) => (
-              <EditorField
-                // Made anew when it stops being required, so it doesn't stay marked in red.
-                key={`${field.name}${field.required ? " *" : ""}`}
-                {...editor}
-                field={field}
-                files={files}
-                confirmedGuests={confirmedGuests}
-              />
-            ))}
-            <AttachmentList editing={files} label={t("Files")} />
+            <EditorSections
+              sections={sectionsOf(config, fields, form)}
+              draw={(field) => (
+                <EditorField
+                  // Made anew when it stops being required, so it doesn't stay marked in red.
+                  key={`${field.name}${field.required ? " *" : ""}`}
+                  {...editor}
+                  field={field}
+                  files={files}
+                  confirmedGuests={confirmedGuests}
+                />
+              )}
+              last={<AttachmentList editing={files} label={t("Files")} />}
+            />
             <PartnerSection {...editor} onUnlinked={() => props.onChanged?.()} />
           </div>
         </ViewOnlyFields>
