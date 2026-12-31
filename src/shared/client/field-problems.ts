@@ -42,9 +42,17 @@ function explain(place: Element) {
   field.setAttribute("aria-describedby", message.id);
 }
 
+/** Opens what a wrong field is folded away in: it can't be seen or typed in there. */
+function reveal(field: Element) {
+  const fold = field.closest("details");
+  if (fold) fold.open = true;
+}
+
 function setMark(field: Element, wrong: boolean) {
-  if (wrong) field.setAttribute("aria-invalid", "true");
-  else field.removeAttribute("aria-invalid");
+  if (wrong) {
+    field.setAttribute("aria-invalid", "true");
+    reveal(field);
+  } else field.removeAttribute("aria-invalid");
   const place = field.closest(".form-field");
   if (place) explain(place);
 }
