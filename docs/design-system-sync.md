@@ -18,7 +18,7 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 | --- | --- |
 | Artifact version | `1798714459-b2f9` |
 | Synced on | 2026-12-31 |
-| Direction | repo → artifact (view-only cards, weddings handed over, the message after a download). It is ahead of the repo by the shorter phone pages of PR 487, until that one is merged |
+| Direction | repo → artifact (view-only cards, weddings handed over, the message after a download, shorter phone pages) |
 | App code it describes | branch `feature/download-everything`, from `main@902e8c9` |
 
 Update this table every time you sync, in either direction.
