@@ -7,7 +7,7 @@
 import { runAs } from "@/server/actor";
 import type { DB } from "@/server/db";
 import { FALLBACK_RATE, type ExchangeRate } from "@/shared/domain/currency";
-import { todayInRomania } from "@/shared/domain/dates";
+import { addDays, todayInRomania } from "@/shared/domain/dates";
 import { reportOutage } from "@/server/monitoring";
 
 export interface DailyRate {
@@ -26,8 +26,6 @@ const TIMEOUT_MS = 3_000;
 const RETRY_MS = 15 * 60_000;
 /** Longer than any run of days without a rate; an older one is out of date. */
 const MAX_AGE_DAYS = 10;
-
-const addDays = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86_400_000).toISOString().slice(0, 10);
 
 /** The day itself, or the Friday before a weekend. */
 function weekday(iso: string): string {

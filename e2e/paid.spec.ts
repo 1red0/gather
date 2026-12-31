@@ -7,6 +7,11 @@ test("payments: a reminder is written down as paid, with the amount and today fi
   await page.goto("/demo/dashboard");
   const reminder = page.getByRole("listitem").filter({ hasText: "Formația, 5 ore" });
   const dialog = page.getByRole("dialog");
+  // It is late, so it is under the one line that counts them.
+  await expect(async () => {
+    if (!(await reminder.isVisible())) await page.locator(".upcoming-late > button").click({ timeout: 1000 });
+    await expect(reminder).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await openDialog(reminder.getByRole("button", { name: /^Am plătit/ }), dialog);
   // The band's 1.800 €, 500 € of it already paid.
   const amount = dialog.getByLabel(ro("Amount"));

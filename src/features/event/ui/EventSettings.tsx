@@ -1,23 +1,13 @@
 "use client";
 
-import { api, listAll } from "@/shared/client/api";
 import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
 
 import { withCeremonySaved } from "../model/ceremony-guests";
-import type { PlannerEvent } from "../model/event-form";
-import { type EventData, EventEditor } from "./EventEditor";
-
-async function loadEvent(): Promise<EventData> {
-  const [event, venues, guests] = await Promise.all([
-    api<PlannerEvent>("/api/v1/event"),
-    listAll("venues"),
-    listAll("guests"),
-  ]);
-  return { event, venues, guests };
-}
+import { loadEvent } from "../model/event-data";
+import { EventEditor } from "./EventEditor";
 
 /**
  * The wedding's places: the restaurant (everyone) and the church and City
@@ -43,6 +33,7 @@ export function EventSettings() {
       {data ? (
         <EventEditor
           {...data}
+          onReloaded={setData}
           onGuestsSaved={(ceremony, saved) =>
             setData((current) => current && { ...current, guests: withCeremonySaved(current.guests, ceremony, saved) })
           }

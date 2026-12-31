@@ -88,8 +88,8 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .attachment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .attachment-actions .link-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
 .files-badge { align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
-.checkbox-field { min-height: 44px; flex-direction: row; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; }
-.form-field.checkbox-field input { width: 18px; min-height: 0; height: 18px; margin: 0; padding: 0; accent-color: var(--forest-ink); }
+.checkbox-field { min-height: 44px; flex-direction: row; align-items: center; gap: 10px; padding: 6px 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; }
+.form-field.checkbox-field input { width: 18px; flex-shrink: 0; min-height: 0; height: 18px; margin: 0; padding: 0; accent-color: var(--forest-ink); }
 .checkbox-field > span { font-size: 14px; font-weight: 500; }
 .checkbox-field:has(input:disabled) { border-color: var(--line); color: var(--muted); background: var(--soft); cursor: not-allowed; }
 .form-field select:disabled { border-color: var(--line); color: var(--muted); background: var(--soft); opacity: 1; cursor: not-allowed; }
@@ -268,6 +268,14 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .metric-card > span { display: flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .metric-card strong { color: var(--ink); font: 30px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
 .metric-card small { color: var(--muted); font-size: 12px; }
+.metric-card:has(a) { position: relative; }
+.metric-card a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }
+.wedding-header { display: grid; gap: 10px; }
+.wedding-header h2 { font-size: 34px; }
+.wedding-header p { margin: 0; }
+.wedding-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; color: var(--text); }
+.wedding-when strong { color: var(--forest-ink); font: 24px/1.2 var(--font-display); }
+.wedding-next { color: var(--muted); font-size: 14px; }
 .insight-panel { min-width: 0; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 16px; }
 .panel-heading .eyebrow { margin-bottom: 4px; }

@@ -3,6 +3,7 @@
 import type { ExpenseReport } from "@/features/expenses/model/expense-report";
 import { describePeople, menuCounts, type PeopleCount } from "@/features/seating/model/seating";
 import { YesShare } from "@/shared/appearance/Look";
+import type { RsvpStatus } from "@/shared/domain/enums";
 import type { Guest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
@@ -13,9 +14,20 @@ import { PlannerLink } from "@/shared/ui/PlannerLink";
 import type { GuestTotals } from "../model/guest-totals";
 import { MixRow } from "./MixRow";
 
-function AnswerRow({ icon, label, people }: { icon: string; label: string; people: PeopleCount }) {
+/** An answer and how many gave it; leads to those guests. */
+function AnswerRow({
+  icon,
+  label,
+  people,
+  answer,
+}: {
+  icon: string;
+  label: string;
+  people: PeopleCount;
+  answer: RsvpStatus;
+}) {
   return (
-    <MixRow value={people.total}>
+    <MixRow value={people.total} href={`/guests?rsvp_status=${answer}`}>
       <NavIcon name={icon} />
       {label}
       {people.children > 0 && <small className="cell-muted"> · {describePeople(people)}</small>}
@@ -82,9 +94,9 @@ export function RsvpSummary({ totals, teamMenus }: { totals: GuestTotals; teamMe
       />
       <YesShare percent={everyone.total ? (coming.total / everyone.total) * 100 : 0} />
       <div className="mix-list">
-        <AnswerRow icon="check" label={t("Coming")} people={coming} />
-        <AnswerRow icon="close" label={t("Not coming")} people={notComing} />
-        <AnswerRow icon="clock" label={t("Awaiting reply")} people={notReplied} />
+        <AnswerRow icon="check" label={t("Coming")} people={coming} answer="yes" />
+        <AnswerRow icon="close" label={t("Not coming")} people={notComing} answer="no" />
+        <AnswerRow icon="clock" label={t("Awaiting reply")} people={notReplied} answer="pending" />
       </div>
       <p className="menu-counts-label">{t("Confirmed menu counts")}</p>
       <ConfirmedMenus guests={confirmed} teamMenus={teamMenus} />

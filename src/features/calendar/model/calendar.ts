@@ -1,12 +1,12 @@
 import type { CeremonyMoment, WeddingDates } from "@/shared/client/event-details";
 import type { PaidRecord, PlannerData } from "@/shared/domain/records";
-import { answerChangeDeadline, dateParts } from "@/shared/domain/dates";
+import { addDays, answerChangeDeadline, dateParts } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 
 import { confirmedText } from "@/features/expenses/model/guests-counted";
 import type { Due } from "@/features/expenses/model/dues";
-import { plannedMoved } from "@/features/expenses/model/record-paid";
+import { plannedMoved, type ToPay } from "@/features/expenses/model/record-paid";
 import type { PaymentLine, PaymentReport } from "@/features/expenses/model/payment-report";
 import { recordInRon } from "@/features/expenses/model/item-money";
 import type { ResourceKey } from "@/features/records/model/resource-config";
@@ -33,6 +33,8 @@ export interface CalendarItem {
   record?: { resource: ResourceKey; id: number };
   /** The planned instalments a payment due is one of, and its place among them. */
   plan?: { of: PaidRecord; at: number };
+  /** What a payment due is for, to write it down as paid. */
+  toPay?: ToPay;
   /** A task that is done. */
   done?: boolean;
 }
@@ -99,6 +101,7 @@ const dueItems = (line: PaymentLine, source: PaidRecord | undefined, format: Mon
         title: line.item,
         detail: dueDetail(line, due, format),
         record: { resource: line.resource, id: line.id },
+        toPay: { line, due },
         ...(source && due.planned !== null && { plan: { of: source, at: due.planned } }),
       },
     ];
@@ -168,11 +171,6 @@ export const movedTo = ({ plan }: CalendarItem, day: string) =>
   plan ? { planned_payments: plannedMoved(plan.of, plan.at, day) } : { due_date: day };
 
 const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
-
-export function addDays(day: string, days: number): string {
-  const [year, month, date] = dateParts(day);
-  return iso(Date.UTC(year, month - 1, date + days));
-}
 
 /** "2027-01" for any of its days. */
 export const monthOf = (day: string): string => day.slice(0, 7);
