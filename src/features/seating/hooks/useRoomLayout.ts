@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import type { SeatingTable } from "@/shared/domain/records";
 
 import { layoutTables, type Spot } from "../model/room/arrange";
+import { allMoving } from "../model/room/beside";
 import type { Moving } from "../model/room/items";
 import { findProblems, narrowestAisle, type Aisle, type Problems } from "../model/room/overlaps";
 import { roomFor } from "../model/room/room-size";
@@ -39,7 +40,13 @@ export function useRoomLayout(data: RoomPlanData, tables: SeatingTable[], moving
     [data, moving],
   );
   const positions = useMemo(
-    () => new Map<number, Point>(moving?.type === "table" ? [...spots, [moving.id, moving.at]] : spots),
+    () =>
+      new Map<number, Point>([
+        ...spots,
+        ...(moving ? allMoving(moving) : [])
+          .filter(({ item }) => item.type === "table")
+          .map(({ item, at }) => [item.id, at] as const),
+      ]),
     [spots, moving],
   );
   const problems = useMemo(

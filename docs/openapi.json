@@ -564,6 +564,8 @@
                   "photo_corner",
                   "entrance",
                   "wall",
+                  "round_pillar",
+                  "square_pillar",
                   "other"
                 ]
               },
@@ -1773,6 +1775,134 @@
         },
         "required": [
           "email"
+        ],
+        "additionalProperties": false
+      },
+      "copiedTable": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "table_number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "table_type": {
+                "type": "string",
+                "enum": [
+                  "guests",
+                  "parents",
+                  "wedding_party"
+                ]
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "plan_x": {
+                "description": "The table's centre on the room plan, in metres; null until it is placed.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "plan_y": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "plan_rotation": {
+                "description": "Degrees clockwise.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "plan_shape": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "round",
+                      "long"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "plan_locked": {
+                "type": "boolean",
+                "description": "Whether it stays where it is when the others are arranged."
+              },
+              "occupied": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Seats taken, children included."
+              },
+              "available_seats": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "table_number",
+              "name",
+              "table_type",
+              "capacity",
+              "notes",
+              "plan_x",
+              "plan_y",
+              "plan_rotation",
+              "plan_shape",
+              "plan_locked",
+              "occupied",
+              "available_seats"
+            ],
+            "additionalProperties": false
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "table",
+          "change_id"
         ],
         "additionalProperties": false
       },
@@ -10258,6 +10388,8 @@
               "photo_corner",
               "entrance",
               "wall",
+              "round_pillar",
+              "square_pillar",
               "other"
             ]
           },
@@ -10345,6 +10477,8 @@
               "photo_corner",
               "entrance",
               "wall",
+              "round_pillar",
+              "square_pillar",
               "other"
             ]
           },
@@ -10426,6 +10560,8 @@
                     "photo_corner",
                     "entrance",
                     "wall",
+                    "round_pillar",
+                    "square_pillar",
                     "other"
                   ]
                 },
@@ -11148,6 +11284,8 @@
                   "photo_corner",
                   "entrance",
                   "wall",
+                  "round_pillar",
+                  "square_pillar",
                   "other"
                 ]
               },
@@ -11244,6 +11382,8 @@
                     "photo_corner",
                     "entrance",
                     "wall",
+                    "round_pillar",
+                    "square_pillar",
                     "other"
                   ]
                 },
@@ -11739,6 +11879,39 @@
       "tableAvailable": {
         "type": "boolean",
         "description": "Whether it has a free seat."
+      },
+      "tableCopySchema": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "tableCreateSchema": {
         "type": "object",
@@ -23023,6 +23196,104 @@
           },
           "409": {
             "description": "These tables were added before.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/tables/{id}/copy": {
+      "post": {
+        "operationId": "copyTable",
+        "summary": "Copy a table",
+        "description": "Adds a table of the same type, with as many seats, as round and turned as much, without its name, notes and guests.\nIt gets the lowest free number.",
+        "tags": [
+          "Tables"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          },
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tableCopySchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/copiedTable"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such table.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "There is only one table of this type.",
             "content": {
               "application/json": {
                 "schema": {

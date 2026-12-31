@@ -1,4 +1,4 @@
-import { featureHalfExtent } from "./features";
+import { featureHalfExtent, isRound, isUnlabelled } from "./features";
 import { boxAt, outsideRoom } from "./geometry";
 import type { Item } from "./items";
 import { spaceBetween, type Shape } from "./shapes";
@@ -26,11 +26,12 @@ export function tableFootprint({ table, at }: Standing): Shape {
 }
 
 /** What a room item takes, with this much more in front of it and behind it. */
-export const featureFootprint = ({ x, y, width, length, rotation }: PlanFeature, more = 0): Shape => ({
-  center: { x, y },
-  half: { x: width / 2, y: length / 2 + more },
-  rotation,
-});
+export function featureFootprint(feature: PlanFeature, more = 0): Shape {
+  const { x, y, width, length, rotation } = feature;
+  const center = { x, y };
+  if (isRound(feature)) return { center, radius: Math.max(width, length) / 2 + more };
+  return { center, half: { x: width / 2, y: length / 2 + more }, rotation };
+}
 
 const touch = (a: Shape, b: Shape) => spaceBetween(a, b) < -SLACK;
 
@@ -45,9 +46,8 @@ const isOutside = (feature: PlanFeature, room: Room) => outsideRoom(boxAt(featur
 
 const isDoor = ({ kind }: PlanFeature) => kind === "entrance";
 
-/** Kinds that may stand on each other: walls that meet, a DJ on the stage. */
+/** Kinds that may stand on each other: a DJ on the stage. */
 const SHARES: Partial<Record<string, string[]>> = {
-  wall: ["wall"],
   stage: ["dj"],
   dj: ["stage"],
 };
@@ -59,8 +59,11 @@ interface Thing {
   feature?: PlanFeature;
 }
 
-const mayShare = (a: Thing, b: Thing): boolean =>
-  a.feature !== undefined && b.feature !== undefined && Boolean(SHARES[a.feature.kind]?.includes(b.feature.kind));
+/** Walls meet each other and the pillars in them. */
+const mayShare = ({ feature: a }: Thing, { feature: b }: Thing): boolean =>
+  a !== undefined &&
+  b !== undefined &&
+  ((isUnlabelled(a.kind) && isUnlabelled(b.kind)) || Boolean(SHARES[a.kind]?.includes(b.kind)));
 
 /** What is wrong on the plan. */
 export interface Problems {
