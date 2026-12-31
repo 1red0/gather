@@ -25,8 +25,8 @@ export const otherExpenses: ResourceConfig = {
   filterLabel: "Category",
   filterOptions: enumChoices.other_expense_category,
   columns: [
-    ["category", "Category"],
     ["name", "Details"],
+    ["category", "Category"],
     ["description", "Description"],
     ["price", "Price"],
     ["payment_status", "Payment"],

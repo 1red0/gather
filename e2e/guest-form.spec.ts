@@ -1,6 +1,6 @@
 /** Adding and changing a guest through the form, and what it refuses. */
 import { expect, test, type Page } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, openDialog, ro, uniqueName, unfold } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 import { REFUSALS } from "../src/shared/domain/refusals";
 
@@ -10,6 +10,7 @@ async function openGuest(page: Page, name: string) {
   await page.getByRole("searchbox").fill(name);
   const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
   const row = page.getByRole("row").filter({ hasText: name }).first();
+  await unfold(row);
   await openDialog(row.getByRole("button", { name: ro("Edit") }), dialog);
   return dialog;
 }

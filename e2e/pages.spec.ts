@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoHorizontalScroll, otherBrowser, ro } from "./helpers";
+import { expectNoHorizontalScroll, otherBrowser, ro, menuButton } from "./helpers";
 
 /** Every planner page opens, shows its title with its icon from the menu, and fits the screen. */
 const PAGES: Array<[path: string, title: string]> = [
@@ -75,9 +75,7 @@ test("signed out too, an address nothing is at says so, and /en/demo is the demo
 
 /** On a phone the navigation sits behind the menu button. */
 async function openMenu(page: Page) {
-  // In either language: the test switches it.
-  const menuButton = page.getByRole("button", { name: new RegExp(`^(${ro("Open menu")}|Open menu)$`) });
-  if (await menuButton.isVisible()) await menuButton.click();
+  if (await menuButton(page).isVisible()) await menuButton(page).click();
 }
 
 test("the language switch changes the interface to English", async ({ page }) => {

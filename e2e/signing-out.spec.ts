@@ -1,6 +1,6 @@
 /** Signing out ends the session. */
 import { expect, test } from "@playwright/test";
-import { deviceOf, ro } from "./helpers";
+import { deviceOf, ro, menuButton } from "./helpers";
 
 test("signing out ends the session", async ({ browser }, testInfo) => {
   // Its own session, so the other tests stay signed in.
@@ -13,7 +13,7 @@ test("signing out ends the session", async ({ browser }, testInfo) => {
   await page.getByRole("button", { name: ro("Sign in") }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
-  const menu = page.getByRole("button", { name: ro("Open menu") });
+  const menu = menuButton(page);
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("button", { name: ro("Sign out") }).click();
   await expect(page).toHaveURL(/\/login/);

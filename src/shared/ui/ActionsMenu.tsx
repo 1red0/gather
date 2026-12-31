@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+
+import { useCloseOutside } from "@/shared/hooks/useCloseOutside";
 
 import { NavIcon } from "./Icons";
 
@@ -20,29 +22,10 @@ export function ActionsMenu({ label, actions }: { label: string; actions: MenuAc
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState<"below" | "above" | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(null);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setOpen(null);
-      buttonRef.current?.focus();
-    };
-    // Tab went on to something else.
-    const onFocus = (event: FocusEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(null);
-    };
-    document.addEventListener("focusin", onFocus);
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("focusin", onFocus);
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  useCloseOutside(rootRef, open !== null, (byEscape) => {
+    setOpen(null);
+    if (byEscape) buttonRef.current?.focus();
+  });
 
   function toggle() {
     if (open || !buttonRef.current) return setOpen(null);

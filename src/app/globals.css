@@ -53,6 +53,7 @@
 @import "../features/privacy/ui/privacy.css";
 @import "../features/rsvp/ui/form/answer-form.css";
 @import "../shared/styles/page.css";
+@import "../shared/styles/more-actions.css";
 @import "../features/dashboard/ui/dashboard.css";
 @import "../features/records/ui/list/list.css";
 @import "../features/rsvp/ui/invitation-preview.css";

@@ -1,6 +1,6 @@
 /** Getting a guest's private RSVP link, also where the browser's copy fails. */
 import { expect, test } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName, unfold } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 
 test("the couple gets a guest's private RSVP link", async ({ page, request }, testInfo) => {
@@ -94,6 +94,7 @@ test("the couple and godparents get no RSVP link", async ({ page }) => {
   const rows = page.getByRole("row").filter({ hasText: MOCK_COUPLE.bride });
   await expect(rows).toHaveCount(2);
   await expect(rows.getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })).toHaveCount(0);
+  await unfold(rows.first());
   await expect(rows.first().getByRole("button", { name: ro("Edit") })).toBeVisible();
 });
 

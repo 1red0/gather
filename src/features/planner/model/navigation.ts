@@ -75,7 +75,7 @@ const buildAccounts = (): NavItem => ({
 const buildTabs = (): NavItem[] => [
   { href: "/dashboard", label: t("Dashboard"), icon: "dashboard" },
   { href: "/guests", label: resource("guests").navLabel, icon: resource("guests").icon },
-  { href: "/seating", label: t("Tables"), icon: "seating" },
+  resourceItem("tasks"),
   { href: "/expenses", label: t("Budget"), icon: "expenses", aboutMoney: true },
 ];
 

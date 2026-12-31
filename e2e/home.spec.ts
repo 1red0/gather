@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { translator } from "../src/shared/i18n";
 import { STORAGE_STATE } from "../playwright.config";
-import { expectNoHorizontalScroll, popupsClosed, ro } from "./helpers";
+import { expectNoHorizontalScroll, popupsClosed, ro, unfold } from "./helpers";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -142,6 +142,7 @@ test("a visitor changes the demo's guest list, finds it whole again after a relo
       await expect(page.getByRole("row", { name: /Ana Ionescu/ })).toHaveCount(0, { timeout: 1000 });
     }).toPass();
   await find();
+  await unfold(guest);
   await guest.getByRole("button", { name: ro("Delete") }).click();
   await page
     .getByRole("dialog")

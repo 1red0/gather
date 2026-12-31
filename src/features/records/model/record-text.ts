@@ -45,8 +45,7 @@ function venuePrice(record: ApiRecord): number | null {
 export function recordName(record: ApiRecord, columns: ReadonlyArray<readonly [string, string]>): string {
   const named = ["name", "title", "description"].find((field) => !isEmpty(record[field]));
   if (named) return plainText(record[named]);
-  const [first] = columns;
-  return first ? (enumLabel(first[0], record[first[0]]) ?? "") : "";
+  return columns.map(([field]) => enumLabel(field, record[field])).find((kind) => kind !== null) ?? "";
 }
 
 /** Columns sorted by something other than the word or number of their own field. */

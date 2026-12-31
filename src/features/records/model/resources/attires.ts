@@ -25,9 +25,9 @@ export const attires: ResourceConfig = {
   filterLabel: "Attire type",
   filterOptions: enumChoices.attire_type,
   columns: [
+    ["description", "Details"],
     ["attire_category", "Category"],
     ["attire_type", "For"],
-    ["description", "Details"],
     ["price", "Price"],
     ["payment_status", "Payment"],
   ],

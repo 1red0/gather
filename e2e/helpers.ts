@@ -156,10 +156,26 @@ export async function pickAction(item: Locator, name: string, action: string) {
   await item.getByRole("button", { name: action, exact: true }).click();
 }
 
+/** The button of the main menu: in the bar at the bottom of a phone, or in the one on top; none on desktop. */
+export const menuButton = (page: Page) => page.locator(".tab-bar button, .menu-button").filter({ visible: true });
+
+/** On a phone a guest's row is two lines, and a tap shows the rest of it; elsewhere it is all there. */
+export async function unfold(row: Locator) {
+  await expect(row).toBeVisible();
+  const toggle = row.locator('.row-toggle[aria-expanded="false"]');
+  if (await toggle.isVisible()) await toggle.press("Enter");
+}
+
+/** On a phone the buttons of a page's heading are behind ⋯; elsewhere they are side by side. */
+export async function openMore(page: Page) {
+  const toggle = page.locator('.more-toggle[aria-expanded="false"]');
+  if (await toggle.isVisible()) await toggle.click();
+}
+
 /** The main menu: always there on desktop, behind a button on a phone. */
 export async function openMenu(page: Page) {
   const menu = page.getByRole("complementary", { name: ro("Main navigation") });
-  const button = page.getByRole("button", { name: ro("Open menu") });
+  const button = menuButton(page);
   if (await button.isVisible()) {
     const weddings = menu.getByRole("link", { name: ro("Weddings") });
     await expect(async () => {

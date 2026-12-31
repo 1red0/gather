@@ -25,8 +25,8 @@ export const entertainments: ResourceConfig = {
   filterLabel: "Entertainment type",
   filterOptions: enumChoices.entertainment_type,
   columns: [
-    ["type", "Category"],
     ["description", "Description"],
+    ["type", "Category"],
     ["price", "Price"],
     ["team_menus", "Team menus"],
     ["payment_status", "Payment"],

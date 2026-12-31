@@ -1,0 +1,91 @@
+/* A heading's buttons: on phones the one that adds floats in reach of a thumb, and the others are behind ⋯. */
+.more-actions,
+.more-actions-list {
+  display: contents;
+}
+.more-toggle {
+  display: none;
+}
+@media (max-width: 640px) {
+  .page-heading :is(.eyebrow, .page-description) {
+    display: none;
+  }
+  .page-heading:has(.more-actions, .button-add) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .page-heading:has(.more-actions, .button-add) .heading-actions > * {
+    flex: 0 0 auto;
+  }
+  .more-actions {
+    position: relative;
+    display: block;
+  }
+  .more-toggle {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line-dark);
+    background: var(--surface);
+  }
+  .more-toggle .nav-icon {
+    color: inherit;
+    stroke-width: 2;
+  }
+  .more-actions-list {
+    position: absolute;
+    z-index: 12;
+    top: calc(100% + 6px);
+    right: 0;
+    width: max-content;
+    max-width: calc(100vw - 28px);
+    display: none;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-popover);
+  }
+  .more-actions.is-open .more-actions-list {
+    display: grid;
+  }
+  .button-add {
+    position: fixed;
+    z-index: 11;
+    right: 16px;
+    bottom: calc(var(--tab-bar) + 14px);
+    width: 56px;
+    height: 56px;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+    box-shadow: var(--shadow-popover);
+  }
+  .button-add > span[aria-hidden] {
+    font-size: 1.875rem;
+  }
+  .button-add .button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* The bar for the picked guests stands there. */
+  .page-content:has(.picked-bar) .button-add {
+    display: none;
+  }
+  /* Room to scroll the last row clear of it. */
+  .page-content:has(.button-add) {
+    padding-bottom: 96px;
+  }
+}
+@media print {
+  .button-add {
+    display: none;
+  }
+}

@@ -13,6 +13,8 @@ export const records = {
   "{n} records": "{n} în listă",
   "Plus-one": "Însoțitor",
   "Could not load this list.": "Lista nu a putut fi încărcată.",
+  "More for the guest list": "Mai multe pentru lista de invitați",
+  "More about {name}": "Mai multe despre {name}",
   "Still to do": "De făcut",
   Late: "Întârziate",
   Finished: "Terminate",

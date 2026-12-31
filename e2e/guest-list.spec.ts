@@ -1,6 +1,15 @@
 /** The guest list: its pages, renaming and deleting, and its downloads. */
 import { expect, test } from "@playwright/test";
-import { addGuest, openDialog, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import {
+  addGuest,
+  openDialog,
+  expectDownload,
+  expectNoHorizontalScroll,
+  ro,
+  uniqueName,
+  openMore,
+  unfold,
+} from "./helpers";
 
 test("the guest list shows the mock guests", async ({ page }) => {
   await page.goto("/guests");
@@ -100,6 +109,7 @@ test("the couple renames a guest and then deletes them", async ({ page, request 
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
   const row = page.getByRole("row").filter({ hasText: name });
+  await unfold(row);
   await row.getByRole("button", { name: ro("Edit") }).click();
   const dialog = page.getByRole("dialog");
   const renamed = `${name} Pop`;
@@ -156,6 +166,7 @@ test("deleting one of a pair asks whether the plus-one goes too", async ({ page,
 
 test("the guest list downloads as a CSV", async ({ page }) => {
   await page.goto("/guests");
+  await openMore(page);
   const csv = await expectDownload(page, () => page.getByRole("button", { name: ro("Download CSV") }).click(), "csv");
   expect(csv.toString("utf8")).toContain("Ioana Exemplu");
 });

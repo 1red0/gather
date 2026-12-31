@@ -25,8 +25,8 @@ export const photoVideos: ResourceConfig = {
   filterLabel: "Service type",
   filterOptions: enumChoices.photo_video_type,
   columns: [
-    ["type", "Service"],
     ["description", "Description"],
+    ["type", "Service"],
     ["contact_email", "Email"],
     ["price", "Price"],
     ["team_menus", "Team menus"],
