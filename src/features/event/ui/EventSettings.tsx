@@ -5,11 +5,13 @@ import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
+import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { withCeremonySaved } from "../model/ceremony-guests";
 import { loadEvent } from "../model/event-data";
 import { EventEditor } from "./EventEditor";
+import { EventReading } from "./EventReading";
 
 /**
  * The wedding's places: the restaurant (everyone) and the church and City
@@ -18,6 +20,7 @@ import { EventEditor } from "./EventEditor";
  * who comes to each ceremony. Guests see all of it on their RSVP link.
  */
 export function EventSettings() {
+  const canEdit = useCanEdit();
   const { data, setData, error, reload } = useFreshLoaded(loadEvent, t("Could not load the event details."));
   return (
     <section className="page-content" aria-labelledby="event-title">
@@ -26,9 +29,11 @@ export function EventSettings() {
           <p className="eyebrow">{t("SAVE THE DATE")}</p>
           <PageTitle id="event-title">{t("The event")}</PageTitle>
           <p className="page-description">
-            {t(
-              "Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.",
-            )}
+            {canEdit
+              ? t(
+                  "Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.",
+                )
+              : t("Where and when the wedding takes place, and who comes to each ceremony.")}
           </p>
         </div>
         <div className="heading-actions">
@@ -38,7 +43,9 @@ export function EventSettings() {
           </PlannerLink>
         </div>
       </div>
-      {data ? (
+      {!data && <Loading variant="cards" rows={2} error={error} onRetry={reload} />}
+      {data && !canEdit && <EventReading {...data} />}
+      {data && canEdit && (
         <EventEditor
           {...data}
           onReloaded={setData}
@@ -46,8 +53,6 @@ export function EventSettings() {
             setData((current) => current && { ...current, guests: withCeremonySaved(current.guests, ceremony, saved) })
           }
         />
-      ) : (
-        <Loading variant="cards" rows={2} error={error} onRetry={reload} />
       )}
     </section>
   );

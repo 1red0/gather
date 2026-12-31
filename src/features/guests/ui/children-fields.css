@@ -51,20 +51,6 @@
   color: var(--line-dark);
   cursor: not-allowed;
 }
-.stepper.is-locked {
-  border-color: var(--line);
-  background: var(--soft);
-}
-.stepper.is-locked .stepper-button {
-  background: transparent;
-}
-.children-picker .stepper.is-locked input:not([type="checkbox"]):not([type="radio"]) {
-  color: var(--muted);
-  -webkit-text-fill-color: var(--muted);
-  caret-color: transparent;
-  cursor: default;
-  box-shadow: none;
-}
 .children-menus {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

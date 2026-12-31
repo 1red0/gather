@@ -4,7 +4,7 @@ A label above a 44px input, 7px corners, `--field-line` border (3:1 or more). La
 
 - Focus: `line-focus` border and the 2px `focus-ring` outline, offset 1px.
 - Required and empty after submit: `.is-invalid` turns label and border danger; a `.form-error` box above the actions says "Completează câmpurile marcate cu roșu." Only a required field is marked, never an optional or locked one: in a group of fields (a payment's row) only the box that is missing something (`aria-invalid`) turns red, not its neighbours or the group's label.
-- Locked (a rule fixes it, or a view-only account): grey `soft` fill, `muted` text, no focus ring, still selectable.
+- Locked (a rule fixes it): grey `soft` fill, `muted` text, no focus ring, still selectable.
 - Two columns in dialogs (`.form-grid`), one on phones; field text is 16px on phones so iOS Safari doesn't zoom.
 
 ## Sign-in card

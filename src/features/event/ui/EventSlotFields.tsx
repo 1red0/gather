@@ -4,7 +4,6 @@ import type { Guest, Venue } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 import { DateInput } from "@/shared/ui/DateInput";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
-import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { chosenVenue, type Slot, type SlotForm, venuesFor } from "../model/event-form";
@@ -55,7 +54,6 @@ function VenueField({
   empty: string;
   onChange: (id: string) => void;
 }) {
-  const canEdit = useCanEdit();
   return (
     <label className="form-field is-wide">
       <span>{t("Venue")}</span>
@@ -68,7 +66,7 @@ function VenueField({
           </optgroup>
         )}
       </select>
-      {canEdit && own.length + restaurants.length === 0 && (
+      {own.length + restaurants.length === 0 && (
         <small className="field-hint">
           <PlannerLink href="/venues">{t("Add one on the Venues page, with this venue type.")}</PlannerLink>
         </small>
@@ -136,7 +134,6 @@ export function EventSlotFields({
   afterParty: boolean;
   onChange: (values: Partial<SlotForm>) => void;
 }) {
-  const canEdit = useCanEdit();
   const { title, who, choose, none } = slotTexts(slot);
   const options = venuesFor(slot, venues);
   const venue = chosenVenue(form, venues);
@@ -165,7 +162,7 @@ export function EventSlotFields({
         />
       </div>
       {slot === "restaurant" && venue && <CapacityWarning venue={venue} guests={guests} />}
-      {canEdit && <Notices slot={slot} form={form} venue={venue} afterParty={afterParty} />}
+      <Notices slot={slot} form={form} venue={venue} afterParty={afterParty} />
     </fieldset>
   );
 }

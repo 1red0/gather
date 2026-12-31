@@ -2,7 +2,6 @@ import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 
 interface EditorActionsProps {
-  readOnly: boolean;
   /** The form was about to close with typing in it. */
   asking: boolean;
   error: string | null;
@@ -34,16 +33,8 @@ export const DiscardQuestion = ({ onClose, onKeepEditing }: Pick<EditorActionsPr
 
 /** The bar under a form: save or leave it, or what to do with the typing in it. */
 export function EditorActions(props: EditorActionsProps) {
-  const { readOnly, asking, error, added, saving, notYet, saveLabel, onSaveNext, ...answers } = props;
+  const { asking, error, added, saving, notYet, saveLabel, onSaveNext, ...answers } = props;
   const { onClose } = answers;
-  if (readOnly)
-    return (
-      <div className="dialog-actions">
-        <button className="button button-primary" type="button" onClick={onClose}>
-          {t("Close")}
-        </button>
-      </div>
-    );
   if (asking)
     return (
       <div className="dialog-actions is-asking">
