@@ -148,10 +148,9 @@ test("deleting one of a pair asks whether the plus-one goes too", async ({ page,
   await page.getByRole("searchbox").fill(name);
   const question = page.getByRole("dialog", { name: ro("Delete {name}?", { name }) });
   await openDialog(
-    page
-      .getByRole("row")
-      .filter({ has: page.getByText(name, { exact: true }) })
-      .getByRole("button", { name: ro("Delete") }),
+    (await unfold(page.getByRole("row").filter({ has: page.getByText(name, { exact: true }) }))).getByRole("button", {
+      name: ro("Delete"),
+    }),
     question,
   );
   await expect(question).toContainText(partnerName);
@@ -173,5 +172,6 @@ test("the guest list downloads as a CSV", async ({ page }) => {
 
 test("the guest list downloads as a PDF", async ({ page }) => {
   await page.goto("/guests");
+  await openMore(page);
   await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
 });

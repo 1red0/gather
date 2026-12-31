@@ -170,14 +170,16 @@ export async function pickAction(item: Locator, name: string, action: string) {
 export const menuButton = (page: Page) => page.locator(".tab-bar button, .menu-button").filter({ visible: true });
 
 /** On a phone a guest's row is two lines, and a tap shows the rest of it; elsewhere it is all there. */
-export async function unfold(row: Locator) {
+export async function unfold(row: Locator): Promise<Locator> {
   await expect(row).toBeVisible();
   const toggle = row.locator('.row-toggle[aria-expanded="false"]');
   if (await toggle.isVisible()) await toggle.press("Enter");
+  return row;
 }
 
 /** On a phone the buttons of a page's heading are behind ⋯; elsewhere they are side by side. */
 export async function openMore(page: Page) {
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const toggle = page.locator('.more-toggle[aria-expanded="false"]');
   if (await toggle.isVisible()) await toggle.click();
 }

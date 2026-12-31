@@ -8,9 +8,9 @@ test("the couple gets a guest's private RSVP link", async ({ page, request }, te
   await addGuest(request, name);
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
-  await page
-    .getByRole("row")
-    .filter({ hasText: name })
+  await (
+    await unfold(page.getByRole("row").filter({ hasText: name }))
+  )
     .getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })
     .click();
   // Copied straight away where the browser allows it, otherwise shown with its own Copy button.
@@ -45,6 +45,7 @@ test("a first RSVP link shows up even when the browser never finishes the copy",
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
   const row = page.getByRole("row").filter({ hasText: name });
+  await unfold(row);
   await row.getByRole("button", { name: `${ro("RSVP link")}: ${name}. ${ro("No link yet")}` }).click();
   const dialog = page.getByRole("dialog", { name: ro("RSVP link for {name}:", { name }) });
   await expect(dialog.getByRole("textbox", { name: ro("RSVP link") })).toHaveValue(/\/rsvp\/[\w-]{20,}$/);
@@ -74,9 +75,9 @@ test("a guest's RSVP link is copied on the first tap where the Clipboard API nev
   await page.getByRole("searchbox").fill(name);
   // Nothing to wait for: the link is already in the list.
   await page.route("**/rsvp-link", (route) => route.abort());
-  await page
-    .getByRole("row")
-    .filter({ hasText: name })
+  await (
+    await unfold(page.getByRole("row").filter({ hasText: name }))
+  )
     .getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })
     .click();
   await expect(

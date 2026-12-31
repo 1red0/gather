@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { translator } from "../src/shared/i18n";
 import { STORAGE_STATE } from "../playwright.config";
-import { expectNoHorizontalScroll, popupsClosed, ro, unfold } from "./helpers";
+import { expectNoHorizontalScroll, popupsClosed, ro, unfold, openMore } from "./helpers";
 
 test.use({ storageState: { cookies: [], origins: [] } });
 
@@ -122,6 +122,7 @@ test("a visitor changes the demo's guest list, finds it whole again after a relo
     if (/\/api\/(v1|auth)\//.test(request.url())) calls.push(request.url());
   });
   await page.goto("/demo/guests");
+  await openMore(page);
   await expect(page.getByRole("button", { name: ro("Export PDF") })).toBeVisible();
   // The demo has no server that would make the file.
   await expect(page.getByRole("button", { name: ro("Download CSV") })).toHaveCount(0);

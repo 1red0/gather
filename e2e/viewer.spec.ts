@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectDownload, expectNoHorizontalScroll, ro, showTables } from "./helpers";
+import { expectDownload, expectNoHorizontalScroll, ro, showTables, openMore, unfold } from "./helpers";
 import { MOCK_GUESTS } from "./mock-data";
 import { E2E_VIEWER } from "./user";
 
@@ -34,9 +34,9 @@ test("guests: the list and each guest's details show, but nothing can be changed
   await expect(page.locator(".rsvp-link-action")).toHaveCount(0);
   await expect(page.locator("select.rsvp-select")).toHaveCount(0);
 
-  await page
-    .locator("tr")
-    .filter({ hasText: guest })
+  await (
+    await unfold(page.locator("tr").filter({ hasText: guest }))
+  )
     .getByRole("button", { name: ro("Details") })
     .click();
   const dialog = page.getByRole("dialog");
@@ -57,6 +57,7 @@ test("guests: the list and each guest's details show, but nothing can be changed
   await dialog.getByRole("button", { name: ro("Close"), exact: true }).click();
   await expect(dialog).toHaveCount(0);
 
+  await openMore(page);
   const csv = await expectDownload(page, () => page.getByRole("button", { name: ro("Download CSV") }).click(), "csv");
   expect(csv.toString("utf8")).toContain(guest);
 });

@@ -9,6 +9,7 @@ import {
   pickAction,
   ro,
   uniqueName,
+  openMore,
 } from "./helpers";
 
 /** The open wedding's name in the menu, which leads to the Weddings page. */
@@ -102,6 +103,7 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
 
   for (const address of ["/guests", "/seating", "/dashboard"]) {
     await other.goto(address);
+    await openMore(other);
     await expect(off("Download CSV")).toBeDisabled();
     await expect(off("Export PDF")).toBeDisabled();
     await expectNoHorizontalScroll(other);
@@ -112,6 +114,7 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   // The first guest turns on the guest list and the seating PDF, which lists who has no seat, but nothing else.
   await addGuest(theirs.request, uniqueName(testInfo, "Ana"));
   await other.goto("/guests");
+  await openMore(other);
   await expect(other.getByRole("button", { name: ro("Download CSV") })).toBeVisible();
   await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();
   await other.goto("/seating");
