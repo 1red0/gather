@@ -5,6 +5,52 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [4.0.0](https://github.com/1red0/gather/compare/v3.6.0...v4.0.0) (2026-12-31)
+
+
+### Features
+
+* bring open pages up to date when you come back to them ([#468](https://github.com/1red0/gather/issues/468)) ([6bd3092](https://github.com/1red0/gather/commit/6bd3092b64c314e44976649485dd6871e1b77e24d1530a88eb12be2113243038))
+* **calendar:** follow the wedding from your own calendar ([#481](https://github.com/1red0/gather/issues/481)) ([225fefc](https://github.com/1red0/gather/commit/225fefc3f5b9e01f13872af4b53c6f2fd5d9e584d53676c4999dc723bdf1bbcb))
+* cancel a wedding, with 30 days to look back or change your mind ([#482](https://github.com/1red0/gather/issues/482)) ([73ea14d](https://github.com/1red0/gather/commit/73ea14dd8a13799c0e0ba89f2305039905eb44b9b74253c11b296c5d969d3a89))
+* choose who takes over a wedding when an account is deleted ([#491](https://github.com/1red0/gather/issues/491)) ([876bd61](https://github.com/1red0/gather/commit/876bd61b196a940ec61b2acb77ce07f7f5e5dc7cb99882c7b65c69b9df55dec0))
+* collect allergies and diets for the restaurant, and show new answers ([#480](https://github.com/1red0/gather/issues/480)) ([6f1e2e1](https://github.com/1red0/gather/commit/6f1e2e188a7e09ebcc91ac3be5ddc23e4857025936f7a6af729d7d977448d6fa))
+* download the whole plan with its files in one go ([#492](https://github.com/1red0/gather/issues/492)) ([862a970](https://github.com/1red0/gather/commit/862a9709ecd0c76b1e3a46110f23fc7cb44b4093b5955015853ddd43ce296c99))
+* give view-only members a plan to read instead of locked forms ([#488](https://github.com/1red0/gather/issues/488)) ([902e8c9](https://github.com/1red0/gather/commit/902e8c90bd50135061ef5767ad6607bdb94e7c041b3ee093989fdce573d07c8e))
+* group the supplier forms, and offer to convert the amounts when the currency changes ([#478](https://github.com/1red0/gather/issues/478)) ([4b59ec4](https://github.com/1red0/gather/commit/4b59ec456722588084ef3ba04d7b03f790d45c9f5c04e4f727cdc65282e732b6))
+* **guests:** change several guests at once, and invite everyone to a ceremony ([#463](https://github.com/1red0/gather/issues/463)) ([fc077a4](https://github.com/1red0/gather/commit/fc077a411f0d4a2dfd7d84609ddb7894972bfb91bf4e8837613ecdb6c7032d4a))
+* **guests:** import a list of guests from pasted text or a CSV file ([#457](https://github.com/1red0/gather/issues/457)) ([dbb0758](https://github.com/1red0/gather/commit/dbb0758b833599c00fd25084163f6485cc5238d0815633f70a78f49f44e861bc))
+* keep each supplier's name, phone and email, and call or write from the lists ([#462](https://github.com/1red0/gather/issues/462)) ([af1d03f](https://github.com/1red0/gather/commit/af1d03ffad6ab690a59c675b752e57b8daef53a63fa6fe4427549122a65e103e))
+* keep searches and filters in the address, and changed rows in place ([#483](https://github.com/1red0/gather/issues/483)) ([f10410e](https://github.com/1red0/gather/commit/f10410ebf6edf0ea553919d08255e7838a875d1c48c7b12ee2b9475317dc2610))
+* let each tab keep its own wedding, and say when access to it is gone ([#467](https://github.com/1red0/gather/issues/467)) ([2e40e2c](https://github.com/1red0/gather/commit/2e40e2c06c5e9b88e2435cc1431a13e4987d9ab0eae659ffa305713e61dde3fd))
+* moving the wedding date takes the rest along ([#456](https://github.com/1red0/gather/issues/456)) ([d447a2c](https://github.com/1red0/gather/commit/d447a2cdf0ad3e10e397c2d8aadae03c706e4288f15d6c75ee059744f71a1323))
+* offer a wedding to its next owner, who accepts it first ([#484](https://github.com/1red0/gather/issues/484)) ([cd77694](https://github.com/1red0/gather/commit/cd776944acd9a591bb8b3f53ad40b651cfaee0f1bd2f528e03f65dbc14454d0e))
+* open the dashboard with the couple, the days left and what comes next ([#452](https://github.com/1red0/gather/issues/452)) ([a83fb4d](https://github.com/1red0/gather/commit/a83fb4dc9956fbb74c120efa932fb83ba22d859ee05cc3995cfa4abe9ebd0c95))
+* pick the wedding's venues on their page, and hold a ceremony at a restaurant ([#465](https://github.com/1red0/gather/issues/465)) ([bd99fc4](https://github.com/1red0/gather/commit/bd99fc4cd35a36a5dba4dbcd25a9ded4a38341468b01681d3d01cda8fa9a8c52))
+* plan the wedding day hour by hour ([#472](https://github.com/1red0/gather/issues/472)) ([1728d68](https://github.com/1red0/gather/commit/1728d68f57e0194e478ae63fb0d8927cb1c12f11ab682754c150a33846199cda))
+* record gifts in euros too, and write down the envelopes one after another ([#485](https://github.com/1red0/gather/issues/485)) ([e6f2bc4](https://github.com/1red0/gather/commit/e6f2bc4206c153fa2ccbaaa8d01e4f0d4866b434c6dd079bfa5babb8c77e275e))
+* **rsvp:** kinder words on the day, after it and on links that don't open ([#458](https://github.com/1red0/gather/issues/458)) ([5c31da3](https://github.com/1red0/gather/commit/5c31da35e72b8376a14a3e55407d1c4f95d5b273af7f1e2acdb488f5cdc20130))
+* **rsvp:** let guests put the day in their calendar and call with questions ([#477](https://github.com/1red0/gather/issues/477)) ([fd24530](https://github.com/1red0/gather/commit/fd24530541645b77c0d381f6b95961aecb21ecf27fb37dfade4e396e8539a23e))
+* say who does each task and show only yours ([#470](https://github.com/1red0/gather/issues/470)) ([3c11861](https://github.com/1red0/gather/commit/3c11861e4a43be00feee9e7b1f3c9133efc2368f43ac73e1a01bf5a35d26dfec))
+* say whose wedding it is in every download, and choose what goes in the guest list PDF ([#489](https://github.com/1red0/gather/issues/489)) ([3dde276](https://github.com/1red0/gather/commit/3dde2768f0ec2c2a59e2e8986b0a472066fb0154ebb1485b9b2a6dd4b956c893))
+* search and filter the history, and show one guest's own ([#474](https://github.com/1red0/gather/issues/474)) ([489f1e7](https://github.com/1red0/gather/commit/489f1e7f2bb1ce7ddf14033cebc0fa83264ce89e8fa2bf0bc7feefbf8452c10e))
+* **seating:** a room plan that moves and zooms like a map ([#466](https://github.com/1red0/gather/issues/466)) ([8708ef9](https://github.com/1red0/gather/commit/8708ef9cc0ff9637ccb8503dc294785c8e8e261fd4a0893d91cbe815dc63e2da))
+* **seating:** add pillars, duplicates and exact places to the room plan, and move tables together ([#479](https://github.com/1red0/gather/issues/479)) ([263c51c](https://github.com/1red0/gather/commit/263c51c01ffa14fffa4bfb787317db2683c82ad8b2e89860943706e6e7417cc0))
+* **seating:** draw the room before the tables, and undo step by step ([#473](https://github.com/1red0/gather/issues/473)) ([f7cd476](https://github.com/1red0/gather/commit/f7cd476e6a40ef390c351719ca6325234105edb0aad1840879411f0c175ac658))
+* **seating:** seat several guests at once ([#490](https://github.com/1red0/gather/issues/490)) ([4674a4b](https://github.com/1red0/gather/commit/4674a4b1640321229275dfcc14ea5bec29585d7f5eda444d516467cceba7a1b1))
+* send invitations with a ready message, from a page of their own ([#471](https://github.com/1red0/gather/issues/471)) ([f0ce4a0](https://github.com/1red0/gather/commit/f0ce4a02d3c9cc5db7a95720102d2f11bd830b4fac51d8160693973917e5a892))
+* shorter pages on phones, and a budget page that starts with what is next ([#487](https://github.com/1red0/gather/issues/487)) ([e58297a](https://github.com/1red0/gather/commit/e58297ad7aae78dffc2c81d1c98cd925c8a33df16764a178e92dd8b426c4d1f7))
+* show short examples and an example file when importing guests ([#494](https://github.com/1red0/gather/issues/494)) ([6cca46e](https://github.com/1red0/gather/commit/6cca46ee54ab743b756bf6532eb3b53f1127fd65a5c8be3ad4b1279e62306f63))
+* start a new wedding with first steps and a ready-made task list ([#469](https://github.com/1red0/gather/issues/469)) ([38e2ca6](https://github.com/1red0/gather/commit/38e2ca6f278f0839e1c0b0fbba566273448aff2956be1b9d8d0c3735423713a3))
+* warn when the restaurant is too small, and compare restaurants for a number of guests ([#486](https://github.com/1red0/gather/issues/486)) ([308b811](https://github.com/1red0/gather/commit/308b81197e79061a3282d79f7cb3ace3ca8693456a443607216b4299a8ae6c9a))
+
+
+### Bug fixes
+
+* ask nobody to sign in again right after they sign out ([#475](https://github.com/1red0/gather/issues/475)) ([c2ba44b](https://github.com/1red0/gather/commit/c2ba44bd6c1418fd4e69c94c71221546c60330e733b07a56cc5d602874cacbae))
+* **deps:** bump @vercel/functions from 4.0.7 to 4.0.8 in the minor-and-patch group ([#476](https://github.com/1red0/gather/issues/476)) ([43b8e6a](https://github.com/1red0/gather/commit/43b8e6a248e41e20374d87c1cb4b9490cdce8af5ebd1af07b5c04889ab769642))
+* **rsvp:** open the invitation message without names ([#493](https://github.com/1red0/gather/issues/493)) ([b12d838](https://github.com/1red0/gather/commit/b12d838dc3f25cf0238b85a1df3129a67497b78df62322f57e57b279921d21aa))
+
 ## [3.6.0](https://github.com/1red0/gather/compare/v3.5.1...v3.6.0) (2026-12-30)
 
 
