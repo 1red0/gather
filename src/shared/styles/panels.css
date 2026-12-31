@@ -83,6 +83,23 @@
   font: 1.875rem/1.1 var(--figures);
   font-variant-numeric: tabular-nums;
 }
+/* The whole card leads where its number comes from. */
+.metric-card:has(a) {
+  position: relative;
+}
+.metric-card a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+  content: "";
+}
+.metric-card a:focus-visible {
+  outline: 0;
+}
+.metric-card a:focus-visible::after {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .metric-card small {
   color: var(--muted);
   font-size: var(--text-tiny);
@@ -125,6 +142,10 @@
 .panel-heading > span {
   color: var(--muted);
   font-size: var(--text-small);
+}
+.kind-event {
+  color: var(--tint-green-ink);
+  background: var(--tint-green);
 }
 .kind-task {
   color: var(--tint-blue-ink);

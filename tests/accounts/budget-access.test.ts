@@ -68,7 +68,8 @@ describe("someone who may not see the budget", () => {
       await ok("exportGuests", "GET"),
     ];
     const text = JSON.stringify(answers);
-    expect(AMOUNTS.filter((amount) => text.includes(amount))).toEqual([]);
+    // As whole numbers: the time of a change can hold the same digits.
+    expect(AMOUNTS.filter((amount) => new RegExp(`(?<!\\d)${amount}(?!\\d)`).test(text))).toEqual([]);
     // The rest is there.
     for (const known of ["Lake house", "Saint Mary", "Ana Pop"]) expect(text).toContain(known);
     expect(await ok("attire", "GET", at(made.suit.id))).toMatchObject({ price: null, payments: [] });
