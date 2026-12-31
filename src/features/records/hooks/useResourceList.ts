@@ -31,10 +31,10 @@ const venueOptionsIn = (listed: ApiRecord[], party: ListData["party"]) =>
   );
 
 /** Everyone on the guest list, and how many said yes; only for the venues. */
-const guestsIn = ({ guests }: { guests: Guest[] } = { guests: [] }) => ({
-  guests,
-  confirmedGuests: guests.filter((guest) => guest.rsvp_status === "yes").length,
-});
+const guestsIn = (party: ListData["party"]) => {
+  const guests: Guest[] = party?.guests ?? [];
+  return { guests, confirmedGuests: guests.filter((guest) => guest.rsvp_status === "yes").length };
+};
 
 /** A list's records with their files, and what is worked out about money. */
 export function useResourceList(resourceKey: ResourceKey) {
