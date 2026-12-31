@@ -43,6 +43,7 @@
 @import "../features/expenses/ui/expenses.css";
 @import "../features/expenses/ui/payments.css";
 @import "../features/expenses/ui/venue-cells.css";
+@import "../features/expenses/ui/budget-phone.css";
 @import "../features/guests/ui/children-fields.css";
 @import "../features/guests/ui/guest-cells.css";
 @import "../features/guests/ui/guest-combobox.css";

@@ -22,7 +22,6 @@ export const seating = {
   "{n} guest from it has no table now.": "{n} invitat de la ea nu mai are masă.",
   "{n} guests from it have no table now.": "{n} {de}invitați de la ea nu mai au masă.",
   "Add tables first, then seat your guests here.": "Adaugă întâi mese, apoi așază invitații aici.",
-  Show: "Arată",
   "Not seated": "Fără masă",
   "Guests without a table": "Invitați fără masă",
   "Filter by RSVP": "Filtrează după răspuns",

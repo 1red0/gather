@@ -188,6 +188,14 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   };
 }
 
+/** The day something is due first, with what and how much; null when nothing has a date. */
+export function nextPayment({ lines }: Pick<PaymentReport, "lines">) {
+  const [first] = lines
+    .flatMap(({ item, dues }) => dues.flatMap(({ date, amount }) => (date ? [{ item, date, amount }] : [])))
+    .sort((left, right) => left.date.localeCompare(right.date));
+  return first ?? null;
+}
+
 /** What a restaurant's cost depends on besides its own prices: who comes, and the vendor teams it feeds. */
 export type VenueParty = Pick<PlannerData, "guests" | "entertainments" | "photo-videos">;
 

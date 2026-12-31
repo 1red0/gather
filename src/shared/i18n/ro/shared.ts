@@ -43,7 +43,10 @@ export const shared = {
   "The browser didn't allow the copy. Press and hold the selected text, then choose Copy.":
     "Browserul nu a permis copierea. Ține apăsat pe textul selectat, apoi alege Copiază.",
   "List pages": "Paginile listei",
-  "Show all": "Arată toți",
+  "Show all": "Arată toată lista",
+  Show: "Arată",
+  "Show: {title}": "Arată: {title}",
+  "Hide: {title}": "Ascunde: {title}",
   "Show {n} per page": "Arată câte {n} pe pagină",
   "First page": "Prima pagină",
   "Last page": "Ultima pagină",

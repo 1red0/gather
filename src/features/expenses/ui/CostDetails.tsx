@@ -2,7 +2,7 @@
 
 import { sortItems } from "@/shared/client/sort";
 import { t, tn } from "@/shared/i18n";
-import { PanelHeading } from "@/shared/ui/Panel";
+import { FoldingPanel } from "@/shared/ui/FoldingPanel";
 import { useSort } from "@/shared/ui/Sortable";
 import { SortableTable } from "@/shared/ui/SortableTable";
 
@@ -42,13 +42,8 @@ export function CostDetails({ rows }: { rows: ExpenseRow[] }) {
   };
   const priced = rows.filter((row) => row.amount != null).length;
   return (
-    <section className="insight-panel expense-lines">
-      <PanelHeading
-        eyebrow={t("ITEMIZED")}
-        icon="other"
-        title={t("Cost details")}
-        aside={<span>{tn(priced, "{n} priced line item", "{n} priced line items")}</span>}
-      />
+    <FoldingPanel className="expense-lines" eyebrow={t("ITEMIZED")} icon="other" title={t("Cost details")}>
+      <p className="panel-note">{tn(priced, "{n} priced line item", "{n} priced line items")}</p>
       <SortableTable
         columns={COLUMNS.map((column) => [column, labels[column]] as const)}
         sorting={sorting}
@@ -58,6 +53,6 @@ export function CostDetails({ rows }: { rows: ExpenseRow[] }) {
           <CostRow key={`${row.category}-${index}`} row={row} />
         ))}
       </SortableTable>
-    </section>
+    </FoldingPanel>
   );
 }

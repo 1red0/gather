@@ -8,6 +8,9 @@ test("the restaurants are compared, and picking another one changes the total un
   const total = page.locator(".expense-total-copy > strong:not(.estimated-value)");
   const inTotal = page.locator(".venue-included");
   const panel = page.locator(".venue-comparison");
+  const show = panel.getByRole("button", { name: ro("Show: {title}", { title: ro("Compare venues") }) });
+  await expect(panel).toBeVisible();
+  if (await show.isVisible()) await show.click();
   await expect(panel.getByRole("row", { name: /Grădina cu Tei/ })).toContainText(ro("In the total"));
   const before = await total.innerText();
   const other = panel.getByRole("row", { name: /Conacul de pe Lac/ });

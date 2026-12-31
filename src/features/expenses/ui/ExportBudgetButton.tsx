@@ -5,6 +5,8 @@ import { todayIso } from "@/shared/client/format";
 import type { Currency } from "@/shared/domain/currency";
 import type { PlannerData } from "@/shared/domain/records";
 import type { WeddingBudget } from "@/shared/domain/schemas/event";
+import { t } from "@/shared/i18n";
+import { MoreActions } from "@/shared/ui/MoreActions";
 import { PdfButton, pdfEventLine } from "@/shared/ui/PdfButton";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 
@@ -50,7 +52,9 @@ export function ExportBudgetButton({ data, budget }: { data: PlannerData | null;
 
   return (
     <div className="heading-actions no-print">
-      <PdfButton hasData={data && hasBudget(data, budget)} ready={exchangeRate !== null} make={make} />
+      <MoreActions label={t("More for the budget")}>
+        <PdfButton hasData={data && hasBudget(data, budget)} ready={exchangeRate !== null} make={make} />
+      </MoreActions>
     </div>
   );
 }
