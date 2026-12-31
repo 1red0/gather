@@ -1,5 +1,14 @@
 /** The ready-made list of tasks. */
 export const tasks = {
+  Who: "Cine",
+  "Who does it": "Cine se ocupă",
+  "One person or more, with commas between them.": "O persoană sau mai multe, cu virgulă între ele.",
+  "People to choose from": "Persoane din care alegi",
+  "The godparents": "Nașii",
+  "Whose tasks": "Sarcinile cui",
+  "Everyone's tasks": "Sarcinile tuturor",
+  "My tasks": "Ale mele",
+  "Nobody's yet": "Încă ale nimănui",
   "Add the usual list": "Pune lista obișnuită",
   "The usual list": "Lista obișnuită",
   "What most couples have to do, counted back from the wedding. Untick what you don't need.":

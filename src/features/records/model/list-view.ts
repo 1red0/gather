@@ -1,7 +1,8 @@
 import { weddingPartyFirst } from "@/features/guests/model/pairs";
+import { isOneOf } from "@/features/tasks/model/assignees";
 import type { ApiRecord } from "@/shared/client/api";
 import { sortItems, type SortState } from "@/shared/client/sort";
-import type { ShownGuest } from "@/shared/domain/records";
+import type { ShownGuest, Task } from "@/shared/domain/records";
 
 import { applyFilters, LIST_FILTERS, type FilterState, type ListFilter } from "./filters";
 import { recordMatches } from "./list-search";
@@ -35,6 +36,10 @@ export function filtersIn(address: string, config: ResourceConfig): FilterState 
   );
 }
 
+/** The tasks of whoever was chosen. */
+const tasksOf = (tasks: ApiRecord[], { assignee }: FilterState): ApiRecord[] =>
+  assignee ? tasks.filter((task) => isOneOf(task as Task, assignee)) : tasks;
+
 /** The records to list, in order. */
 export function chosenRecords(records: ApiRecord[], config: ResourceConfig, choice: ListChoice): ApiRecord[] {
   const { category, filters, sort } = choice;
@@ -44,6 +49,7 @@ export function chosenRecords(records: ApiRecord[], config: ResourceConfig, choi
       (!query || recordMatches(record, config, query)) &&
       (!category || !config.filter || record[config.filter] === category),
   );
+  if (config.key === "tasks") return sortItems(tasksOf(matching, filters), sort, sortValue);
   if (config.key !== "guests") return sortItems(matching, sort, sortValue);
   const found = applyFilters(matching as ShownGuest[], filtersOf(config), filters);
   // The wedding party opens the guest list, unless a search or a sorted column sets the order.

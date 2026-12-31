@@ -11,7 +11,7 @@ import { RsvpLinkDialog } from "@/features/guests/ui/RsvpLinkDialog";
 import { UsualTasksButton } from "@/features/tasks/ui/UsualTasks";
 import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
-import type { Guest, ShownGuest } from "@/shared/domain/records";
+import type { Guest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { DownloadCsvButton } from "@/shared/ui/DownloadCsvButton";
 import { ListPages } from "@/shared/ui/ListPages";
@@ -76,11 +76,11 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
 /** The records, or why there are none. */
 function ListBody({ view, ...rows }: RowsProps & { view: ListView }) {
   const { loading, error, reload, records } = rows.list;
-  const { search, category } = view.choice;
+  const { search, category, filters } = view.choice;
   if (loading) return <Loading error={error} onRetry={reload} />;
   if (records.length === 0) return <NothingYet phrases={rows.config.phrases} />;
   if (view.total > 0) return <RecordsTable view={view} {...rows} />;
-  const canClear = search !== "" || category !== "" || view.activeFilters > 0;
+  const canClear = search !== "" || category !== "" || Object.values(filters).some(Boolean);
   return <NothingFound onClear={canClear ? () => view.change({ search: "", category: "", filters: {} }) : undefined} />;
 }
 
@@ -157,7 +157,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   return (
     <section className="page-content" aria-labelledby="page-title">
       <Heading config={config} list={list} onAdd={() => setEditing({ record: null })} />
-      <ListToolbar config={config} view={view} records={records as ShownGuest[]} />
+      <ListToolbar config={config} view={view} records={records} />
       <div className="list-frame" ref={frame}>
         <ListBody
           view={view}
