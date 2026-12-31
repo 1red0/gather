@@ -1,6 +1,6 @@
 /** The room plan: tables dragged to their place, and what else is in the room. */
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { expectDownload, expectNoHorizontalScroll, ro, showTables, uniqueName } from "./helpers";
+import { expectDownload, expectNoHorizontalScroll, ro, showPlan, showRoomTools, uniqueName } from "./helpers";
 
 /**
  * Drags a table on the room plan a little: a new one starts with a free aisle
@@ -30,8 +30,7 @@ test("room plan: a table is dragged to a new spot, a room item is added and labe
     (await (await request.get(`/api/v1/tables/${id}`)).json()) as { plan_x: number | null; plan_y: number | null };
 
   await page.goto("/seating");
-  await showTables(page);
-  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  await showPlan(page);
   const plan = page.getByRole("group", { name: ro("Room plan") });
   await expect(plan).toBeVisible();
   await expectNoHorizontalScroll(page);
@@ -53,6 +52,7 @@ test("room plan: a table is dragged to a new spot, a room item is added and labe
 
   // A bar, with its own label.
   const label = uniqueName(testInfo, "Bar");
+  await showRoomTools(page);
   await page.getByLabel(ro("Add to the room")).selectOption("bar");
   const panel = page.getByRole("region", { name: ro("Bar") });
   await panel.getByLabel(ro("Label")).fill(label);
@@ -90,8 +90,7 @@ test("room plan: a table can be dragged after someone else deleted another one",
   const gone = await add("Gone");
 
   await page.goto("/seating");
-  await showTables(page);
-  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  await showPlan(page);
   const plan = page.getByRole("group", { name: ro("Room plan") });
   const onPlan = (name: string) => plan.getByRole("button", { name: new RegExp(`· ${name},`) });
   await expect(onPlan(gone.name)).toBeVisible();
@@ -129,8 +128,7 @@ test("room plan: moving one table on an older screen leaves the plan someone els
     return { plan_x, plan_y };
   };
   await page.goto("/seating");
-  await showTables(page);
-  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  await showPlan(page);
   const table = page
     .getByRole("group", { name: ro("Room plan") })
     .getByRole("button", { name: new RegExp(`· ${moved.name},`) });
