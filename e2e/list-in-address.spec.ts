@@ -1,6 +1,6 @@
 /** What is chosen of a list is kept in the address, and what changes in it stays in place, with an Undo. */
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { addGuest, ro, uniqueName } from "./helpers";
+import { addGuest, ro, searchFor, uniqueName } from "./helpers";
 
 const rowWith = (page: Page, text: string) => page.locator(".records-table tr[data-record]").filter({ hasText: text });
 
@@ -14,7 +14,7 @@ test("a search, a filter and a sort are there after a reload and after Back", as
   await addGuest(request, `${family} Doi`);
   await page.goto("/guests?rsvp_status=pending&sort=-name");
   await expect(page.getByRole("button", { name: /^Elimină filtrul/ })).toContainText("Fără răspuns");
-  await page.getByRole("searchbox").fill(family);
+  await searchFor(page, family);
   await expect(rowWith(page, family)).toHaveCount(1);
   await expect(page).toHaveURL(/\/guests\?rsvp_status=pending&sort=-name#search=/);
 
@@ -39,7 +39,7 @@ test("a guest answered for under a filter stays in place, and Undo takes the ans
   const name = uniqueName(testInfo, "Ramane");
   await addGuest(request, name);
   await page.goto("/guests?rsvp_status=pending");
-  await page.getByRole("searchbox").fill(name);
+  await searchFor(page, name);
   const answer = page.getByRole("combobox", { name: ro("RSVP for {name}", { name }) });
   await answer.selectOption("yes");
   await expect(page.getByRole("status").filter({ hasText: `${name}: Vin` })).toBeVisible();
@@ -59,7 +59,7 @@ test("a ticked task stays crossed out until the finished ones are opened", async
   await addTask(request, `${marker} florile`, "2020-03-10");
   await addTask(request, `${marker} muzica`, "2099-05-10");
   await page.goto("/tasks");
-  await page.getByRole("searchbox").fill(marker);
+  await searchFor(page, marker);
   const part = (name: string) => page.getByRole("radio", { name });
   await expect(part("De făcut (2)")).toBeChecked();
   await expect(page.locator(".row-heading")).toHaveText(["Întârziate", "Mai 2099"]);

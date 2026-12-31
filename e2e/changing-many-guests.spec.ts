@@ -1,6 +1,6 @@
 /** Several guests picked in the list and changed at once, and a whole ceremony list ticked in one go. */
 import { expect, test } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, ro, searchFor, uniqueName } from "./helpers";
 
 test("several guests are changed at once and taken back, then deleted", async ({ page, request }, testInfo) => {
   const family = uniqueName(testInfo, "Multi");
@@ -12,7 +12,7 @@ test("several guests are changed at once and taken back, then deleted", async ({
       .map(({ rsvp_status }) => rsvp_status);
 
   await page.goto("/guests");
-  await page.getByRole("searchbox").fill(family);
+  await searchFor(page, family);
   await expect(page.getByText("2 invitați", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: ro("Pick guests") }).click();
   const bar = page.getByRole("region", { name: ro("Change the picked guests") });
