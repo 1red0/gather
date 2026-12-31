@@ -8,6 +8,7 @@ import { activeFilterCount } from "../model/filters";
 import { chosenRecords, EVERYTHING, filtersOf, type ListChoice } from "../model/list-view";
 import type { ResourceKey } from "../model/resource-config";
 import { resource } from "../model/resources";
+import { useOpenedFilters } from "./useOpenedFilters";
 import { usePages } from "./usePages";
 import { useResource } from "./useResource";
 
@@ -16,8 +17,10 @@ const nameOfView = ({ search, category, filters, sort }: ListChoice) =>
 
 /** What of a list is on the screen: searched, filtered, sorted, and one page of it. */
 export function useListView(resourceKey: ResourceKey, records: ApiRecord[]) {
-  const [choice, setChoice] = useState<ListChoice>(EVERYTHING);
-  const change = (some: Partial<ListChoice>) => setChoice((current) => ({ ...current, ...some }));
+  const opened = useOpenedFilters(resourceKey);
+  const [picked, setPicked] = useState<ListChoice | null>(null);
+  const choice = picked ?? opened;
+  const change = (some: Partial<ListChoice>) => setPicked((current) => ({ ...(current ?? opened), ...some }));
   const found = useMemo(() => chosenRecords(records, resource(resourceKey), choice), [records, resourceKey, choice]);
   const { frame, pointOut, ...pages } = usePages(found, nameOfView(choice), resourceKey === "guests");
 
@@ -36,7 +39,7 @@ export function useListView(resourceKey: ResourceKey, records: ApiRecord[]) {
       ...pages,
       /** Goes to a record in the whole list, which may still be loading. */
       showRecord: (id: number) => {
-        setChoice(EVERYTHING);
+        setPicked(EVERYTHING);
         pointOut(id, nameOfView(EVERYTHING));
       },
     },
