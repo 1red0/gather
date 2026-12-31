@@ -7,12 +7,14 @@ import { paidTableOf } from "./resources";
 
 const LONGEST_FOLDER = 60;
 
-/** Without what Windows, a Mac or a ZIP can't have in a name. */
-const safe = (name: string): string =>
-  name
-    .replace(/[\p{Cc}\\/:*?"<>|]+/gu, " ")
-    .replace(/\s+/g, " ")
-    .replace(/^[. ]+|[. ]+$/g, "");
+const isEdge = (letter: string) => letter === "." || letter === " ";
+
+/** Without what Windows, a Mac or a ZIP can't have in a name, or at its ends. */
+function safe(name: string): string {
+  const letters = [...name.replace(/[\p{Cc}\s\\/:*?"<>|]+/gu, " ")];
+  const first = letters.findIndex((letter) => !isEdge(letter));
+  return letters.slice(first, letters.findLastIndex((letter) => !isEdge(letter)) + 1).join("");
+}
 
 /** The day of the payment a file proves goes before its name. */
 function nameOf(file: Attachment, owner: PlanItem | undefined): string {
