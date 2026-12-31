@@ -16,7 +16,7 @@ export const HISTORY_ABOUT = {
   tables: ["tables", "room_plan", "room_features"],
   money: [...PAID_TABLES, "attachments"],
   tasks: ["tasks"],
-  event: ["event_details"],
+  event: ["event_details", "day_moments"],
 } as const satisfies Record<HistoryAbout, readonly string[]>;
 
 export const historyFilterSchema = z.object({

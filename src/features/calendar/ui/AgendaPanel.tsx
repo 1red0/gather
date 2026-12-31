@@ -53,6 +53,7 @@ export function EmptyAgenda({
 export function AgendaPanel({
   ref,
   selected,
+  isWeddingDay,
   undated,
   onWholeMonth,
   onAddTask,
@@ -60,6 +61,7 @@ export function AgendaPanel({
 }: {
   ref: Ref<HTMLElement>;
   selected: string | null;
+  isWeddingDay: boolean;
   /** To-dos without a date, which the calendar can't show. */
   undated: number;
   onWholeMonth: () => void;
@@ -87,6 +89,11 @@ export function AgendaPanel({
         )}
       </div>
       {children}
+      {isWeddingDay && (
+        <p className="panel-note">
+          <PlannerLink href="/event/day">{t("The day hour by hour")}</PlannerLink>
+        </p>
+      )}
       {!selected && undated > 0 && (
         <p className="panel-note">
           {tn(undated, "{n} to-do has no date, so it isn't here.", "{n} to-dos have no date, so they aren't here.")}{" "}

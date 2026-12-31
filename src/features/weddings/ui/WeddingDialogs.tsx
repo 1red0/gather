@@ -9,12 +9,14 @@ import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 
 import type { StorageLimits } from "../hooks/useStorageLimits";
 import type { WeddingActions } from "../hooks/useWeddings";
+import { HandOverDialog } from "./HandOverDialog";
 import { NameDialog } from "./NameDialog";
 import { LimitReachedDialog, NewWeddingDialog } from "./NewWedding";
 
 /** What is asked before something is done to the weddings, or to one of them. */
 export type WeddingQuestion =
-  { about: "new" | "total" } | { about: "rename" | "storage" | "cancel" | "leave" | "delete"; wedding: Wedding };
+  | { about: "new" | "total" }
+  | { about: "rename" | "storage" | "cancel" | "handOver" | "leave" | "delete"; wedding: Wedding };
 
 function LeaveDialog({
   wedding,
@@ -106,6 +108,14 @@ function AboutOne({
       <CancelDialog
         wedding={wedding}
         onCancel={(takesPlace) => actions.cancel(wedding, takesPlace).then(onClose)}
+        onClose={onClose}
+      />
+    );
+  if (about === "handOver")
+    return (
+      <HandOverDialog
+        wedding={wedding}
+        onOffer={(to, name) => actions.offer(wedding, to, name).then(onClose)}
         onClose={onClose}
       />
     );

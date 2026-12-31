@@ -24,12 +24,18 @@ describe("the events migration", () => {
     const cancelled = migrationNamed("2027_01_10_cancelled_weddings");
     const usedInvites = migrationNamed("2027_01_01_used_invites");
     const budget = migrationNamed("2027_01_02_budget_access");
+    const dayPlan = migrationNamed("2027_01_07_day_plan");
     const inviteNames = migrationNamed("2027_01_03_invite_names");
     const limits = migrationNamed("2026_12_27_storage_limits");
+    const offers = migrationNamed("2027_01_07_wedding_offers");
     await signIn();
     await planWedding();
+    // Its table goes with its step, and comes back empty.
+    await db.deleteFrom("day_moments").execute();
     const before = await rowsOf(TEST_EVENT_ID);
     // They build on what this one makes, so they go first and come back last.
+    await dayPlan.down(db);
+    await offers.down(db);
     await inviteNames.down(db);
     await cancelled.down(db);
     await budget.down(db);
@@ -53,7 +59,9 @@ describe("the events migration", () => {
       await usedInvites.up(db);
       await budget.up(db);
       await cancelled.up(db);
+      await dayPlan.up(db);
       await inviteNames.up(db);
+      await offers.up(db);
     }
 
     expect(await rowsOf(TEST_EVENT_ID)).toEqual(before);

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { storageSize } from "@/features/attachments/ui/StorageBar";
 import { PaletteStripes } from "@/shared/appearance/PalettePicker";
@@ -57,14 +58,17 @@ export function WeddingCard({
   isOpen,
   busy,
   storage,
-  actions,
+  menu,
+  offer,
   onOpen,
 }: {
   wedding: Wedding;
   isOpen: boolean;
   busy: boolean;
   storage?: StorageOverview["weddings"][number] | undefined;
-  actions: MenuAction[];
+  menu: MenuAction[];
+  /** What is asked about who owns it, if anything. */
+  offer: ReactNode;
   onOpen: () => void;
 }) {
   return (
@@ -72,9 +76,10 @@ export function WeddingCard({
       <PaletteStripes className="wedding-ribbon" palette={wedding.palette} />
       <div className="wedding-card-heading">
         <h3>{wedding.name}</h3>
-        <ActionsMenu label={t("More for {name}", { name: wedding.name })} actions={actions} />
+        <ActionsMenu label={t("More for {name}", { name: wedding.name })} actions={menu} />
       </div>
       <WeddingFacts wedding={wedding} storage={storage} />
+      {offer}
       <div className="wedding-card-foot">
         {isOpen ? (
           <>

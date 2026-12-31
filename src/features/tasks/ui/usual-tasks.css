@@ -34,3 +34,6 @@
   color: var(--muted);
   font-size: var(--text-small);
 }
+.assignee-names {
+  margin: 8px 0 0;
+}

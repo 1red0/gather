@@ -36,6 +36,38 @@ function me(): number {
   return userId;
 }
 
+/** A wedding as it is read, with the person's own place in it: none for the master account in most of them. */
+interface Row extends Pick<Wedding, "id" | "name" | "date" | "owner" | "offered_to"> {
+  palette: Wedding["palette"] | null;
+  created_by: number | null;
+  role: Wedding["role"] | null;
+  offered_at: string | number | null;
+  cancelled_at: string | number | null;
+}
+
+/** What a person may know of a wedding, and do with it. */
+const asSeenBy =
+  (userId: number, master: boolean) =>
+  ({ id, name, date, palette, role: given, owner, created_by, cancelled_at, offered_at, offered_to }: Row): Wedding => {
+    const role = master || given === null ? "admin" : given;
+    const mine = created_by === userId;
+    const can_delete = master || mine || (created_by === null && role === "admin");
+    return {
+      id,
+      name,
+      date,
+      palette: palette ?? "green",
+      role,
+      mine,
+      member: given !== null,
+      owner,
+      can_delete,
+      cancelled_at: cancelled_at === null ? null : Number(cancelled_at),
+      offered_to: can_delete ? offered_to : null,
+      offered_to_me: offered_at !== null,
+    };
+  };
+
 /** The signed-in person's weddings, in the order they joined them; for the master account, all the others after those. */
 export async function listWeddings(db: Executor): Promise<Wedding[]> {
   const userId = me();
@@ -52,7 +84,16 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
       "events.created_by",
       "events.cancelled_at",
       "event_members.role",
+      "event_members.offered_at",
       "users.username as owner",
+      eb
+        .selectFrom("event_members as offered")
+        .innerJoin("users as next", "next.id", "offered.user_id")
+        .select("next.username")
+        .whereRef("offered.event_id", "=", "events.id")
+        .where("offered.offered_at", "is not", null)
+        .limit(1)
+        .as("offered_to"),
       eb
         .selectFrom("event_details")
         .select("event_date")
@@ -73,22 +114,7 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
     .orderBy("event_members.id")
     .orderBy("events.id")
     .execute();
-  return rows.map(({ id, name, date, palette, role: given, owner, created_by, cancelled_at }) => {
-    const role = master || given === null ? "admin" : given;
-    const mine = created_by === userId;
-    return {
-      id,
-      name,
-      date,
-      palette: palette ?? "green",
-      role,
-      mine,
-      member: given !== null,
-      owner,
-      can_delete: master || mine || (created_by === null && role === "admin"),
-      cancelled_at: cancelled_at === null ? null : Number(cancelled_at),
-    };
-  });
+  return rows.map(asSeenBy(userId, master));
 }
 
 /** One of listWeddings(); "not found" for anybody else's. */

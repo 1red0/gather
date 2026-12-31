@@ -48,11 +48,36 @@ export const weddings = {
   "Temporary password: {password}": "Parolă temporară: {password}",
   "You choose your own password when you sign in. This one works for 30 days.":
     "Îți alegi parola ta când te conectezi. Aceasta este valabilă 30 de zile.",
-  "Make them the owner": "Numește proprietar",
-  "Make {name} the wedding's owner?": "{name} devine proprietarul nunții?",
-  "Only the new owner can delete the wedding or name another owner. You stay an admin, and you can leave it from the Weddings page.":
-    "Doar noul proprietar poate șterge nunta sau poate numi alt proprietar. Tu rămâi administrator și poți ieși din ea din pagina Nunți.",
   "{name} is now the wedding's owner.": "{name} e acum proprietarul nunții.",
+  "Hand it over": "Predă nunta",
+  "Hand over {name}": "Predă {name}",
+  "Who takes it over": "Cine o preia",
+  "Choose a member": "Alege un membru",
+  "Offer it to them": "Trimite propunerea",
+  "Once they accept, only they can delete the wedding or give it to someone else. You stay an admin.":
+    "După ce acceptă, doar noul proprietar poate șterge nunta sau o poate da altcuiva. Tu rămâi administrator.",
+  "You can't take it back by yourself.": "Nu o poți lua înapoi singur.",
+  "They become its owner at once, and one of its admins. Only they can delete the wedding then. The owner before stays an admin.":
+    "Devine imediat proprietar și administrator. Apoi doar noul proprietar poate șterge nunta. Proprietarul de dinainte rămâne administrator.",
+  "Nobody else in this wedding can take it over yet. Invite someone from the Members page; if they have a temporary password, they first choose their own.":
+    "Nimeni altcineva din această nuntă nu o poate prelua încă. Invită pe cineva din pagina Membri; cine are o parolă temporară își alege întâi parola lui.",
+  "{name} has to accept it now, on their Weddings page.": "{name} trebuie acum să accepte, în pagina Nunți.",
+  "Who owns the wedding": "Cine este proprietarul nunții",
+  "{name} wants to give you this wedding.": "{name} vrea să îți predea această nuntă.",
+  "You were asked to take over this wedding.": "Cineva te roagă să preiei această nuntă.",
+  "As its owner you are one of its admins, and only you can delete it or give it to someone else.":
+    "Ca proprietar ești și administrator, și doar tu o poți șterge sau o poți da altcuiva.",
+  "You offered it to {name}. It stays as it is until they accept.":
+    "{name} a primit propunerea de a o prelua. Până acceptă, totul rămâne la fel.",
+  "Take the offer back": "Retrage propunerea",
+  "No, thanks": "Nu, mulțumesc",
+  "Take it over": "Preia nunta",
+  "The wedding is yours now.": "Nunta este acum a ta.",
+  "You turned it down. Nothing has changed.": "Ai refuzat. Nu s-a schimbat nimic.",
+  "The wedding stays as it was.": "Nunta rămâne cum era.",
+  "They can't take over the wedding: they have left it, or haven't chosen their own password yet":
+    "Nu poate prelua nunta: a ieșit din ea sau nu și-a ales încă parola lui",
+  "This wedding is no longer offered to you": "Această nuntă nu îți mai este propusă",
   "Invite by link": "Invită cu link",
   "Whoever opens the link first signs in or makes an account, and joins the wedding. It works once, for 7 days.":
     "Persoana care deschide linkul se conectează sau își face cont și intră în nuntă. Linkul funcționează o singură dată, timp de 7 zile.",
@@ -107,8 +132,6 @@ export const weddings = {
   "More weddings": "Mai multe nunți",
   "They already own as many weddings as their account can have":
     "Are deja atâtea nunți câte poate avea un astfel de cont",
-  "They become an admin too, and only they can delete the wedding. The owner before stays an admin.":
-    "Primește și rolul de administrator. Doar noul proprietar poate șterge nunta. Proprietarul de dinainte rămâne administrator.",
   "All the others": "Toate celelalte",
   "You aren't a member of this wedding": "Nu ești membru al acestei nunți",
   "You are no longer one of its members. As the master account you can still open it.":
@@ -156,8 +179,6 @@ export const weddings = {
     "Nunta este a ta: numește proprietar alt membru înainte să ieși din ea",
   "Only the wedding's owner can hand it over": "Doar proprietarul nunții poate numi alt proprietar",
   "Choose someone else to hand the wedding over to": "Alege pe altcineva ca proprietar",
-  "They have to sign in and choose their own password first":
-    "Mai întâi trebuie să se conecteze și să își aleagă parola",
   "You are the only admin of this wedding, so you can't leave it":
     "Ești singurul administrator al nunții, așa că nu poți ieși din ea",
   "This wedding was cancelled. Its plan can be seen and downloaded until {date}, then it is deleted.":

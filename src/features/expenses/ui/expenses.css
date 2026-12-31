@@ -193,6 +193,10 @@
   font-size: 0.875rem;
   line-height: 1.5;
 }
+.venue-comparison-guests {
+  max-width: 360px;
+  margin: 0 22px 12px;
+}
 .venue-comparison-type h3 {
   margin: 0;
   padding: 10px 22px;
@@ -212,7 +216,7 @@
   text-align: right;
 }
 .venue-comparison th:first-child {
-  width: 36%;
+  width: 22%;
 }
 .venue-option-name {
   display: flex;
@@ -244,7 +248,8 @@
     padding-right: 16px;
     padding-left: 16px;
   }
-  .expense-lines .phone-sort {
+  .expense-lines .phone-sort,
+  .venue-comparison-guests {
     margin: 0 16px 12px;
   }
   .records-table .amount-cell {

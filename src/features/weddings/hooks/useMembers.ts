@@ -50,10 +50,6 @@ export function useMembers() {
       put(made.member);
       return made;
     },
-    handOver: async ({ id, username: name }: Member) => {
-      setMembers(await api<Member[]>(`${PATH}/${id}/owner`, { method: "POST" }));
-      showToast(t("{name} is now the wedding's owner.", { name }));
-    },
     remove: async ({ id, username: name }: Member) => {
       await api(`${PATH}/${id}`, { method: "DELETE" });
       setMembers((current) => (current ?? []).filter((other) => other.id !== id));

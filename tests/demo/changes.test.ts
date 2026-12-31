@@ -84,7 +84,12 @@ describe("changes in the demo", () => {
 
     await send("PUT", "first-steps", { hidden: true });
     await send("PUT", "first-steps", { hidden: false });
-    await send("POST", "tasks/many", { tasks: [{ title: "Lumânări" }, { title: "Flori", due_date: "2099-05-01" }] });
+    await send("POST", "tasks/many", {
+      tasks: [
+        { title: "Lumânări", assignee: "Nașii" },
+        { title: "Flori", due_date: "2099-05-01" },
+      ],
+    });
 
     const table = await send("POST", "tables", { table_type: "guests" });
     await send("PATCH", `guests/${added.id}`, { table_id: table.id });
@@ -119,22 +124,24 @@ describe("changes in the demo", () => {
       entertainments: { type: "music" },
       "photo-videos": { type: "photography" },
       "other-expenses": { name: "Verighete", category: "rings" },
-      tasks: { title: "Sună la florărie" },
     };
     for (const [list, body] of Object.entries(vendors)) {
       const { id } = await send("POST", list, body);
       const payments = [{ amount: 100, currency: "EUR", paid_on: "2026-12-01" }];
-      if (list !== "tasks")
-        await expect(send("PATCH", `${list}/${id}`, { payments })).rejects.toThrow(REFUSALS.priceNeeded);
+      await expect(send("PATCH", `${list}/${id}`, { payments })).rejects.toThrow(REFUSALS.priceNeeded);
       const price = list === "venues" ? { price_menu_standard: 90 } : { price: 90 };
-      const paid = await send(
-        "PATCH",
-        `${list}/${id}`,
-        list === "tasks" ? { done: true } : { ...price, payments, rate_on: "2026-12-01" },
-      );
-      if (list !== "tasks") expect(paid).toMatchObject({ rate: 5.2, payments: [{ amount: 100, rate: 5.2 }] });
+      const paid = await send("PATCH", `${list}/${id}`, { ...price, payments, rate_on: "2026-12-01" });
+      expect(paid).toMatchObject({ rate: 5.2, payments: [{ amount: 100, rate: 5.2 }] });
       await send("DELETE", `${list}/${id}`);
       await expect(send("PATCH", `${list}/${id}`, {})).rejects.toThrow("Not found");
+    }
+    for (const [list, body, changed] of [
+      ["tasks", { title: "Sună la florărie", due_date: "2099-05-01", due_time: "17:30" }, { done: true }],
+      ["day-moments", { time: "21:00", title: "Dansul mirilor" }, { place: "Ringul de dans" }],
+    ] as const) {
+      const { id } = await send("POST", list, body);
+      expect(await send("PATCH", `${list}/${id}`, changed)).toMatchObject({ ...body, ...changed });
+      await send("DELETE", `${list}/${id}`);
     }
     for (const [setting, value] of [
       ["palette", "blue"],

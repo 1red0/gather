@@ -77,6 +77,11 @@ export async function setBudgetAccess(db: DB, username: string, access: BudgetAc
   await updateMembership(db, username, { budget: access });
 }
 
+/** Takes back the offer to own a wedding, whoever has it. */
+export async function dropOffers(db: DB, eventId: number): Promise<void> {
+  await db.updateTable("event_members").set({ offered_at: null }).where("event_id", "=", eventId).execute();
+}
+
 /** Makes a member of a wedding its owner, and so one of its admins; the owner before stays an admin. */
 export async function giveWedding(db: DB, eventId: number, userId: number): Promise<void> {
   await db.updateTable("events").set({ created_by: userId }).where("id", "=", eventId).execute();
@@ -86,6 +91,7 @@ export async function giveWedding(db: DB, eventId: number, userId: number): Prom
     .where("event_id", "=", eventId)
     .where("user_id", "=", userId)
     .execute();
+  await dropOffers(db, eventId);
 }
 
 /** Hands the first wedding over to one of its members, for an owner who can't do it from the app. */

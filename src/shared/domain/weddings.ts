@@ -20,6 +20,17 @@ export interface Wedding {
   can_delete: boolean;
   /** When it was cancelled; null while it takes place. */
   cancelled_at: number | null;
+  /** Who it was offered to, to own, while they haven't answered; told only to those who may hand it over. */
+  offered_to: string | null;
+  /** It was offered to the person who asks. */
+  offered_to_me: boolean;
+}
+
+/** A member who could own the wedding. */
+export interface NextOwner {
+  id: number;
+  username: string;
+  role: UserRole;
 }
 
 /** How long the members can still look at the plan of a cancelled wedding. */
