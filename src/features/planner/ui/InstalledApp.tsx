@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { downloadFromApi, onFileSaved } from "@/shared/client/download";
 import { errorText } from "@/shared/client/error-text";
 import { inIphoneApp, isInstalledApp, onFileReady, shareFile } from "@/shared/client/installed";
+import { aboutSaved } from "@/shared/client/saved-file";
 import { isInTheMiddle, watchTyping } from "@/shared/client/unsaved";
 import { t } from "@/shared/i18n";
 
@@ -53,7 +54,7 @@ function useFreshStart() {
   }, []);
 }
 
-/** Says that a file was downloaded and, on a phone, opens it or sends it on: phones don't show where it went. */
+/** Says that a file was downloaded and, on a phone, opens it or sends it on. */
 function useSavedFiles() {
   const showToast = useToast();
   useEffect(
@@ -63,11 +64,7 @@ function useSavedFiles() {
           ? t("Some letters can't be printed and show as empty boxes: {words}.", { words: unreadable.join(", ") })
           : "";
         if (!isDownload) return boxes ? showToast(boxes) : undefined;
-        const isPhone = window.matchMedia("(pointer: coarse)").matches;
-        const said = isPhone
-          ? t("Downloaded: {name}. It is in your phone's Downloads.", { name: file.name })
-          : t("Downloaded: {name}.", { name: file.name });
-        const canShare = isPhone && "canShare" in navigator && navigator.canShare({ files: [file] });
+        const { said, canShare } = aboutSaved(file);
         showToast(
           `${said} ${boxes}`.trim(),
           false,

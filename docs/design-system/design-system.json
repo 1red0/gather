@@ -619,8 +619,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-31T11:00:00Z",
+  "at": "2026-12-31T12:07:00Z",
   "via": "GitHub · 1red0/gather (main)",
-  "note": "View-only members read cards instead of forms, handing weddings over, and messages that name a downloaded file"
+  "note": "The import dialog shows short examples and gives a filled example file"
  }
 }

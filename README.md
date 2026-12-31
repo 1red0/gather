@@ -101,6 +101,7 @@ each family with their children and menus, and exports to PDF or CSV.
   the columns, phones, plus-ones and children, shows everyone before adding them,
   and leaves out who is on the list already until you tick them. What it doesn't
   understand goes to the guest's notes. The whole list is one change, with one undo.
+  "Vezi exemplu" gives a filled example file to look at or to start from.
 - **Changing several**: "Pick guests" puts a box before each name. Set the
   answer, side, type, table or a ceremony of everyone picked, or delete them.
   Plus-ones follow, except when deleting. It is one change, with one undo; the

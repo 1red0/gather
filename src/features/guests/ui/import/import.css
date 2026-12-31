@@ -66,8 +66,24 @@
   font-weight: 600;
   text-align: right;
 }
-.import-file {
-  justify-self: start;
+.import-files {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.import-saved {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--tint-green-ink);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.import-saved:empty {
+  margin-top: -10px;
 }
 .import-file.import-file input[type="file"] {
   position: absolute;
@@ -118,5 +134,8 @@
 @media (max-width: 640px) {
   .form-field textarea.import-text {
     min-height: 150px;
+  }
+  .import-files > .button {
+    flex: 1 1 auto;
   }
 }

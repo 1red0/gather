@@ -52,3 +52,16 @@ test("a column that was read wrong can be corrected", async ({ page }) => {
   await dialog.getByRole("button", { name: ro("Back to the list") }).click();
   await expect(dialog.getByLabel(ro("The list"))).toHaveValue(/Iustina Moga/);
 });
+
+test("the example file can be brought back as a list", async ({ page }) => {
+  const dialog = await openImport(page);
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: ro("See an example") }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("exemplu-lista-invitati.csv");
+  await expect(dialog.getByRole("status")).toContainText("exemplu-lista-invitati.csv");
+  await dialog.locator('input[type="file"]').setInputFiles(await file.path());
+  await expect(dialog.getByLabel(ro("The list"))).toHaveValue(/Ana Exemplu/);
+  await dialog.getByRole("button", { name: ro("See the guests") }).click();
+  await expect(dialog.getByRole("checkbox", { name: "Ana Exemplu" })).toBeChecked();
+});

@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { rowsOf } from "@/features/guests/model/import/cells";
 import { columnsOf } from "@/features/guests/model/import/columns";
+import { exampleCsv } from "@/features/guests/model/import/example-file";
 import { aboveNames, besideName, inColumns } from "@/features/guests/model/import/examples";
 import { readGuests, type Defaults } from "@/features/guests/model/import/read-list";
 import { LANGS, setCurrentLang, t } from "@/shared/i18n";
@@ -53,6 +54,25 @@ describe.each(LANGS)("the examples of a list, in %s", (lang) => {
         diet: t("gluten-free"),
         notes: null,
       },
+    ]);
+  });
+
+  it("are read from the example file, with nothing left over as a note", () => {
+    setCurrentLang(lang);
+    expect(read(exampleCsv())).toMatchObject([
+      {
+        name: "Ana Exemplu",
+        partner: { name: "Dan Exemplu" },
+        phone: "0700 000 001",
+        guest_type: "family",
+        guest_side: "bride",
+        children_count: 2,
+        rsvp_status: "yes",
+        notes: null,
+      },
+      { name: "Eva Model", guest_type: "friend", menu_type: "vegetarian", diet: t("gluten-free"), notes: null },
+      { name: "Ion Model", guest_side: "groom", children_count: 1, rsvp_status: "pending", notes: t("by train") },
+      { name: "Radu Probă", guest_side: "both", rsvp_status: "no", notes: null },
     ]);
   });
 });
