@@ -9,7 +9,8 @@ test("each tab keeps its own wedding, also after a reload", async ({ browser, pa
   const couples = await context.newPage();
   await couples.goto("/tasks");
   // It knows its wedding once it says what they may do there.
-  await expect(couples.getByText(ro("View only")).first()).toBeVisible();
+  // On a phone it stands in the closed menu.
+  await expect(couples.getByText(ro("View only")).first()).toBeAttached();
   await expect(couples).toHaveTitle(/Gather$/);
 
   // Making one opens it, for the tabs that open from now on.
