@@ -1,7 +1,11 @@
 "use client";
 
-import { api, showsWedding } from "@/shared/client/api";
+import { useEffect } from "react";
+
+import { api } from "@/shared/client/api";
+import { onRefused, pageWedding, sayRefused, showsWedding } from "@/shared/client/page-wedding";
 import type { BudgetAccess, ReceiptAccess, UserRole } from "@/shared/domain/enums";
+import { refuse } from "@/shared/errors";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 
 interface Account {
@@ -19,9 +23,15 @@ interface Account {
   weddings: number;
 }
 
-/** Who is signed in; from then on the server refuses this page any wedding but theirs. */
+/** Who is signed in; from then on every request of this page is about the wedding they have open. */
 async function loadAccount(): Promise<Account> {
   const account = await api<Account>("/api/auth/me");
+  const shown = pageWedding();
+  // The server answers with another wedding when the page's is no longer theirs.
+  if (shown !== null && account.wedding?.id !== shown) {
+    sayRefused("wedding");
+    throw refuse(403, "noLongerMember");
+  }
   if (account.wedding) showsWedding(account.wedding.id);
   return account;
 }
@@ -79,5 +89,7 @@ const describe = ({ username, email, receipts, budget, role, master, wedding, we
 /** The signed-in account. Without an answer a 401 already went to the login page. */
 export function useAccount(): { account: KnownAccount; reload: () => void } {
   const { data, reload } = useLoaded(loadAccount);
+  // Perhaps they may do less than when the page loaded: its buttons follow.
+  useEffect(() => onRefused((refused) => refused === "change" && reload()), [reload]);
   return { account: data ? describe(data) : UNKNOWN, reload };
 }

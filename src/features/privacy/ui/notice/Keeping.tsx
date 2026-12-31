@@ -62,6 +62,7 @@ export function Keeping({ google }: { google: boolean }) {
               "the language, the light or dark theme, the currency, the wedding's colours and the app's look, for a year (gather.lang, gather.theme, gather.currency, gather.palette, gather.look);",
             )}
           </li>
+          <li>{t("in each tab, the number of the wedding it shows, until you close the tab;")}</li>
           <li>
             {t(
               "how you last viewed the tables, until you clear it (gather.tablesView), and the invitation you are joining, until you close the tab (gather.joining).",
