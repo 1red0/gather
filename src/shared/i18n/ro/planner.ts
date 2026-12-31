@@ -26,4 +26,7 @@ export const planner = {
     "S-a descărcat: {name}. Îl găsești în Descărcări, pe telefon.",
   "Some letters can't be printed and show as empty boxes: {words}.":
     "Unele litere nu se pot tipări și apar ca pătrate goale: {words}.",
+  "You can look at the plan, but not change it.": "Poți vedea planul, dar nu îl poți schimba.",
+  "You can look at the plan, but not change it. If you want to, ask {name}.":
+    "Poți vedea planul, dar nu îl poți schimba. Dacă vrei să editezi, vorbește cu {name}.",
 };

@@ -34,6 +34,7 @@ export const REFUSALS = {
   ownPasswordInSettings: "Change your own password in Settings",
   ownAccountStays: "You can't remove your own account",
   weddingsChanged: "Your weddings have changed meanwhile. Close this and try again.",
+  needsNewAdmin: "A wedding would have no admin left: choose who takes it over",
 
   // Signing in with Google
   googleOff: "Signing in with Google isn't set up on this server",
@@ -70,7 +71,8 @@ export const REFUSALS = {
   ownerStaysAdmin: "The wedding's owner stays its admin",
   ownerOnlyHandOver: "Only the wedding's owner can hand it over",
   handOverToOther: "Choose someone else to hand the wedding over to",
-  theyChoosePassword: "They have to sign in and choose their own password first",
+  cannotOwn: "They can't take over the wedding: they have left it, or haven't chosen their own password yet",
+  offerGone: "This wedding is no longer offered to you",
   noBudgetAccess: "This account can't see the budget and the gifts",
   noBudgetUndo: "This change is about money, which this account can't see",
   viewerSeesReceipts: "A view-only account can only see receipts",

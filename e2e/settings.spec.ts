@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { expectNoHorizontalScroll, joinWedding, ro, uniqueName } from "./helpers";
 import { E2E_USER, emailUser, leavingUser, passwordUser, renamedUser } from "./user";
 
 // Signs in with its own account: a password change ends the account's other sessions.
@@ -97,25 +97,43 @@ test("a person changes their own password and stays signed in", async ({ page, b
   await otherDevice.close();
 });
 
-test("a person deletes their own account, with the wedding only they manage", async ({ page }, testInfo) => {
+test("a person deletes their own account and says what happens to each wedding", async ({
+  page,
+  browser,
+}, testInfo) => {
   const { username, password } = leavingUser(testInfo.project.name, testInfo.retry);
   await signIn(page, username, password);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Settings"));
   const name = uniqueName(testInfo, "Nunta de șters");
   await page.request.post("/api/v1/weddings", { data: { name } });
+  const shared = uniqueName(testInfo, "Nunta cu nași");
+  await page.request.post("/api/v1/weddings", { data: { name: shared } });
+  // Making it opened it, so the link is to it.
+  const godparent = `e2e-mosteni-${testInfo.project.name}-${testInfo.retry}`;
+  const { context: theirs } = await joinWedding(browser, testInfo, page.request, godparent);
   await page.getByRole("button", { name: ro("Delete my account") }).click();
   const dialog = page.getByRole("dialog");
-  // Nobody else could look after it.
-  await expect(dialog.getByRole("checkbox", { name })).toBeChecked();
-  await expect(dialog.getByRole("checkbox", { name })).toBeDisabled();
-  await expectNoHorizontalScroll(page);
+  await expect(dialog.getByRole("group", { name })).toContainText(
+    ro("Only you are in it, so it is deleted, with its guests, receipts and history. Its RSVP links stop working."),
+  );
   const submit = dialog.getByRole("button", { name: ro("Delete my account") });
+  await expect(submit).toBeDisabled();
+  const choice = dialog.getByRole("group", { name: shared });
+  await choice.getByRole("combobox").selectOption(ro("Delete it for everyone"));
+  await expect(choice).toContainText(godparent);
+  await expect(submit).toBeDisabled();
+  await expectNoHorizontalScroll(page);
+  await choice.getByRole("combobox").selectOption(ro("{name} takes it over", { name: godparent }));
   await dialog.getByLabel(ro("Current password")).fill("not the password");
   await submit.click();
   await expect(dialog.getByRole("alert")).toHaveText(ro("Current password is incorrect"));
   await dialog.getByLabel(ro("Current password")).fill(password);
   await submit.click();
   await expect(page).toHaveURL(/\/login$/);
+  // Theirs now, with the plan.
+  const left = (await (await theirs.request.get("/api/v1/weddings")).json()) as unknown;
+  expect(left).toMatchObject([{ name: shared, owner: godparent, role: "admin" }]);
+  await theirs.close();
 
   await page.locator('input[name="username"]').fill(username);
   await page.locator('input[name="password"]').fill(password);

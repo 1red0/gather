@@ -45,3 +45,6 @@ export const weddingBudgetSchema = z.strictObject({
 });
 
 export type WeddingBudget = z.infer<typeof weddingBudgetSchema>;
+
+/** Whether the dashboard's list of first steps is put away. */
+export const firstStepsSchema = z.strictObject({ hidden: z.boolean() });

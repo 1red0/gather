@@ -14,6 +14,8 @@ const wedding = (id: number, more: Partial<Wedding> = {}): Wedding => ({
   member: true,
   owner: "ana",
   can_delete: false,
+  offered_to: null,
+  offered_to_me: false,
   ...more,
 });
 const ids = (weddings: Wedding[]) => weddings.map(({ id }) => id);

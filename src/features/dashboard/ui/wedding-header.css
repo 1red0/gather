@@ -31,3 +31,37 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
+/* What someone who may only look comes for. */
+.at-a-glance {
+  display: grid;
+  gap: 14px;
+}
+.at-a-glance h2 {
+  margin: 0;
+}
+.found-guests {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.found-guests li {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.found-guests p {
+  margin: 0;
+}
+.found-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.found-mates {
+  color: var(--muted);
+  font-size: var(--text-small);
+}

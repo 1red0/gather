@@ -50,10 +50,13 @@ export async function checkMayMake(trx: Executor, userId: number): Promise<void>
   if (limit !== null) throw refuse(409, "weddingLimit", { limit });
 }
 
+/** Whether someone may own one wedding more; the master account decides for itself. */
+export const mayReceive = async (trx: Executor, userId: number): Promise<boolean> =>
+  currentActor().master === true || (await limitReached(trx, userId)) === null;
+
 /** Refuses to hand a wedding to someone who owns as many as they may, or the limit could be passed that way. The master account decides for itself. */
 export async function checkMayReceive(trx: Executor, userId: number): Promise<void> {
-  if (currentActor().master) return;
-  if ((await limitReached(trx, userId)) !== null) throw refuse(409, "theirWeddingLimit");
+  if (!(await mayReceive(trx, userId))) throw refuse(409, "theirWeddingLimit");
 }
 
 export async function getOwnLimit(db: Executor): Promise<OwnWeddingLimit> {

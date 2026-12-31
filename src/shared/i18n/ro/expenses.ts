@@ -41,7 +41,6 @@ export const expenses = {
   "Note, e.g. deposit": "Notă, de ex. avans",
   "Remove payment {n}": "Șterge plata {n}",
   "Add payment": "Adaugă plată",
-  "No payments yet": "Nicio plată încă",
   "Paid so far: {amount}": "Plătit până acum: {amount}",
   "Counts as {amount} · 1 EUR = {rate} RON": "Se socotește {amount} · 1 EUR = {rate} RON",
   "Counted at the BNR rate of that day once you save.": "Se socotește la cursul BNR din ziua aceea, după ce salvezi.",
@@ -176,6 +175,18 @@ export const expenses = {
   "None is picked yet, so the first one added counts for now.":
     "Nu e aleasă niciuna încă, așa că deocamdată intră în total prima adăugată.",
   "Its cost": "Costul ei",
+  Holds: "Încap",
+  "Per person": "De persoană",
+  "menu and drinks": "meniu și băuturi",
+  "only the menu, no price for drinks": "doar meniul, băuturile n-au preț",
+  "Not everyone fits": "Nu încap toți",
+  "Compare for how many guests?": "Pentru câți invitați comparăm?",
+  "Empty: the {n} guest who may still come.": "Gol: {n} invitat care ar putea veni.",
+  "Empty: the {n} guests who may still come.": "Gol: cei {n} {de}invitați care ar putea veni.",
+  "The costs here are for {n} guest with a standard menu, whoever is on the list.":
+    "Costurile de aici sunt pentru {n} invitat cu meniu standard, oricine ar fi pe listă.",
+  "The costs here are for {n} guests with a standard menu, whoever is on the list.":
+    "Costurile de aici sunt pentru {n} {de}invitați cu meniu standard, oricine ar fi pe listă.",
   "Wedding total with it": "Totalul nunții cu ea",
   "In the total": "Inclusă în total",
   "Counts for now": "Inclusă deocamdată",

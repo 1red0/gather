@@ -9,10 +9,12 @@ import { PlannedEditor } from "@/features/expenses/ui/PlannedEditor";
 import { RateEditor } from "@/features/expenses/ui/RateEditor";
 import { ChildrenPicker } from "@/features/guests/ui/ChildrenPicker";
 import { childrenOf } from "@/features/seating/model/seating";
+import { AssigneeNames } from "@/features/tasks/ui/AssigneeField";
+import { plainText } from "@/shared/client/format";
 import { MAX_CHILDREN } from "@/shared/domain/enums";
+import type { Task } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
-import { useViewOnly } from "@/shared/ui/ViewOnly";
 
 import type { RecordForm } from "../../hooks/useRecordForm";
 import { valueOf } from "../../model/editor/form-rules";
@@ -63,7 +65,6 @@ const Phone = (props: EditorFieldProps) => (
 
 /** The two ceremonies side by side, each with its drawing. */
 function Ceremonies({ subject, form, rules, setValue }: EditorFieldProps) {
-  const viewOnly = useViewOnly();
   return (
     <div className="form-field is-wide" role="group" aria-labelledby="ceremonies-label">
       <span id="ceremonies-label">{t("Ceremonies")}</span>
@@ -78,7 +79,7 @@ function Ceremonies({ subject, form, rules, setValue }: EditorFieldProps) {
                   type="checkbox"
                   name={name}
                   checked={checked}
-                  disabled={viewOnly || rules.locked.includes(name)}
+                  disabled={rules.locked.includes(name)}
                   onChange={(event) => setValue(name, event.target.checked)}
                 />
                 <PlaceIcon kind={name === "attends_church" ? "church" : "city_hall"} bare />
@@ -161,12 +162,25 @@ const DrinksTotal = (props: EditorFieldProps) => (
   </>
 );
 
+/** Who does a task: typed, or tapped among the names that are likely. */
+const Assignee = (props: EditorFieldProps) => (
+  <div className="form-field is-wide">
+    <PlainField {...props} />
+    <AssigneeNames
+      value={plainText(props.form.values.assignee)}
+      tasks={props.subject.records as Task[]}
+      onChange={(names) => props.setValue("assignee", names)}
+    />
+  </div>
+);
+
 /** The fields that aren't a plain control, by name. */
 const OWN_EDITORS: Partial<Record<string, (props: EditorFieldProps) => React.ReactNode>> = {
   attends_church: Ceremonies,
   // Beside the church, in the same group.
   attends_city_hall: () => null,
   plus_one: NewPlusOne,
+  assignee: Assignee,
   children_count: Children,
   currency: CurrencyField,
   phone: Phone,

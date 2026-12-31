@@ -59,6 +59,7 @@ export const me = z.strictObject({
     .nullable()
     .describe("The one that is open; null when they are in none."),
   weddings: z.int().describe("How many weddings they can open."),
+  ask: text.optional().describe("For a viewer: the admin who can let them change the wedding."),
   master: z.literal(true).optional().describe("Present for the master account only."),
 }) satisfies z.ZodType<PublicUser>;
 
@@ -72,7 +73,20 @@ export const ownAccount = z.strictObject({
   confirmed: z.boolean().describe("Whether they have just confirmed with Google that it's them."),
   weddings: z
     .array(
-      z.strictObject({ id, name: z.string(), can_stay: z.boolean().describe("Whether another admin could keep it.") }),
+      z.strictObject({
+        id,
+        name: z.string(),
+        members: z
+          .array(
+            z.strictObject({
+              id,
+              username: z.string(),
+              role,
+              can_take: z.boolean().describe("Whether it can be left to them."),
+            }),
+          )
+          .describe("The others in it."),
+      }),
     )
     .describe("Those that are theirs to delete."),
 }) satisfies z.ZodType<OwnAccount>;

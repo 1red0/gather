@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { REFUSALS } from "../../shared/domain/refusals";
+import { leaveWeddingsSchema } from "../../shared/domain/schemas/accounts";
 
 /*
  * What the routes under /api/auth take. Usernames and emails are only bounded
@@ -42,6 +43,10 @@ export const passwordConfirmationSchema = z.strictObject({ current_password: typ
 export const accountDeletionSchema = z.strictObject({
   /** Someone who has none (they sign in with Google) confirms with Google instead. */
   current_password: typedPassword.optional(),
-  /** The weddings to delete too: at least all those that can't stay without them. */
-  delete_weddings: z.array(z.int().positive()).max(10_000),
+  /** The weddings to delete too; one with other members only by its name, typed again. */
+  delete_weddings: z
+    .array(z.strictObject({ id: z.int().positive(), name: z.string().max(200).optional() }))
+    .max(10_000),
+  /** The others, each with the member it is left to. */
+  leave_weddings: leaveWeddingsSchema,
 });

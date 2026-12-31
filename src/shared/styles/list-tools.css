@@ -145,7 +145,7 @@
   font-size: var(--text-small);
   font-weight: 600;
 }
-.filter-chips button[aria-checked="true"] {
+.filter-chips button:is([aria-checked="true"], [aria-pressed="true"]) {
   color: var(--on-forest);
   border-color: var(--forest);
   background: var(--forest);

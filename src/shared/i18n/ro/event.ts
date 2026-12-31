@@ -67,4 +67,9 @@ export const event = {
   "At a restaurant": "La restaurant",
   "Choose a church or a restaurant": "Alege o biserică sau un restaurant",
   "Choose a City Hall or a restaurant": "Alege o primărie sau un restaurant",
+  "Where and when the wedding takes place, and who comes to each ceremony.":
+    "Unde și când are loc nunta și cine vine la fiecare ceremonie.",
+  "Nothing is set yet.": "Încă nu e stabilit nimic.",
+  "{n} person invited": "{n} persoană invitată",
+  "{n} people invited": "{n} {de}persoane invitate",
 };
