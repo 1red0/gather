@@ -18,7 +18,7 @@ describe("the menu", () => {
     expect(shownTo({ seesBudget: true })).toContain("/expenses");
     expect(shownTo({ seesBudget: false })).not.toContain("/expenses");
     const tabs = shownItems(menu.tabs, { ...EDITOR, seesBudget: false }).map((item) => item.href);
-    expect(tabs).toEqual(["/dashboard", "/guests", "/seating"]);
+    expect(tabs).toEqual(["/dashboard", "/guests", "/tasks"]);
   });
 
   it("leaves only the account's page while no wedding is open", () => {

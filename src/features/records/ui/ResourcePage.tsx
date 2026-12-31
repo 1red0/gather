@@ -15,9 +15,11 @@ import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
+import { useCards } from "@/shared/hooks/useCards";
 import { DownloadCsvButton } from "@/shared/ui/DownloadCsvButton";
 import { ListPages } from "@/shared/ui/ListPages";
 import { Loading } from "@/shared/ui/Loading";
+import { MoreActions } from "@/shared/ui/MoreActions";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
@@ -55,16 +57,18 @@ function GuestDownloads({ list: { loading, records }, shown }: { list: ResourceL
 function Heading({
   config,
   list,
+  picks,
   view,
   onAdd,
 }: {
   config: ResourceConfig;
   list: ResourceList;
+  picks: GuestPicks;
   view: ListView;
   onAdd: () => void;
 }) {
   const { canEdit } = usePlanner();
-  const isGuests = config.key === "guests";
+  const cards = useCards();
   return (
     <div className="page-heading">
       <div>
@@ -73,19 +77,22 @@ function Heading({
         <p className="page-description">{config.description}</p>
       </div>
       <div className="heading-actions">
-        {isGuests && <GuestDownloads list={list} shown={view.found} />}
+        {config.key === "guests" && (
+          <MoreActions label={t("More for the guest list")}>
+            <PlannerLink className="button button-secondary" href="/invitation">
+              {t("The invitation")}
+            </PlannerLink>
+            <GuestDownloads list={list} shown={view.found} />
+            {canEdit && <ImportGuestsButton guests={list.records as Guest[]} onChanged={list.reloadAll} />}
+            {cards && <PickGuestsButton picks={picks} hasGuests={list.records.length > 0} />}
+          </MoreActions>
+        )}
         {canEdit && config.key === "tasks" && !list.loading && (
           <UsualTasksButton tasks={list.records} onAdded={list.reload} />
         )}
-        {isGuests && canEdit && <ImportGuestsButton guests={list.records as Guest[]} onChanged={list.reloadAll} />}
-        {isGuests && (
-          <PlannerLink className="button button-secondary" href="/invitation">
-            {t("The invitation")}
-          </PlannerLink>
-        )}
         {canEdit && (
-          <button className="button button-primary" id="add-button" type="button" onClick={onAdd}>
-            <span aria-hidden="true">+</span> {config.phrases.add}
+          <button className="button button-primary button-add" id="add-button" type="button" onClick={onAdd}>
+            <span aria-hidden="true">+</span> <span className="button-label">{config.phrases.add}</span>
           </button>
         )}
       </div>
@@ -196,6 +203,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   /** What was asked to be deleted, while the page asks whether to. */
   const [erasing, setErasing] = useState<ApiRecord | null>(null);
   const isGuests = resourceKey === "guests";
+  const cards = useCards();
   const picks = useGuestPicks(records as Guest[], reloadAll, view.keep);
 
   async function erase({ id }: ApiRecord, keepPlusOne: boolean) {
@@ -216,9 +224,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
 
   return (
     <section className="page-content" aria-labelledby="page-title">
-      <Heading config={config} list={list} view={view} onAdd={() => setEditing({ record: null })} />
+      <Heading config={config} list={list} picks={picks} view={view} onAdd={() => setEditing({ record: null })} />
       <ListToolbar config={config} view={view} records={records}>
-        {isGuests && <PickGuestsButton picks={picks} hasGuests={records.length > 0} />}
+        {isGuests && !cards && <PickGuestsButton picks={picks} hasGuests={records.length > 0} />}
       </ListToolbar>
       {resourceKey === "tasks" && <TaskParts tasks={list.listed} view={view} />}
       <div className="list-frame" ref={frame}>

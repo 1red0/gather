@@ -1,17 +1,40 @@
 "use client";
 
+import { dueLabel, formatDate } from "@/shared/client/format";
 import { t, tn } from "@/shared/i18n";
 import { MetricCard } from "@/shared/ui/MetricCard";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
 import type { GiftSummary } from "../model/gift-summary";
-import type { PaymentReport } from "../model/payment-report";
+import { nextPayment, type PaymentReport } from "../model/payment-report";
 
-/** What is paid, what is left to pay, and how the gifts stand against the costs. */
-export function MoneyMetrics({ payments, gifts }: { payments: PaymentReport; gifts: GiftSummary }) {
+/** The payment that comes first, late ones included. */
+function NextPayment({ payments }: { payments: PaymentReport }) {
+  const { formatMoney } = usePlanner();
+  const next = nextPayment(payments);
+  if (!next) {
+    return (
+      <MetricCard art={2} icon="calendar" label={t("Next payment")} value="—" detail={t("Nothing with a due date")} />
+    );
+  }
+  const { item, date, amount } = next;
+  return (
+    <MetricCard
+      art={2}
+      icon="calendar"
+      label={t("Next payment")}
+      value={amount === null ? formatDate(date) : formatMoney(amount)}
+      detail={`${item}, ${formatDate(date)} (${dueLabel(date)})`}
+      accent="metric-gold"
+    />
+  );
+}
+
+/** What is paid, what is left to pay, and what comes next. */
+export function PaymentMetrics({ payments }: { payments: PaymentReport }) {
   const { formatMoney } = usePlanner();
   return (
-    <div className="metric-grid money-grid">
+    <div className="metric-grid money-grid payment-metrics">
       <MetricCard
         art={0}
         icon="check"
@@ -32,6 +55,16 @@ export function MoneyMetrics({ payments, gifts }: { payments: PaymentReport; gif
         }
         accent="metric-coral"
       />
+      <NextPayment payments={payments} />
+    </div>
+  );
+}
+
+/** What the guests gave, and how it stands against the costs. */
+export function GiftMetrics({ gifts }: { gifts: GiftSummary }) {
+  const { formatMoney } = usePlanner();
+  return (
+    <div className="metric-grid money-grid gift-metrics">
       <MetricCard
         art={2}
         icon="favors"

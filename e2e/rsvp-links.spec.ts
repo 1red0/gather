@@ -1,13 +1,22 @@
 /** Sending guests their private RSVP links. */
 import { expect, type Page, test } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, popupsClosed, ro, rsvpLink, uniqueName } from "./helpers";
+import {
+  addGuest,
+  expectNoHorizontalScroll,
+  openMore,
+  popupsClosed,
+  ro,
+  rsvpLink,
+  uniqueName,
+  unfold,
+} from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 
 /** The row of a guest, found by their name. */
 async function rowOf(page: Page, name: string) {
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
-  return page.getByRole("row").filter({ hasText: name });
+  return unfold(page.getByRole("row").filter({ hasText: name }));
 }
 const linkButton = new RegExp(`^${ro("RSVP link")}`);
 const dialogFor = (page: Page, name: string) =>
@@ -62,6 +71,7 @@ test("the invitation page says who still has to be sent theirs", async ({ page, 
   const name = uniqueName(testInfo, "Sorina");
   const guest = await addGuest(request, name);
   await page.goto("/guests");
+  await openMore(page);
   await page
     .getByRole("main")
     .getByRole("link", { name: ro("The invitation") })
@@ -95,6 +105,7 @@ test("the couple and godparents get no RSVP link", async ({ page }) => {
   const rows = page.getByRole("row").filter({ hasText: MOCK_COUPLE.bride });
   await expect(rows).toHaveCount(2);
   await expect(rows.getByRole("button", { name: linkButton })).toHaveCount(0);
+  await unfold(rows.first());
   await expect(rows.first().getByRole("button", { name: ro("Edit") })).toBeVisible();
 });
 

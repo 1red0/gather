@@ -1,10 +1,11 @@
 /** Importing a list of guests: pasted, looked over, added, and taken back. */
 import { expect, test, type Page } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, openDialog, ro, uniqueName, openMore } from "./helpers";
 
 async function openImport(page: Page) {
   await page.goto("/guests");
   const dialog = page.getByRole("dialog", { name: ro("Import a list") });
+  await openMore(page);
   await openDialog(page.getByRole("button", { name: ro("Import a list") }), dialog);
   return dialog;
 }

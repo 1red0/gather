@@ -99,6 +99,13 @@
   }
 }
 
+/* The bar at the bottom opens the menu too, a thumb away; a low window doesn't keep that bar in sight. */
+@media (max-width: 860px) and (min-height: 401px) {
+  .app-shell:has(.tab-bar) .menu-button {
+    display: none;
+  }
+}
+
 /* Pages ease in when opened; cards and rows follow one after another. */
 .main-content > * {
   animation: rise var(--medium) var(--ease) backwards;

@@ -1,11 +1,33 @@
-import { t } from "@/shared/i18n";
-import { PanelHeading } from "@/shared/ui/Panel";
+import { t, tn } from "@/shared/i18n";
+import { FoldingPanel } from "@/shared/ui/FoldingPanel";
+
+import { billedGuests } from "../model/billed-guests";
+import type { ExpenseReport } from "../model/expense-report";
+
+/** Who and what the restaurant's cost was worked out for, in words. */
+function CalculationNote({ report }: { report: ExpenseReport }) {
+  const { childrenCount, teamMenus } = report;
+  return (
+    <p>
+      {t("Known costs and money already paid; no unpriced items.")} {billedGuests(report)}
+      {childrenCount > 0 &&
+        ` ${tn(childrenCount, "{n} child comes with them and is counted at the menu their parents chose (no drinks).", "{n} children come with them and are counted at the menus their parents chose (no drinks).")}`}
+      {teamMenus.total > 0 &&
+        ` ${tn(teamMenus.total, "The restaurant also serves {n} menu to the vendors' teams (entertainment, photo + video).", "The restaurant also serves {n} menus to the vendors' teams (entertainment, photo + video).")}`}
+    </p>
+  );
+}
 
 /** How the budget page works out its figures, in words. */
-export function EstimateBasis() {
+export function EstimateBasis({ report }: { report: ExpenseReport }) {
   return (
-    <section className="insight-panel expense-assumptions">
-      <PanelHeading eyebrow={t("HOW IT IS CALCULATED")} icon="calculator" title={t("Estimate basis")} />
+    <FoldingPanel
+      className="expense-assumptions"
+      eyebrow={t("HOW IT IS CALCULATED")}
+      icon="calculator"
+      title={t("Estimate basis")}
+    >
+      <CalculationNote report={report} />
       <p>
         {t(
           "Prices are in each item's own currency, and those in EUR are added at today's rate, or at the rate of the day chosen for the item. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.",
@@ -32,6 +54,6 @@ export function EstimateBasis() {
           "A payment counts at the BNR rate of the day it was made. Costs and what is left to pay are shown at today's rate, which is above, or at the rates chosen for the item.",
         )}
       </p>
-    </section>
+    </FoldingPanel>
   );
 }
