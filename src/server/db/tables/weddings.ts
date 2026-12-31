@@ -106,6 +106,8 @@ export interface TasksTable {
   title: string;
   /** ISO date (YYYY-MM-DD). */
   due_date: string | null;
+  /** Who takes care of it, as typed: "Ana, Mihai". */
+  assignee: string | null;
   done: DbBoolean;
   notes: string | null;
 }

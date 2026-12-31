@@ -39,7 +39,7 @@ describe("the question before a new date is saved", () => {
     const plan = {
       ...NOTHING,
       guests: [aGuest({ rsvp_status: "yes" }), aGuest({ id: 2 })],
-      tasks: [{ id: 1, title: "Call", due_date: OLD, done: false, notes: null }],
+      tasks: [{ id: 1, title: "Call", due_date: OLD, assignee: null, done: false, notes: null }],
     };
     expect(moveOffer(form(), form({ restaurant: party }), plan)).toMatchObject({ days: 30, dueDates: 1, answers: 1 });
   });
