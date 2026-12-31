@@ -45,8 +45,9 @@ export interface DatedTask {
   due_date: string | null;
 }
 
-/** The list with its days, counted back from the wedding; without days while there is no date ahead. */
-export function usualTasks({ event_date, city_hall }: WeddingDates, today: string): DatedTask[] {
+/** What of the list isn't among `titles` yet, with days counted back from the wedding; without days while no date is ahead. */
+export function usualTasks({ event_date, city_hall }: WeddingDates, today: string, titles: string[] = []): DatedTask[] {
+  const there = alreadyThere(new Set(titles));
   const soon = addDays(today, DAYS_TO_CATCH_UP);
   const dayFor = ({ before, civil }: UsualTask): string | null => {
     const wedding = (civil && city_hall.date) || event_date;
@@ -55,13 +56,17 @@ export function usualTasks({ event_date, city_hall }: WeddingDates, today: strin
     if (day >= today) return day;
     return soon < wedding ? soon : wedding;
   };
-  return USUAL_TASKS.map((task) => ({ title: t(task.title), due_date: dayFor(task) })).toSorted((a, b) =>
-    (a.due_date ?? "").localeCompare(b.due_date ?? ""),
-  );
+  return USUAL_TASKS.filter((task) => !there.includes(task))
+    .map((task) => ({ title: t(task.title), due_date: dayFor(task) }))
+    .toSorted((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""));
 }
 
-/** Whether some of the list is there already, in whichever language it was added. */
-export function hasUsualTasks(titles: string[]): boolean {
-  const known = new Set(LANGS.flatMap((lang) => USUAL_TASKS.map(({ title }) => translator(lang)(title))));
-  return titles.some((title) => known.has(title));
-}
+/** This many of them on the list mean that it was added; one or two may have been written by hand. */
+const ADDED = 5;
+
+/** Which of the list are among these titles, in whichever language they were added. */
+const alreadyThere = (titles: ReadonlySet<string>): UsualTask[] =>
+  USUAL_TASKS.filter(({ title }) => LANGS.some((lang) => titles.has(translator(lang)(title))));
+
+/** Whether the list was added before. */
+export const hasUsualTasks = (titles: string[]): boolean => alreadyThere(new Set(titles)).length >= ADDED;

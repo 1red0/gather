@@ -12,7 +12,7 @@ import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 const stepTexts = (step: FirstStep): { href: string; title: string; hint: string } =>
   ({
-    date: { href: "/event", title: t("The wedding date"), hint: t("Due dates and links count from it.") },
+    date: { href: "/event", title: t("The wedding date"), hint: t("Due dates are counted from it.") },
     restaurant: { href: "/venues", title: t("The restaurant"), hint: t("Add the ones you like and compare them.") },
     guests: { href: "/guests", title: t("The guests"), hint: t("A first list is enough. It can change any time.") },
     partner: { href: "/members", title: t("Your partner"), hint: t("Send them a link, so you plan together.") },

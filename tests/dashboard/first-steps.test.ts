@@ -26,7 +26,13 @@ describe("the first steps", () => {
   });
 
   it("don't count the couple as guests", async () => {
-    await addGuest({ name: "Ana", guest_type: "bride", guest_side: "none" });
+    const couple = {
+      guest_type: "bride",
+      guest_side: "none",
+      plus_one: true,
+      partner: { name: "Mihai", menu_type: "standard" },
+    };
+    await addGuest({ name: "Ana", ...couple });
     expect((await steps()).done).not.toContain("guests");
   });
 

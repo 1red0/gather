@@ -68,7 +68,16 @@ function TaskPicker({
   );
 }
 
-function UsualTasksDialog({ onAdded, onClose }: { onAdded: () => void; onClose: () => void }) {
+function UsualTasksDialog({
+  titles,
+  onAdded,
+  onClose,
+}: {
+  /** The tasks there are already, which aren't offered again. */
+  titles: string[];
+  onAdded: () => void;
+  onClose: () => void;
+}) {
   const { data: event, error, reload } = useLoaded<WeddingDates>("/api/v1/event");
   const sayUndo = useUndoChange(onAdded);
   async function add(tasks: DatedTask[]) {
@@ -86,7 +95,7 @@ function UsualTasksDialog({ onAdded, onClose }: { onAdded: () => void; onClose: 
         <>
           <p>{t("What most couples have to do, counted back from the wedding. Untick what you don't need.")}</p>
           {event ? (
-            <TaskPicker tasks={usualTasks(event, todayIso())} onAdd={add} onCancel={close} />
+            <TaskPicker tasks={usualTasks(event, todayIso(), titles)} onAdd={add} onCancel={close} />
           ) : (
             <Loading error={error} onRetry={reload} />
           )}
@@ -96,17 +105,18 @@ function UsualTasksDialog({ onAdded, onClose }: { onAdded: () => void; onClose: 
   );
 }
 
-/** Offers the ready-made list until some of it is among the tasks. */
+/** Offers the ready-made list until it is among the tasks. */
 export function UsualTasksButton({ tasks, onAdded }: { tasks: ApiRecord[]; onAdded: () => void }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
-  if (hasUsualTasks(tasks.map(({ title }) => plainText(title)))) return null;
+  const titles = tasks.map(({ title }) => plainText(title));
+  if (hasUsualTasks(titles)) return null;
   return (
     <>
       <button className="button button-secondary" type="button" onClick={() => setOpen(true)}>
         {t("Add the usual list")}
       </button>
-      {open && <UsualTasksDialog onAdded={onAdded} onClose={close} />}
+      {open && <UsualTasksDialog titles={titles} onAdded={onAdded} onClose={close} />}
     </>
   );
 }

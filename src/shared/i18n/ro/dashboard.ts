@@ -66,7 +66,7 @@ export const dashboard = {
   "First steps": "Primii pași",
   "The first steps are hidden.": "Primii pași sunt ascunși.",
   "The wedding date": "Data nunții",
-  "Due dates and links count from it.": "De la ea se numără termenele și linkurile.",
+  "Due dates are counted from it.": "De la ea se numără termenele.",
   "The restaurant": "Restaurantul",
   "Add the ones you like and compare them.": "Adaugă ce îți place și compară.",
   "The guests": "Invitații",

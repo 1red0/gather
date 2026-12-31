@@ -39,10 +39,16 @@ describe("the usual tasks", () => {
       expect(usualTasks(wedding(day), "2027-01-01").every(({ due_date }) => due_date === null)).toBe(true);
   });
 
-  it("are recognised in the other language too", () => {
-    expect(hasUsualTasks(["Order the rings"])).toBe(true);
-    expect(hasUsualTasks(["Comandă verighetele"])).toBe(true);
-    expect(hasUsualTasks(["Something of ours"])).toBe(false);
+  it("aren't offered twice, whichever language they were added in", () => {
+    const offered = usualTasks(wedding(null), "2027-01-01", ["Order the rings", "Vorbește cu nașii"]);
+    expect(offered).toHaveLength(usualTasks(wedding(null), "2027-01-01").length - 2);
+    expect(offered.map(({ title }) => title)).not.toContain("Ask your godparents");
+  });
+
+  it("count as added once several are there, not for one written by hand", () => {
+    const all = usualTasks(wedding(null), "2027-01-01").map(({ title }) => title);
+    expect(hasUsualTasks(all)).toBe(true);
+    expect(hasUsualTasks(["Order the rings", "Something of ours"])).toBe(false);
   });
 });
 
