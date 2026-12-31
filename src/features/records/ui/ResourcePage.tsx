@@ -34,6 +34,7 @@ import type { ResourceConfig, ResourceKey } from "../model/resource-config";
 import { NothingFound, NothingYet } from "./list/EmptyList";
 import { ListToolbar } from "./list/ListToolbar";
 import type { RowsProps } from "./list/RecordRow";
+import { TaskParts, TasksDone } from "./list/TaskParts";
 import { RecordsTable } from "./list/RecordsTable";
 import { RecordEditor } from "./RecordEditor";
 
@@ -89,7 +90,9 @@ function ListBody({ view, ...rows }: RowsProps & { view: ListView }) {
   if (loading) return <Loading error={error} onRetry={reload} />;
   if (records.length === 0) return <NothingYet phrases={rows.config.phrases} />;
   if (view.total > 0) return <RecordsTable view={view} {...rows} />;
-  const canClear = search !== "" || category !== "" || Object.values(filters).some(Boolean);
+  const narrowed = search !== "" || Object.values(filters).some(Boolean);
+  if (rows.config.key === "tasks" && !narrowed) return <TasksDone part={category} />;
+  const canClear = narrowed || category !== "";
   return <NothingFound onClear={canClear ? () => view.change({ search: "", category: "", filters: {} }) : undefined} />;
 }
 
@@ -175,15 +178,15 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const showToast = useToast();
   const list = useResourceList(resourceKey);
   const { records, reload, reloadAll } = list;
-  const { frame, view } = useListView(resourceKey, list.listed);
-  const actions = useRowActions(config, list);
+  const { frame, view } = useListView(resourceKey, list);
+  const actions = useRowActions(config, list, view.keep);
   const links = useRsvpLinks(records as Guest[], reload);
   const venue = useWeddingVenue(list);
   const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
   /** What was asked to be deleted, while the page asks whether to. */
   const [erasing, setErasing] = useState<ApiRecord | null>(null);
   const isGuests = resourceKey === "guests";
-  const picks = useGuestPicks(records as Guest[], reloadAll);
+  const picks = useGuestPicks(records as Guest[], reloadAll, view.keep);
 
   async function erase({ id }: ApiRecord, keepPlusOne: boolean) {
     if (isGuests) {
@@ -207,6 +210,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       <ListToolbar config={config} view={view} records={records}>
         {isGuests && <PickGuestsButton picks={picks} hasGuests={records.length > 0} />}
       </ListToolbar>
+      {resourceKey === "tasks" && <TaskParts tasks={list.listed} view={view} />}
       <div className="list-frame" ref={frame}>
         <ListBody
           view={view}
@@ -236,6 +240,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           files={list.files}
           onFilesChanged={list.reloadFiles}
           onSaved={(message, isError, added) => {
+            if (editing.record) view.keep([editing.record.id]);
             setEditing(null);
             reloadAll();
             if (isGuests && added) return sayAdded(added);
