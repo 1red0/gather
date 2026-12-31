@@ -23,6 +23,7 @@ import { fieldsOf } from "../../model/editor/form-state";
 import { CEREMONY_FIELDS } from "../../model/editor/guest-rules";
 import { withAmounts } from "../../model/editor/values";
 import type { FieldConfig } from "../../model/resource-config";
+import { PhoneActions } from "../ContactLinks";
 import { Control } from "./Control";
 import { NewPlusOne } from "./NewPlusOne";
 
@@ -44,6 +45,14 @@ const PlainField = ({ field, form, rules, setValue }: EditorFieldProps) => (
     currency={field.money ? currencyOf(form.values) : "RON"}
     emptyLabel={field.name === "table_id" ? t("No table assigned") : undefined}
   />
+);
+
+/** A phone number, with a way to call or write to it. */
+const Phone = (props: EditorFieldProps) => (
+  <div className="phone-field">
+    <PlainField {...props} />
+    <PhoneActions phone={valueOf(props.rules, props.form.values, props.field.name)} />
+  </div>
 );
 
 /** The two ceremonies side by side, each with its drawing. */
@@ -166,6 +175,8 @@ const OWN_EDITORS: Partial<Record<string, (props: EditorFieldProps) => React.Rea
   plus_one: NewPlusOne,
   assignee: Assignee,
   children_count: Children,
+  phone: Phone,
+  contact_phone: Phone,
   payments: Payments,
   planned_payments: Planned,
   price_drinks_total: DrinksTotal,
