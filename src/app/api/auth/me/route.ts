@@ -1,3 +1,4 @@
+import { eraseCancelled } from "@/features/weddings/server/cancelling";
 import { countEvents } from "@/server/auth/memberships";
 import { requireUser } from "@/server/auth/session";
 import { getDb } from "@/server/db";
@@ -14,6 +15,9 @@ import { respond } from "@/server/http";
 export function GET() {
   return respond(
     async () => {
+      // Before anything is shown of them.
+      const db = await getDb();
+      await eraseCancelled(db);
       const { id, username, event, master, email, must_change_password } = await requireUser();
       return {
         id,
@@ -22,8 +26,8 @@ export function GET() {
         role: event?.role ?? "viewer",
         receipts: event?.receipts ?? "none",
         budget: event?.budget ?? "none",
-        wedding: event && { id: event.id, name: event.name },
-        weddings: await countEvents(await getDb(), id, master),
+        wedding: event && { id: event.id, name: event.name, cancelled_at: event.cancelled_at },
+        weddings: await countEvents(db, id, master),
         ...(master && { master }),
         ...(must_change_password && { must_change_password }),
       };

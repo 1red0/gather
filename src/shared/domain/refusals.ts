@@ -52,6 +52,8 @@ export const REFUSALS = {
   noWedding: "This account isn't part of any wedding",
   otherWeddingOpen: "Another wedding was opened in this browser. Reload the page to continue",
   viewOnly: "This account can only view the plan",
+  weddingCancelled: "This wedding was cancelled, so its plan can't be changed any more",
+  ownerOnlyCancel: "Only the wedding's owner can cancel it",
   weddingNotFound: "Wedding not found",
   weddingLimit: "Your account has reached its limit of weddings ({limit})",
   theirWeddingLimit: "They already own as many weddings as their account can have",
@@ -108,6 +110,7 @@ export const REFUSALS = {
 
   // RSVP links
   rsvpLinkNotValid: "This RSVP link is not valid. Please ask the couple for a new one.",
+  weddingNotHappening: "The wedding is no longer taking place",
   rsvpClosed: "Your answer can no longer be changed here. If something has changed, please let the couple know.",
   rsvpTooLate: "The date to answer here has passed. Please let the couple know whether you can come.",
   rsvpAnsweredMeanwhile:

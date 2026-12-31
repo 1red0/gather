@@ -64,6 +64,8 @@ export interface OpenEvent {
   role: UserRole;
   receipts: ReceiptAccess;
   budget: BudgetAccess;
+  /** Its plan can only be read since then; null while it takes place. */
+  cancelled_at: number | null;
   /** The master account in a wedding it isn't a member of: its members don't get to see who that is. */
   visiting?: true;
 }
@@ -84,8 +86,9 @@ const findSession = (db: DB, token: string) =>
     .innerJoin("users", "users.id", "sessions.user_id")
     .leftJoin("event_members", "event_members.user_id", "sessions.user_id")
     .leftJoin("events", "events.id", "event_members.event_id")
-    // All of them: a preview whose database lacks the newest column of either must still let people in.
+    // All of them: a preview whose database lacks the newest column of one must still let people in.
     // The account's come second, so they win where both have one, such as `id`.
+    .selectAll("events")
     .selectAll("event_members")
     .selectAll("users")
     .select(["sessions.id as sessionId", "sessions.expires_at", "sessions.event_id as openId"])
@@ -120,6 +123,9 @@ async function keepAlive(
   return { expiresAt: later, renewed: true };
 }
 
+/** Null as well where the column is missing: a preview's database may be older. */
+const moment = (millis: number | string | null | undefined) => (millis == null ? null : Number(millis));
+
 /** The wedding a member has open, and what they may do in it. */
 function memberEvent({
   event_id: id,
@@ -127,6 +133,7 @@ function memberEvent({
   eventRole: role,
   eventReceipts,
   budget,
+  cancelled_at,
 }: FoundSession): OpenEvent | null {
   if (id === null || name === null || role === null) return null;
   return {
@@ -135,6 +142,7 @@ function memberEvent({
     role,
     receipts: receiptsOf({ role, receipts: eventReceipts ?? "none" }),
     budget: budgetOf({ role, budget: budget ?? "none" }),
+    cancelled_at: moment(cancelled_at),
   };
 }
 
@@ -163,10 +171,18 @@ export async function getSessionUser(
 /** The wedding the master account has open: any there is, as its admin. `memberOf` is that wedding too when it is a member. */
 async function masterEvent(db: DB, eventId: number | null, memberOf: number | null): Promise<OpenEvent | null> {
   if (eventId === null) return null;
-  const event = await db.selectFrom("events").select(["id", "name"]).where("id", "=", eventId).executeTakeFirst();
-  return event
-    ? { ...event, role: "admin", receipts: "manage", budget: "see", ...(eventId !== memberOf && { visiting: true }) }
-    : null;
+  const event = await db.selectFrom("events").selectAll().where("id", "=", eventId).executeTakeFirst();
+  if (!event) return null;
+  const { id, name, cancelled_at } = event;
+  return {
+    id,
+    name,
+    role: "admin",
+    receipts: "manage",
+    budget: "see",
+    cancelled_at: moment(cancelled_at),
+    ...(eventId !== memberOf && { visiting: true }),
+  };
 }
 
 /** Opens a wedding in the current session. The caller checks that the user may open it. */
@@ -219,6 +235,7 @@ export function actorFor({ id, username, event, master }: SessionUser): Actor {
     userId: id,
     name: event.visiting ? MASTER_LABEL : username,
     readOnly: event.role === "viewer",
+    cancelled: event.cancelled_at !== null,
     admin: event.role === "admin",
     receipts: event.receipts,
     budget: event.budget,

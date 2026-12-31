@@ -138,4 +138,6 @@ export const rsvp = {
   "Your message": "Mesajul vostru",
   "There is no internet, so your answer was NOT sent. It stays filled in here: send it again once you have signal.":
     "Nu aveți internet, așa că răspunsul NU a fost trimis. Rămâne completat aici: trimiteți-l din nou când aveți semnal.",
+  "The wedding is no longer taking place": "Nunta nu mai are loc",
+  "You don't need to answer any more.": "Nu mai trebuie să răspundeți.",
 };

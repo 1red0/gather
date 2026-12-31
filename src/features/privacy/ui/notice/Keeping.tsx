@@ -16,6 +16,9 @@ export function Keeping({ google }: { google: boolean }) {
           <li>
             {t(
               "A wedding, with its guests, suppliers and receipts: until its owner deletes it, by itself or together with their account, or until whoever runs the app deletes it.",
+            )}{" "}
+            {t(
+              "One that its owner cancels is deleted once 30 days have passed, the next time someone opens the app. Until then its members can see it and download it.",
             )}
           </li>
           <li>

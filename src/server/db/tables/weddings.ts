@@ -23,6 +23,8 @@ export interface EventsTable {
   created_at: Millis;
   /** How much its receipts may take; null for the usual limit (domain/storage.ts). */
   storage_limit_mb: ColumnType<number | null, number | null | undefined, number | null>;
+  /** When its owner cancelled it (features/weddings/server/cancelling.ts); null while it takes place. */
+  cancelled_at: ColumnType<number | string | null, number | null | undefined, number | null>;
 }
 
 /** Who may open a wedding, and what they may do in it. */

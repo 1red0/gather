@@ -50,6 +50,7 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
       "events.id",
       "events.name",
       "events.created_by",
+      "events.cancelled_at",
       "event_members.role",
       "users.username as owner",
       eb
@@ -72,7 +73,7 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
     .orderBy("event_members.id")
     .orderBy("events.id")
     .execute();
-  return rows.map(({ id, name, date, palette, role: given, owner, created_by }) => {
+  return rows.map(({ id, name, date, palette, role: given, owner, created_by, cancelled_at }) => {
     const role = master || given === null ? "admin" : given;
     const mine = created_by === userId;
     return {
@@ -85,12 +86,13 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
       member: given !== null,
       owner,
       can_delete: master || mine || (created_by === null && role === "admin"),
+      cancelled_at: cancelled_at === null ? null : Number(cancelled_at),
     };
   });
 }
 
 /** One of listWeddings(); "not found" for anybody else's. */
-async function findWedding(db: Executor, id: number): Promise<Wedding> {
+export async function findWedding(db: Executor, id: number): Promise<Wedding> {
   const wedding = (await listWeddings(db)).find((other) => other.id === id);
   if (!wedding) throw refuse(404, "weddingNotFound");
   return wedding;

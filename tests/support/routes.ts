@@ -99,6 +99,7 @@ const ADDRESSES = {
   tasks: "v1/tasks",
   venue: "v1/venues/[id]",
   venues: "v1/venues",
+  cancelWedding: "v1/weddings/[id]/cancel",
   leaveWedding: "v1/weddings/[id]/leave",
   openWedding: "v1/weddings/[id]/open",
   wedding: "v1/weddings/[id]",

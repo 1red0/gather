@@ -11,18 +11,18 @@ import { t } from "@/shared/i18n";
 import { ActionsMenu, type MenuAction } from "@/shared/ui/ActionsMenu";
 import { NavIcon } from "@/shared/ui/Icons";
 
-import { countdown } from "../model/wedding-list";
+import { countdown, deletedOn } from "../model/wedding-list";
 
 const ROLE_NAME: Record<Wedding["role"], string> = { admin: "Admin", editor: "Editor", viewer: "Viewer" };
 
 function WeddingFacts({
-  wedding: { date, mine, owner, member, role },
+  wedding: { date, mine, owner, member, role, cancelled_at },
   storage,
 }: {
   wedding: Wedding;
   storage?: StorageOverview["weddings"][number] | undefined;
 }) {
-  const left = date && countdown(date);
+  const left = date && cancelled_at === null && countdown(date);
   return (
     <>
       <p className="wedding-day">
@@ -30,6 +30,12 @@ function WeddingFacts({
         {date ? formatDate(date) : t("No date yet")}
         {left && <span>{left}</span>}
       </p>
+      {cancelled_at !== null && (
+        <p className="wedding-owner">
+          <span className="tag">{t("Cancelled")}</span>{" "}
+          {t("Deleted after {date}", { date: formatDate(deletedOn(cancelled_at)) })}
+        </p>
+      )}
       {!mine && (
         <p className="wedding-owner">
           {owner ? t("Owner: {name}", { name: owner }) : t("No owner")}

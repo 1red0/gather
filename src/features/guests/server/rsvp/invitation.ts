@@ -151,15 +151,14 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
   };
 }
 
-/** The wedding an RSVP link belongs to, or null when the token is unknown. The rest of the request is about that one. */
-export async function invitationEventId(db: DB, token: string): Promise<number | null> {
-  const row = await acrossEvents(db)
+/** The wedding an RSVP link belongs to, or undefined when the token is unknown. The rest of the request is about that one. */
+export const weddingOfLink = (db: DB, token: string) =>
+  acrossEvents(db)
     .selectFrom("guests")
-    .select("event_id")
+    .innerJoin("events", "events.id", "guests.event_id")
+    .select(["events.id", "events.cancelled_at"])
     .where("rsvp_token", "=", token)
     .executeTakeFirst();
-  return row?.event_id ?? null;
-}
 
 /** The invitation behind a link, or null when the token is unknown. */
 export async function getInvitation(db: DB, token: string): Promise<Invitation | null> {
