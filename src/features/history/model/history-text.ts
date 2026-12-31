@@ -265,7 +265,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     (m) => t('Permanently deleted file "{name}" from {what}', { name: itemAt(m, 1), what: named(itemAt(m, 2)) }),
   ],
   [
-    /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|other expense|task) "([\s\S]*)"$/,
+    /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|other expense|task|moment) "([\s\S]*)"$/,
     (m) => verb(itemAt(m, 1), kindNamed(itemAt(m, 2), itemAt(m, 3))),
   ],
 ];

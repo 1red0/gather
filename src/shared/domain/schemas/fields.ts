@@ -115,8 +115,6 @@ export const optionalWebLink = (refusal: RefusalCode) =>
 // Event details: replaced as a whole (PUT), so no field is left unset.
 // ---------------------------------------------------------------------------
 
-export const optionalTime = z
-  .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, REFUSALS.timeFormat)
-  .nullish()
-  .transform((value) => value ?? null);
+export const requiredTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, REFUSALS.timeFormat);
+
+export const optionalTime = requiredTime.nullish().transform((value) => value ?? null);
