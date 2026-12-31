@@ -174,4 +174,6 @@ export const weddings = {
   "Stay on this page": "Rămân pe pagină",
   "Someone took you out of it, or it was deleted. Talk to one of its admins. What you typed here can't be saved, but you can still copy it.":
     "Cineva ți-a oprit accesul sau nunta a fost ștearsă. Vorbește cu un administrator al ei. Ce ai scris aici nu mai poate fi salvat, dar îl poți copia.",
+  "Save a copy first, if you may need anything from it later.":
+    "Salvează întâi o copie, dacă s-ar putea să ai nevoie de ceva mai târziu.",
 };

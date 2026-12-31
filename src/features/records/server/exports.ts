@@ -3,6 +3,7 @@ import type { Selectable } from "kysely";
 import { hidesMoney } from "@/server/budget-access";
 import type { DB } from "@/server/db";
 import type { TablesTable } from "@/server/db/tables/seating";
+import { type Cell, phoneCell, toCsv } from "@/shared/domain/csv";
 import { convertRon, type Currency } from "@/shared/domain/currency";
 import { giftInRon } from "@/shared/domain/gifts";
 
@@ -10,7 +11,6 @@ import { type Lang, translator } from "@/shared/i18n";
 
 import { enumChoices } from "../model/choices";
 import type { Choice } from "../model/resource-config";
-import { phoneCell, toCsv, type Cell } from "./csv";
 import { currentRate } from "@/features/expenses/server/exchange-rates";
 import { toGuest, type Guest } from "@/features/guests/server/guest-model";
 import { tableTypeOrder } from "@/features/seating/server/table-summary";

@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Locator, type Page, type Tes
 
 import { resource } from "@/features/records/model/resources";
 import { setCurrentLang } from "../src/shared/i18n";
-import { expectNoHorizontalScroll, openDialog, popupsClosed, ro, uniqueName } from "./helpers";
+import { expectNoHorizontalScroll, expectZip, openDialog, popupsClosed, ro, uniqueName } from "./helpers";
 import { REFUSALS } from "../src/shared/domain/refusals";
 
 setCurrentLang("ro");
@@ -196,4 +196,15 @@ test("receipts: a tap on the button opens the file picker", async ({ page, reque
     await chooser.setFiles(pdf("oferta.pdf"));
     await expect(files(edit).getByText("oferta", { exact: false }).last()).toBeVisible();
   }
+});
+
+test("receipts: they are in the copy of the whole plan, under what they are for", async ({ page }, testInfo) => {
+  const { marker, edit } = await savedExpense(page, page.request, testInfo, "Copie");
+  await picker(files(edit)).setInputFiles(pdf("contract.pdf"));
+  await expect(files(edit).getByRole("link", { name: /contract\.pdf/ })).toBeVisible();
+  await page.goto("/settings");
+  await expectNoHorizontalScroll(page);
+  const copy = await expectZip(page, () => page.getByRole("button", { name: ro("Download everything") }).click());
+  expect(new TextDecoder().decode(copy[`Fișiere/${marker}/contract.pdf`])).toContain("%PDF-1.4");
+  expect(new TextDecoder().decode(copy["Furnizori.csv"])).toContain(marker);
 });

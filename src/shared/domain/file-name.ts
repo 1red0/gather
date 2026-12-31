@@ -28,7 +28,7 @@ function dayIn(lang: Lang, iso: string): string {
 export function downloadName(
   what: string,
   { lang, wedding, date }: { lang: Lang; wedding?: string | null | undefined; date?: string | null | undefined },
-  ending: "pdf" | "csv",
+  ending: "pdf" | "csv" | "zip",
 ): string {
   const whose = joined(wedding ?? "")
     .slice(0, LONGEST_NAME)

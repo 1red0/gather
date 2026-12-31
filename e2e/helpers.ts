@@ -1,5 +1,7 @@
 import fs from "node:fs";
 
+import { unzipSync } from "fflate";
+
 import {
   type APIRequestContext,
   type Browser,
@@ -101,6 +103,13 @@ export async function showPlan(page: Page) {
 export async function showRoomTools(page: Page) {
   const toggle = page.getByRole("button", { name: ro("Edit the plan") });
   if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+}
+
+/** The files in the ZIP that a click downloads, by their path. */
+export async function expectZip(page: Page, click: () => Promise<unknown>): Promise<Record<string, Uint8Array>> {
+  const [download] = await Promise.all([page.waitForEvent("download"), click()]);
+  expect(download.suggestedFilename()).toMatch(/^planul-nuntii-.*\.zip$/);
+  return unzipSync(new Uint8Array(fs.readFileSync(await download.path())));
 }
 
 /**

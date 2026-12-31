@@ -87,4 +87,5 @@ export const settings = {
     "Apasă butonul de partajare al browserului, apoi „Adăugați la ecranul principal”. Prima dată când deschizi aplicația de acolo, conectează-te din nou.",
   "Look in the browser's menu for “Install” or “Add to Home screen”; in Safari on a Mac, for “Add to Dock”.":
     "Caută în meniul browserului „Instalează” sau „Adaugă pe ecranul de pornire”; în Safari pe Mac, „Adaugă în Dock”.",
+  "A copy of the whole plan": "O copie a întregului plan",
 };

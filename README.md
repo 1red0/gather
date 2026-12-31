@@ -126,6 +126,12 @@ each family with their children and menus, and exports to PDF or CSV.
   (`lista-invitati-ilinca-matei-28-mai-2027.pdf`) and, in a PDF, under the title and at
   the foot of each page. After a download a message names the file; on a phone it has a
   button that opens it or sends it on.
+- **Descarcă tot** (Download everything), in Settings, in a wedding's menu on the Weddings
+  page and in the question before a wedding is deleted, makes one ZIP in the browser: the
+  guests, the seating, the children, the tables, the suppliers, the payments (made and
+  planned) and the to-do list as CSV files, and every receipt, contract and photo in a
+  folder named after what it is for. Prices, payments and files are in it only for who may
+  see them.
 - Here and on the other pages, the CSV and PDF buttons are off while their file
   would have nothing in it.
 
@@ -486,7 +492,7 @@ the role to another account; it can't be left with nobody.
 ### Settings
 
 In groups: the wedding's own (colours, the app's look,
-lettering and material and, for admins, its storage) for those who can edit, then what each person sets for
+lettering and material, for admins its storage, and a copy of the whole plan) for those who can edit, then what each person sets for
 themselves, view-only accounts included, and last what only the master account sets:
 
 - **Appearance:** System (the default, follows the phone's or computer's light or
@@ -992,7 +998,7 @@ The features:
 
 | Feature | What it does |
 | --- | --- |
-| `records` | **The lists**: Guests, Venues, Attire, Decor, Entertainment, Photo + video, Other expenses and To-do are all one screen, `ResourcePage`. Each list is described by a file in `model/resources/` (its columns, fields and filters). It also has the form that edits a record, the server's create, read, update and delete for the lists without rules of their own, the CSV files, and the overview that loads all lists at once |
+| `records` | **The lists**: Guests, Venues, Attire, Decor, Entertainment, Photo + video, Other expenses and To-do are all one screen, `ResourcePage`. Each list is described by a file in `model/resources/` (its columns, fields and filters). It also has the form that edits a record, the server's create, read, update and delete for the lists without rules of their own, the CSV files, the ZIP with the whole plan (`model/everything.ts`), and the overview that loads all lists at once |
 | `guests` | What is special about guests: couples and plus-ones, children, who comes to which ceremony, the guest list and children PDFs. The server's side of RSVP links is here too, in `server/rsvp/` |
 | `rsvp` | What a guest sees on their link: the animated invitation (`ui/invitation/`, drawn with `ui/art/`) and the form (`ui/form/`) |
 | `seating` | Tables, who sits where, the plan of the room (`model/room/`, `ui/room/`) and the seating PDF |
