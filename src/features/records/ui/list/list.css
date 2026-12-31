@@ -83,6 +83,7 @@
   display: block;
   max-width: 360px;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
 .row-actions {
   display: flex;
@@ -219,8 +220,8 @@
   .cell-wrap {
     max-width: 70%;
   }
-  .records-table td:first-child .cell-wrap {
-    max-width: none;
+  .records-table td:first-child :is(.cell-wrap, .record-note) {
+    max-width: 100%;
   }
   .records-tasks td:first-child {
     position: absolute;

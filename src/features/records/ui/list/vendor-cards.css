@@ -12,7 +12,7 @@
   }
   :is(.records-attires, .records-decorations, .records-entertainments, .records-photo-videos, .records-other-expenses)
     td:first-child {
-    flex-direction: column;
+    flex-flow: column nowrap;
     align-items: flex-start;
     gap: 2px;
     border-bottom: 0;

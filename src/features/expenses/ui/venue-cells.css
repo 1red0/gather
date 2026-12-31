@@ -111,6 +111,7 @@
   flex-direction: column;
   gap: 2px;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 .item-link small {
   color: var(--muted);
