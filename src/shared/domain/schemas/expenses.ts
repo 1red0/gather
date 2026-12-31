@@ -15,6 +15,7 @@ import {
   optionalEmail,
   optionalMoney,
   optionalNotes,
+  optionalPhone,
   optionalText,
   optionalWebLink,
   updateShape,
@@ -24,6 +25,10 @@ import { paymentShape } from "./payments";
 /** What every vendor and item has, on top of what venues have too. */
 const purchaseShape = {
   booking_status: z.enum(BOOKING_STATUSES).optional(),
+  /** The supplier or the shop. */
+  vendor_name: optionalText,
+  contact_phone: optionalPhone,
+  contact_email: optionalEmail,
   ...paymentShape,
 };
 
@@ -92,13 +97,13 @@ export const entertainmentUpdateSchema = z.strictObject(updateShape(entertainmen
 const photoVideoShape = {
   type: z.enum(PHOTO_VIDEO_TYPES),
   description: optionalText,
-  contact_email: optionalEmail,
-  contact_phone: optionalText,
   contact_website: optionalText,
   price: optionalMoney,
   ...teamMenusShape,
   notes: optionalNotes,
   ...purchaseShape,
+  // As free as it was before the other vendors had one, so what is saved can still be sent back.
+  contact_phone: optionalText,
 };
 
 export const photoVideoCreateSchema = z.strictObject(photoVideoShape);

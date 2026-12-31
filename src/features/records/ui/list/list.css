@@ -92,7 +92,7 @@
 /* Long text wraps instead of widening the table; short values stay on one line. */
 .records-table td.cell-name,
 .records-table td.cell-title,
-.records-table td.cell-contact_email {
+.records-table td.cell-contact_summary {
   min-width: 120px;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -123,6 +123,39 @@
   display: block;
   margin-top: 4px;
   white-space: nowrap;
+}
+.contact-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 130px;
+  white-space: normal;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: var(--text-small);
+}
+.contact-list strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+.contact-list > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.contact-list a,
+.guest-phone {
+  color: var(--link);
+}
+.guest-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-top: 4px;
+  font-size: var(--text-small);
+  font-weight: 400;
 }
 .empty-mark {
   width: 40px;
