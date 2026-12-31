@@ -5,11 +5,9 @@ import { useRef, type SubmitEvent } from "react";
 import { useFileEditing } from "@/features/attachments/hooks/useFileEditing";
 import { AttachmentList } from "@/features/attachments/ui/AttachmentList";
 import type { ApiRecord } from "@/shared/client/api";
-import { plainText } from "@/shared/client/format";
 import type { Attachment } from "@/shared/domain/attachments";
 import { useAction } from "@/shared/hooks/useAction";
 import { t } from "@/shared/i18n";
-import { ViewOnlyFields } from "@/shared/ui/ViewOnly";
 
 import { useEditorDialog } from "../hooks/useEditorDialog";
 import { useRecordForm } from "../hooks/useRecordForm";
@@ -23,6 +21,7 @@ import { EditorActions } from "./editor/EditorActions";
 import { EditorField } from "./editor/EditorField";
 import { PartnerSection } from "./editor/PartnerSection";
 import { SameNameDialog } from "./editor/SameNameDialog";
+import { RecordDetails } from "./RecordDetails";
 
 interface RecordEditorProps {
   config: ResourceConfig;
@@ -31,8 +30,6 @@ interface RecordEditorProps {
   records: ApiRecord[];
   /** Guests who replied yes, for a venue's real drinks price per person. */
   confirmedGuests?: number;
-  /** Show the record's details without letting them be changed (view-only accounts). */
-  readOnly?: boolean;
   onClose: () => void;
   onSaved: OnSaved;
   /** Something was saved, and the form stays open. */
@@ -42,8 +39,7 @@ interface RecordEditorProps {
   onFilesChanged?: () => void;
 }
 
-function titleOf({ config: { phrases }, record, readOnly }: RecordEditorProps): string {
-  if (readOnly) return plainText(record?.name ?? record?.title) || phrases.details;
+function titleOf({ config: { phrases }, record }: RecordEditorProps): string {
   return record ? phrases.edit : phrases.add;
 }
 
@@ -60,9 +56,16 @@ function GuestMessage({ guest, partner }: GuestFacts) {
   );
 }
 
-/** The dialog that adds, changes or shows one record of a list. */
-export function RecordEditor(props: RecordEditorProps) {
-  const { config, record, records, confirmedGuests = 0, readOnly = false, onClose, onSaved } = props;
+/** The form that adds or changes one record of a list; who may only look gets it as a card to read. */
+export function RecordEditor(props: RecordEditorProps & { /** For view-only accounts. */ readOnly?: boolean }) {
+  const { readOnly, ...form } = props;
+  const { config, record, files = [], onClose } = form;
+  if (readOnly && record) return <RecordDetails config={config} record={record} files={files} onClose={onClose} />;
+  return <RecordForm {...form} />;
+}
+
+function RecordForm(props: RecordEditorProps) {
+  const { config, record, records, confirmedGuests = 0, onClose, onSaved } = props;
   const action = useAction();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const dialog = useEditorDialog(dialogRef, action.setError);
@@ -86,7 +89,7 @@ export function RecordEditor(props: RecordEditorProps) {
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!readOnly) void submit(event.currentTarget, false);
+    void submit(event.currentTarget, false);
   }
 
   const fields = fieldsOf(subject)
@@ -117,27 +120,23 @@ export function RecordEditor(props: RecordEditorProps) {
           </button>
         </div>
 
-        {/* View-only accounts see every field, locked but still copyable. */}
-        <ViewOnlyFields viewOnly={readOnly}>
-          <div className="form-grid">
-            <GuestMessage {...facts} />
-            {fields.map((field) => (
-              <EditorField
-                // Made anew when it stops being required, so it doesn't stay marked in red.
-                key={`${field.name}${field.required ? " *" : ""}`}
-                {...editor}
-                field={field}
-                files={files}
-                confirmedGuests={confirmedGuests}
-              />
-            ))}
-            <AttachmentList editing={files} label={t("Files")} />
-            <PartnerSection {...editor} onUnlinked={() => props.onChanged?.()} />
-          </div>
-        </ViewOnlyFields>
+        <div className="form-grid">
+          <GuestMessage {...facts} />
+          {fields.map((field) => (
+            <EditorField
+              // Made anew when it stops being required, so it doesn't stay marked in red.
+              key={`${field.name}${field.required ? " *" : ""}`}
+              {...editor}
+              field={field}
+              files={files}
+              confirmedGuests={confirmedGuests}
+            />
+          ))}
+          <AttachmentList editing={files} label={t("Files")} />
+          <PartnerSection {...editor} onUnlinked={() => props.onChanged?.()} />
+        </div>
 
         <EditorActions
-          readOnly={readOnly}
           asking={dialog.askedToDiscard}
           error={action.error}
           added={added}

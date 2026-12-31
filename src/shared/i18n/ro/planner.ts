@@ -21,4 +21,7 @@ export const planner = {
   "No connection": "Fără conexiune",
   "Gather needs the internet to show your wedding. What you saved is safe, and this page opens by itself when the connection is back.":
     "Gather are nevoie de internet ca să-ți arate nunta. Ce ai salvat e în siguranță, iar pagina se deschide singură când revine conexiunea.",
+  "You can look at the plan, but not change it.": "Poți vedea planul, dar nu îl poți schimba.",
+  "You can look at the plan, but not change it. If you want to, ask {name}.":
+    "Poți vedea planul, dar nu îl poți schimba. Dacă vrei să editezi, vorbește cu {name}.",
 };

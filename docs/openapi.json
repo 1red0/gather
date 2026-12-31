@@ -5543,6 +5543,13 @@
             "maximum": 9007199254740991,
             "description": "How many weddings they can open."
           },
+          "ask": {
+            "description": "For a viewer: the admin who can let them change the wedding.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "master": {
             "description": "Present for the master account only.",
             "type": "boolean",

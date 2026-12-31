@@ -12,7 +12,6 @@ import { childrenOf } from "@/features/seating/model/seating";
 import { MAX_CHILDREN } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
-import { useViewOnly } from "@/shared/ui/ViewOnly";
 
 import type { RecordForm } from "../../hooks/useRecordForm";
 import { valueOf } from "../../model/editor/form-rules";
@@ -54,7 +53,6 @@ const Phone = (props: EditorFieldProps) => (
 
 /** The two ceremonies side by side, each with its drawing. */
 function Ceremonies({ subject, form, rules, setValue }: EditorFieldProps) {
-  const viewOnly = useViewOnly();
   return (
     <div className="form-field is-wide" role="group" aria-labelledby="ceremonies-label">
       <span id="ceremonies-label">{t("Ceremonies")}</span>
@@ -69,7 +67,7 @@ function Ceremonies({ subject, form, rules, setValue }: EditorFieldProps) {
                   type="checkbox"
                   name={name}
                   checked={checked}
-                  disabled={viewOnly || rules.locked.includes(name)}
+                  disabled={rules.locked.includes(name)}
                   onChange={(event) => setValue(name, event.target.checked)}
                 />
                 <PlaceIcon kind={name === "attends_church" ? "church" : "city_hall"} bare />

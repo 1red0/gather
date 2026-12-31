@@ -62,4 +62,9 @@ export const dashboard = {
   "{n} seats assigned at tables": "{n} {de}locuri ocupate la mese",
   "Vendor team menus": "Meniuri echipe furnizori",
   "WHO IS COMING": "CINE VINE",
+  "Left to pay": "Rămas de plată",
+  "Find someone": "Caută un om",
+  "Type a name": "Scrie un nume",
+  "Sits with {names}": "Stă la masă cu {names}",
+  "Nobody on the list has this name.": "Nimeni de pe listă nu are numele acesta.",
 };

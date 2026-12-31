@@ -1,6 +1,7 @@
 import type { ApiRecord } from "@/shared/client/api";
 import type { Task } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
+import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 import type { ListView } from "../../hooks/useListView";
@@ -28,6 +29,7 @@ export function TaskParts({ tasks, view: { choice, change } }: { tasks: ApiRecor
 
 /** A part of the to-do list without tasks. */
 export function TasksDone({ part }: { part: string }) {
+  const canEdit = useCanEdit();
   if (part !== "done")
     return (
       <div className="empty-state">
@@ -37,7 +39,7 @@ export function TasksDone({ part }: { part: string }) {
   return (
     <div className="empty-state">
       <h2>{t("Nothing finished yet")}</h2>
-      <p>{t("What you tick off shows here.")}</p>
+      {canEdit && <p>{t("What you tick off shows here.")}</p>}
     </div>
   );
 }

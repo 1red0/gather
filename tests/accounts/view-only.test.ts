@@ -10,7 +10,7 @@ import { getDb } from "@/server/db";
 
 import { call, ok, cookieJar, type Method, type CallOptions } from "../support/api";
 import type { RouteName } from "../support/routes";
-import { TEST_EVENT_ID, signIn } from "../support/accounts";
+import { TEST_EVENT_ID, TEST_USER, signIn } from "../support/accounts";
 
 const EVENT = {
   event_date: "2027-06-12",
@@ -79,7 +79,15 @@ describe("view-only account", () => {
       budget: "see",
       wedding: { id: TEST_EVENT_ID, name: "Nunta" },
       weddings: 1,
+      ask: TEST_USER.username,
     });
+  });
+
+  it("is told to ask nobody when no admin can sign in", async () => {
+    await seedAndSignInViewer();
+    const db = await getDb();
+    await db.updateTable("users").set({ blocked_at: Date.now() }).where("username", "!=", VIEWER.username).execute();
+    expect((await call("me", "GET")).body).toMatchObject({ ask: null });
   });
 
   it("sees every page's data and can download every export", async () => {

@@ -15,6 +15,8 @@ interface Account {
   role: UserRole;
   receipts: ReceiptAccess;
   budget: BudgetAccess;
+  /** For a viewer: the admin who can let them change it. */
+  ask?: string | null;
   /** The master account. */
   master?: true;
   /** The open one; null when they are in none. */
@@ -48,6 +50,7 @@ const UNKNOWN = {
   isAdmin: false,
   isMaster: false,
   readOnly: false,
+  ask: null,
   noWedding: false,
 } as const;
 
@@ -64,11 +67,23 @@ export interface KnownAccount {
   isAdmin: boolean;
   isMaster: boolean;
   readOnly: boolean;
+  /** Who can let a viewer change it. */
+  ask: string | null;
   /** Someone who left (or deleted) their only wedding: they only have their account, and can make a new one. */
   noWedding: boolean;
 }
 
-const describe = ({ username, email, receipts, budget, role, master, wedding, weddings }: Account): KnownAccount => ({
+const describe = ({
+  username,
+  email,
+  receipts,
+  budget,
+  role,
+  ask,
+  master,
+  wedding,
+  weddings,
+}: Account): KnownAccount => ({
   username,
   email,
   receipts,
@@ -79,6 +94,7 @@ const describe = ({ username, email, receipts, budget, role, master, wedding, we
   isAdmin: role === "admin",
   isMaster: master === true,
   readOnly: role === "viewer",
+  ask: ask ?? null,
   noWedding: wedding === null,
 });
 

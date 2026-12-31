@@ -7,7 +7,6 @@ import { api } from "@/shared/client/api";
 import type { Guest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { ConfirmDialog } from "@/shared/ui/SmallDialog";
-import { useViewOnly } from "@/shared/ui/ViewOnly";
 
 import type { RecordForm } from "../../hooks/useRecordForm";
 import { choiceLabel } from "../../model/choices";
@@ -41,7 +40,6 @@ interface PairedWithProps {
 }
 
 function PairedWith({ guest, partner, onUnlinked }: PairedWithProps) {
-  const viewOnly = useViewOnly();
   const [isAsking, setAsking] = useState(false);
 
   async function unlink() {
@@ -61,11 +59,9 @@ function PairedWith({ guest, partner, onUnlinked }: PairedWithProps) {
         </div>
       }
     >
-      {!viewOnly && (
-        <button className="button button-secondary unlink-button" type="button" onClick={() => setAsking(true)}>
-          {t("Unlink {name}", { name: partner.name })}
-        </button>
-      )}
+      <button className="button button-secondary unlink-button" type="button" onClick={() => setAsking(true)}>
+        {t("Unlink {name}", { name: partner.name })}
+      </button>
       {isAsking && (
         <ConfirmDialog
           title={t("Unlink {a} and {b}?", { a: guest.name, b: partner.name })}
@@ -181,7 +177,6 @@ function NewPartner({ form: { newPartner }, change }: RecordForm) {
 
 /** Who a guest on the list comes with, under their own fields. */
 export function PartnerSection({ onUnlinked, ...form }: RecordForm & { onUnlinked: () => void }) {
-  const viewOnly = useViewOnly();
   const { guest, partner } = form.facts;
   if (!guest) return null;
   if (partner && isCouple(guest.guest_type)) return <OtherHalf partner={partner} {...form} />;
@@ -192,5 +187,5 @@ export function PartnerSection({ onUnlinked, ...form }: RecordForm & { onUnlinke
     };
     return <PairedWith guest={guest} partner={partner} onUnlinked={apart} />;
   }
-  return viewOnly ? null : <AddPartner guest={guest} {...form} />;
+  return <AddPartner guest={guest} {...form} />;
 }

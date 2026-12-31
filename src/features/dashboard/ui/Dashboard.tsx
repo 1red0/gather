@@ -19,6 +19,7 @@ import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { guestTotals } from "../model/guest-totals";
 import { upcomingItems } from "../model/upcoming";
+import { AtAGlance } from "./AtAGlance";
 import { ChildrenPanel } from "./ChildrenPanel";
 import { ComingUp } from "./ComingUp";
 import { CostOverview } from "./CostOverview";
@@ -30,7 +31,7 @@ import { TablePlan } from "./TablePlan";
 import { WeddingHeader } from "./WeddingHeader";
 
 function DashboardPanels({ data, event, reload }: { data: PlannerData; event: WeddingDates; reload: () => void }) {
-  const { currency, exchangeRate, formatMoney, seesBudget } = usePlanner();
+  const { currency, exchangeRate, formatMoney, seesBudget, canEdit } = usePlanner();
   const today = useToday();
   const { guests, tables } = data;
   const { report, estimate, payments } = useBudgetFigures(data);
@@ -46,6 +47,14 @@ function DashboardPanels({ data, event, reload }: { data: PlannerData; event: We
   return (
     <>
       <WeddingHeader event={event} guests={guests} upcoming={upcoming} />
+      {!canEdit && (
+        <AtAGlance
+          data={data}
+          event={event}
+          totals={totals}
+          leftToPay={seesBudget ? formatMoney(payments.totalRemaining) : null}
+        />
+      )}
       <GuestMetrics totals={totals} tables={tables} />
       <ComingUp upcoming={upcoming} data={data} today={today} reload={reload} />
       <div className="insight-grid">

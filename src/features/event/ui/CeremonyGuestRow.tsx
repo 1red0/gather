@@ -6,7 +6,7 @@ import { t } from "@/shared/i18n";
 import { BadgeIcon } from "@/shared/ui/Icons";
 import { GUEST_ICON } from "@/shared/ui/icon-names";
 
-const AnswerTag = ({ answer }: { answer: CeremonyAnswer }) => (
+export const AnswerTag = ({ answer }: { answer: CeremonyAnswer }) => (
   <span className={`answer-tag${answer === "no" ? " is-declined" : ""}`}>
     {answer === "yes" ? t("Coming") : t("Not coming")}
   </span>
