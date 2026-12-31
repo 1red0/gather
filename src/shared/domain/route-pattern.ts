@@ -68,6 +68,7 @@ const FIXED = new Set([
   "occupancy",
   "open",
   "other-expenses",
+  "move",
   "overview",
   "owner",
   "palette",

@@ -119,7 +119,8 @@ test("changing an answer by hand asks what happens to the guest's message", asyn
   await expect(dialog.getByText(message)).toBeVisible();
   await expectNoHorizontalScroll(page);
   await dialog.getByRole("button", { name: ro("Cancel") }).click();
-  await expect(dialog).toBeHidden();
+  // Gone from the page, not only hidden: a question asked in between would go with it.
+  await expect(page.locator("dialog")).toHaveCount(0);
   await expect(answer).toHaveValue("yes");
 
   await answer.selectOption("no");

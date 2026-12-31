@@ -35,3 +35,39 @@ test("event: guests are invited to the church ceremony", async ({ page, request 
     )
     .toBe(true);
 });
+
+/** In the demo: the wedding here is shared with other tests, so its date stays. */
+test("event: a new date asks what moves along, and one Undo puts everything back", async ({ page }) => {
+  await page.goto("/demo/event");
+  const party = page.getByRole("group", { name: new RegExp(ro("Restaurant")) }).first();
+  const date = party.getByLabel(ro("Date"), { exact: true });
+  await expect(date).toHaveValue(/^\d{4}-/);
+  const before = await date.inputValue();
+  const later = new Date(Date.parse(before) + 21 * 86_400_000).toISOString().slice(0, 10);
+  await expect(async () => {
+    await date.fill(later);
+    await expect(page.getByText(ro("You have unsaved changes."))).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await page.getByRole("button", { name: ro("Save changes"), exact: true }).click();
+
+  const question = page.getByRole("dialog");
+  await expect(question.getByRole("heading")).toHaveText("Nunta se mută cu 21 de zile mai târziu");
+  for (const choice of await question.getByRole("checkbox").all()) await expect(choice).toBeChecked();
+  await expectNoHorizontalScroll(page);
+  await question.getByRole("button", { name: ro("Move the wedding") }).click();
+  await expect(question).toBeHidden();
+  await expect(date).toHaveValue(later);
+  await page.getByRole("button", { name: ro("Undo"), exact: true }).click();
+  await expect(date).toHaveValue(before);
+});
+
+test("event: asks whether a ceremony after the party is right", async ({ page }) => {
+  await page.goto("/demo/event");
+  const church = page.getByRole("group", { name: new RegExp(ro("Religious ceremony · Church")) });
+  await expect(async () => {
+    await church.getByLabel(ro("Time"), { exact: true }).fill("23:30");
+    await expect(page.getByText(ro("The religious ceremony is after the party. Is that right?"))).toBeVisible({
+      timeout: 1000,
+    });
+  }).toPass();
+});

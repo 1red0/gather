@@ -8,7 +8,8 @@ import type { EventDetailsInput, EventVenuesInput } from "@/shared/domain/schema
 import type { RefusalCode } from "@/shared/domain/refusals";
 import { refuse } from "@/shared/errors";
 
-import { type Executor, findRow } from "./event-row";
+import { noteDateChange } from "./date-change";
+import { type EventRow, type Executor, findRow } from "./event-row";
 
 /** A place as guests see it: read from the venue, so editing the venue updates every RSVP link. */
 export interface Place {
@@ -98,7 +99,7 @@ export async function getEventDetails(db: Executor): Promise<EventDetails> {
 }
 
 /** Each chosen venue must exist and be of the right type. */
-async function checkVenues(db: Executor, input: EventVenuesInput): Promise<void> {
+export async function checkVenues(db: Executor, input: EventVenuesInput): Promise<void> {
   for (const slot of Object.keys(SLOT_TYPE) as Array<keyof typeof SLOT_TYPE>) {
     const id = input[slot];
     if (id == null) continue;
@@ -113,13 +114,23 @@ type EventChange = {
   [Field in keyof Insertable<EventDetailsTable>]?: Insertable<EventDetailsTable>[Field] | undefined;
 };
 
+/** Writes them over the row there is; the caller records it. */
+export async function updateEvent(trx: Executor, existing: EventRow, input: EventChange): Promise<void> {
+  const moved = input.event_date === undefined ? {} : await noteDateChange(trx, existing, input.event_date);
+  await trx
+    .updateTable("event_details")
+    .set({ ...input, ...moved })
+    .where("id", "=", existing.id)
+    .execute();
+}
+
 /** Writes the given event details, inside the caller's transaction; recorded in the history like any other change. */
 export async function writeEventDetails(trx: Executor, input: EventChange): Promise<EventDetails> {
   const existing = await findRow(trx);
   if (existing) {
     const ref = { table: "event_details" as const, id: existing.id };
     return audited(trx, { action: "update", entity: "event_details", refs: [ref] }, async () => {
-      await trx.updateTable("event_details").set(input).where("id", "=", existing.id).execute();
+      await updateEvent(trx, existing, input);
       return { result: await getEventDetails(trx), summary: "Edited the event details" };
     });
   }

@@ -178,6 +178,7 @@ export const common = {
   Date: "Data",
   "at {time}": "la ora {time}",
   "Open in maps": "Deschide în hărți",
+  "Moved the wedding from {before} to {now}": "Nunta s-a mutat din {before} în {now}",
   "Edited the event details": "Detaliile evenimentului au fost modificate",
   event_details: "evenimentul",
   "Guests A to Z": "Invitații de la A la Z",
