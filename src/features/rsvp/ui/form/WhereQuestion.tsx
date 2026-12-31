@@ -1,7 +1,7 @@
 import { PLACE_NAME } from "@/shared/client/event-details";
 import { t } from "@/shared/i18n";
 
-import { ceremoniesOf, isForSeveral } from "../../model/rsvp-link";
+import { isForSeveral } from "../../model/rsvp-link";
 import { Asked } from "./Asked";
 import type { QuestionProps } from "./question";
 import { onlyAnswer, placeAnswer } from "./words";
@@ -23,7 +23,7 @@ export const ComesQuestion = ({ link, answers, change, missing }: QuestionProps)
 export function WhereQuestion({ link, answers, change, missing }: QuestionProps) {
   return (
     <div className="rsvp-places-choice">
-      {[...ceremoniesOf(link), "restaurant" as const].map((kind) => (
+      {(link.places ?? []).map(({ kind }) => (
         <Asked
           key={kind}
           question={`answer-${kind}`}

@@ -86,6 +86,7 @@ export const rsvpInvitation = z.strictObject({
     .describe("What the link opens with; null opens the form."),
   couple: text.describe("Whose wedding it is; null while the couple is not on the guest list."),
   event: z.strictObject({ event_date: day.nullable(), event_time: time, ...placeShape }),
+  previous_date: day.nullable().describe("The party's date before it was changed, until these guests answer again."),
   places: z
     .array(z.strictObject({ kind: z.enum(["restaurant", ...CEREMONIES]), date: day.nullable(), time, ...placeShape }))
     .describe("In the order of the day."),

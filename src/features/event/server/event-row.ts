@@ -11,6 +11,8 @@ export async function findRow(db: Executor) {
   return db.selectFrom("event_details").selectAll().orderBy("id").limit(1).executeTakeFirst();
 }
 
+export type EventRow = NonNullable<Awaited<ReturnType<typeof findRow>>>;
+
 /** Changes some of the event row, in the history; answers with the entry, so the screen can offer Undo (null when nothing changed). */
 export async function changeRow(
   trx: Executor,
