@@ -3,7 +3,8 @@ import type { Selectable } from "kysely";
 import { hidesMoney } from "@/server/budget-access";
 import type { DB } from "@/server/db";
 import type { TablesTable } from "@/server/db/tables/seating";
-import { convertRon, FALLBACK_RATE, type Currency } from "@/shared/domain/currency";
+import { convertRon, type Currency } from "@/shared/domain/currency";
+import { giftInRon } from "@/shared/domain/gifts";
 
 import { type Lang, translator } from "@/shared/i18n";
 
@@ -67,10 +68,13 @@ type Column = [header: string, cell: (guest: Guest) => Cell];
 
 /** The gifts in the given currency, at today's rate. */
 async function giftColumn(db: DB, currency: Currency, heading: string): Promise<Column> {
-  const { rate } = currency === "EUR" ? await currentRate(db) : FALLBACK_RATE;
+  const { rate } = await currentRate(db);
   return [
     `${heading} (${currency})`,
-    ({ gift_amount: gift }) => (gift == null ? null : Math.round(convertRon(gift, currency, rate) * 100) / 100),
+    (guest) => {
+      const gift = giftInRon(guest, rate);
+      return gift === null ? null : Math.round(convertRon(gift, currency, rate) * 100) / 100;
+    },
   ];
 }
 

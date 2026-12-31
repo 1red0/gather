@@ -43,6 +43,7 @@ const labelOf = (field: string): string | undefined =>
     partner_id: t("Comes with"),
     table_id: t("Table"),
     gift_amount: t("Gift"),
+    gift_amount_eur: t("Gift in euros"),
     attends_church: t("Invited to the church"),
     attends_city_hall: t("Invited to City Hall"),
     rsvp_status: t("RSVP"),

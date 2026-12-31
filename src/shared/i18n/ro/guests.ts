@@ -51,7 +51,7 @@ export const guests = {
   "The list was added the first time.": "Lista a fost adăugată de prima dată.",
   "At most {most} lines can be added at once. Untick some, and add them after.":
     "Se pot adăuga cel mult {most} {de}rânduri odată. Debifează din ele și adaugă-le după.",
-  "Pick a guest from the list to link them.": "Alege un invitat din listă ca să-i asociezi.",
+  "Pick a guest from the list.": "Alege un invitat din listă.",
   "{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.":
     "Odată cu invitatul se șterge și {name}. Tot ce ține de amândoi se șterge, și din istoric. Nu se poate reveni.",
   "Delete both": "Șterge ambele persoane",

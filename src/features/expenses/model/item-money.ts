@@ -1,3 +1,4 @@
+import { giftInRon } from "@/shared/domain/gifts";
 import type { PaidInRon, PaidRecord, PlannerData } from "@/shared/domain/records";
 import type { Currency, ExchangeRate } from "@/shared/domain/currency";
 
@@ -91,11 +92,16 @@ export function recordInRon<R extends PaidRecord>(
   };
 }
 
-/** The planner's data with every priced record in RON (see recordInRon), ready for the expense reports. */
+/** The planner's data with every priced record and gift in RON (see recordInRon), ready for the expense reports. */
 export function dataInRon(data: PlannerData, ronPerEur: number, shown: Currency): PlannerData {
   const inRon = <R extends PaidRecord>(records: R[]) => records.map((record) => recordInRon(record, ronPerEur, shown));
   return {
     ...data,
+    guests: data.guests.map((guest) => ({
+      ...guest,
+      gift_amount: giftInRon(guest, ronPerEur),
+      gift_amount_eur: null,
+    })),
     venues: inRon(data.venues),
     attires: inRon(data.attires),
     decorations: inRon(data.decorations),
@@ -121,4 +127,4 @@ export const usesEur = (records: PaidRecord[]) =>
 
 /** True once the planner's amounts can be shown: at once when all is in RON, else when today's rate is here. */
 export const readyToPrice = (data: PlannerData, rate: ExchangeRate | null) =>
-  rate !== null || !usesEur(paidRecords(data));
+  rate !== null || !(usesEur(paidRecords(data)) || data.guests.some((guest) => guest.gift_amount_eur));

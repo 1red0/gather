@@ -1,4 +1,5 @@
 import type { DB } from "@/server/db";
+import { NO_GIFT } from "@/shared/domain/gifts";
 import type { GuestImport } from "@/shared/domain/schemas/guest-import";
 
 import { addWithPlusOne } from "./create-guest";
@@ -17,7 +18,7 @@ export async function importGuests(
         plus_one: values.partner !== null,
         partner_id: null,
         table_id: null,
-        gift_amount: null,
+        ...NO_GIFT,
       });
       ids.push(guest.id, ...(plusOne ? [plusOne.id] : []));
     }

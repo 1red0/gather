@@ -48,6 +48,7 @@ export const guests: ResourceConfig = {
     { name: "phone", label: "Phone", kind: "tel" },
     { name: "table_id", label: "Table", kind: "select" },
     { name: "gift_amount", label: "Gift received (RON)", kind: "amount" },
+    { name: "gift_amount_eur", label: "Gift received (EUR)", kind: "amount", hint: "For euros in the envelope." },
     { name: "attends_church", label: "Comes to the church", kind: "checkbox", default: false },
     { name: "attends_city_hall", label: "Comes to City Hall", kind: "checkbox", default: false },
     { name: "plus_one", label: "Bringing a plus-one", kind: "checkbox", default: false, createOnly: true },
