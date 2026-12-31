@@ -23,7 +23,7 @@ test("budget: a payment opens at the vendor's payments, and on phones the detail
 
   const dialog = page.getByRole("dialog");
   await openDialog(page.getByRole("button", { name: /Formația, 5 ore/ }).first(), dialog);
-  await expect(dialog.getByRole("group", { name: ro("Payments") })).toBeInViewport();
+  await expect(dialog.getByRole("group", { name: ro("Payments made") })).toBeInViewport();
   await dialog.getByRole("button", { name: ro("Cancel") }).click();
   await expect(dialog).toBeHidden();
   await expectNoHorizontalScroll(page);
