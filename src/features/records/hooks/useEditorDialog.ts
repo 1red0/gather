@@ -40,6 +40,12 @@ export function useEditorDialog(ref: RefObject<HTMLDialogElement | null>, say: (
   return {
     ...modal,
     markDirty,
+    /** For a link that leads out of the form: with something typed in it, the form asks first. */
+    leaveBy: (event: SyntheticEvent) => {
+      if (!dirty.current) return;
+      event.preventDefault();
+      modal.dismiss();
+    },
     /** Marks the fields that are wrong; true when there is any. */
     hasWrongFields: (form: HTMLFormElement) => {
       marked.current = markWrongFields(form);

@@ -77,6 +77,7 @@ const FIXED = new Set([
   "palette",
   "partner",
   "password",
+  "people",
   "photo-videos",
   "picked",
   "privacy",
