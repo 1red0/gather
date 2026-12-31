@@ -6,6 +6,8 @@ export interface FieldConfig {
   kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "amount" | "tel" | "email" | "url" | "date" | "time";
   choices?: readonly Choice[] | undefined;
   required?: boolean;
+  /** The most letters a text can have. */
+  maxLength?: number;
   /** Required only while another field holds this value, with a hint of its own for then. */
   requiredWhen?: { field: string; value: string; hint: string } | undefined;
   wide?: boolean;

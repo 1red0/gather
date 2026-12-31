@@ -2,11 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CalendarItem } from "@/features/calendar/model/calendar";
 import { guestTotals } from "@/features/dashboard/model/guest-totals";
+import { newAnswers } from "@/features/dashboard/model/new-answers";
 import { tableGroups } from "@/features/dashboard/model/table-groups";
 import { upcomingItems } from "@/features/dashboard/model/upcoming";
 import { countdown, coupleNames, whatNeedsYou } from "@/features/dashboard/model/wedding-day";
 import type { Guest, PlannerData, SeatingTable } from "@/shared/domain/records";
 import { itemAt } from "@/shared/item-at";
+import { aGuest } from "../support/records";
 
 type Task = PlannerData["tasks"][number];
 
@@ -127,5 +129,36 @@ describe("how full the tables are", () => {
     expect(drawn.map(({ table }) => table.id)).toEqual([2]);
     expect(full).toEqual([1]);
     expect(empty).toEqual([3, 4, 5, 6, 7]);
+  });
+});
+
+describe("new answers", () => {
+  const at = (day: string, time = "12:00") => new Date(`${day}T${time}`).getTime();
+  const answered = (id: number, when: number, more: Partial<Guest> = {}) =>
+    aGuest({ id, name: `G${id}`, rsvp_status: "yes", rsvp_by_link: true, rsvp_responded_at: when, ...more });
+
+  it("are those sent on a link in the last week, newest first, a link's guests together", () => {
+    const answers = newAnswers(
+      [
+        answered(1, at("2027-04-25", "00:00")),
+        answered(2, at("2027-04-30"), { rsvp_message: "Venim cu drag" }),
+        answered(3, at("2027-04-30"), { rsvp_status: "no" }),
+        answered(4, at("2027-04-24", "23:59")),
+        answered(5, at("2027-05-01"), { rsvp_by_link: false }),
+        answered(6, at("2027-05-01"), { rsvp_status: "no", attends_church: true, church_answer: "yes" }),
+      ],
+      TODAY,
+    );
+    expect(answers.map(({ guests, message }) => [guests.map(({ guest, said }) => [guest.id, said]), message])).toEqual([
+      [[[6, "ceremony"]], null],
+      [
+        [
+          [2, "yes"],
+          [3, "no"],
+        ],
+        "Venim cu drag",
+      ],
+      [[[1, "yes"]], null],
+    ]);
   });
 });

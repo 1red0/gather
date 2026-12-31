@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { MENU_TYPES, RSVP_STATUSES } from "../enums";
-import { optionalNotes, optionalPhone, personName } from "./fields";
+import { optionalDiet, optionalNotes, optionalPhone, personName } from "./fields";
 import { childrenCount, guestPartnerCreateSchema } from "./guests";
 
 /** The bride and groom are added on their own, as a pair. */
@@ -19,6 +19,7 @@ const importedGuestSchema = z.strictObject({
   phone: optionalPhone,
   children_count: childrenCount.default(0),
   rsvp_status: z.enum(RSVP_STATUSES).default("pending"),
+  diet: optionalDiet,
   attends_church: z.boolean().default(false),
   attends_city_hall: z.boolean().default(false),
   notes: optionalNotes,

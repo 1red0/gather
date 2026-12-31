@@ -25,6 +25,7 @@ interface Invited {
   children?: ChildMenu[];
   church?: boolean;
   cityHall?: boolean;
+  diet?: string;
   notes?: string;
   message?: string;
 }
@@ -68,7 +69,7 @@ function answerFields({ type, rsvp = "yes", message }: Invited, number: number) 
 }
 
 export function addDemoGuest({ rows, add }: WeddingWriter, invited: Invited): DemoGuest {
-  const { name, veg, with: partner, partnerVeg, children = [], notes = null } = invited;
+  const { name, veg, with: partner, partnerVeg, children = [], diet = null, notes = null } = invited;
   const shared = sharedFields(invited);
   const guest = add("guests", {
     ...shared,
@@ -78,6 +79,7 @@ export function addDemoGuest({ rows, add }: WeddingWriter, invited: Invited): De
     plus_one: !!partner,
     children_count: children.length,
     children_menus: children,
+    diet,
     notes,
   });
   if (partner) guest.partner_id = add("guests", { ...shared, name: partner, menu_type: menuType(partnerVeg) }).id;

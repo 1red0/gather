@@ -1,0 +1,40 @@
+/* Who answered these days, with what they wrote. */
+.new-answers {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.new-answers li {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.new-answers li:last-child {
+  border-bottom: 0;
+}
+.new-answers p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0;
+}
+.new-answers strong {
+  overflow-wrap: anywhere;
+}
+.new-answers small {
+  color: var(--muted);
+}
+.new-answers .guest-diet {
+  max-width: none;
+  margin-top: 0;
+}
+.answer-said {
+  color: var(--muted);
+}
+.answer-said.said-yes {
+  color: var(--tint-success-ink);
+  font-weight: 600;
+}
