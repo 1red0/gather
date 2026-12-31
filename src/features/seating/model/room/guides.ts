@@ -18,8 +18,9 @@ const isLevel = (a: number, b: number) => Math.abs(a - b) < 0.005;
 
 /** The nearest of these to a value, when one is within reach. */
 function nearest(value: number, wanted: number[], reach: number): number | null {
-  const near = wanted.filter((one) => Math.abs(one - value) <= reach);
-  return near.length ? near.reduce((best, one) => (Math.abs(one - value) < Math.abs(best - value) ? one : best)) : null;
+  const away = (one: number) => Math.abs(one - value);
+  const [closest] = wanted.filter((one) => away(one) <= reach).sort((a, b) => away(a) - away(b));
+  return closest ?? null;
 }
 
 /** What something can stand in line with: the middle of every other thing, and of the room. */
