@@ -187,7 +187,7 @@ test("master account: changes a wedding's storage and the contact in the privacy
     .getByLabel(ro("Contact email"))
     .fill(`contact-${testInfo.project.name.toLowerCase().replace(/\W/g, "")}@example.com`);
   await contact.getByRole("button", { name: ro("Save contact") }).click();
-  await expect(page.getByRole("status")).toContainText(ro("Contact saved."));
+  await expect(page.getByRole("status").filter({ hasText: ro("Contact saved.") })).toBeVisible();
   await expectNoHorizontalScroll(page);
   const notice = await context.newPage();
   await notice.goto("/privacy");
