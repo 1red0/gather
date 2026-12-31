@@ -219,20 +219,6 @@
   .cell-wrap {
     max-width: 70%;
   }
-  /* A vendor's name, and under it what kind it is. */
-  :is(.records-attires, .records-decorations, .records-entertainments, .records-photo-videos, .records-other-expenses)
-    td:nth-child(2) {
-    justify-content: flex-start;
-    padding-top: 0;
-  }
-  :is(.records-attires, .records-decorations, .records-entertainments, .records-photo-videos, .records-other-expenses)
-    td:nth-child(2)::before {
-    display: none;
-  }
-  :is(.records-attires, .records-decorations, .records-entertainments, .records-photo-videos, .records-other-expenses)
-    td:first-child {
-    border-bottom: 0;
-  }
   .records-table td:first-child .cell-wrap {
     max-width: none;
   }
