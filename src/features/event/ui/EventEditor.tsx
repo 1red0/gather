@@ -45,6 +45,7 @@ export function EventEditor({ event, venues, guests: loadedGuests }: EventData) 
                 slot={slot}
                 form={form[slot]}
                 venues={venues}
+                guests={guests}
                 afterParty={isAfterParty(slot, form)}
                 onChange={(values) => change(slot, values)}
               />

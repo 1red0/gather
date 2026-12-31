@@ -14,6 +14,7 @@ import {
   pickVenue,
   type PickedVenues,
 } from "@/features/expenses/model/venue-choice";
+import { pricePerPerson } from "@/features/expenses/model/restaurant-prices";
 import { itemAt } from "@/shared/item-at";
 import { aGuest, aVenue, anEntertainment } from "../support/records";
 import { sentJson } from "../support/requests";
@@ -109,6 +110,23 @@ describe("comparing venues", () => {
     ]);
   });
 
+  it("prices them for a number of guests instead of the list, and says where they don't all fit", () => {
+    const venues = VENUES.map((venue) => (venue.id === 2 ? { ...venue, capacity: 100, amount_paid: 250 } : venue));
+    const forGuests = (count: number | null) =>
+      itemAt(compareVenues(wedding({ restaurant: 2 }, venues), count), 0).options.map(({ cost, paid, fits }) => [
+        cost,
+        paid,
+        fits,
+      ]);
+    // 120 × the menu, and the band's two menus.
+    expect(forGuests(120)).toEqual([
+      [120 * 300 + 200, 0, null],
+      [120 * 200 + 100, 250, false],
+    ]);
+    expect(forGuests(100).map(([, , fits]) => fits)).toEqual([null, true]);
+    expect(forGuests(null).map(([cost]) => cost)).toEqual([800, 500]);
+  });
+
   it("has nothing to compare with one venue of each type, and says when a price is missing", () => {
     expect(compareVenues(wedding({}, [itemAt(VENUES, 0), itemAt(VENUES, 2), itemAt(VENUES, 4)]))).toEqual([]);
     const unpriced = compareVenues(
@@ -129,6 +147,13 @@ describe("comparing venues", () => {
       [2400, 250],
     ]);
   });
+});
+
+it("a guest costs a menu and the drinks, once these have a price", () => {
+  const priced = (fields: Parameters<typeof aVenue>[0]) => pricePerPerson(aVenue(fields));
+  expect(priced({ price_menu_standard: 300, price_drinks: 90 })).toEqual({ total: 390, hasDrinks: true });
+  expect(priced({ price_menu_standard: 300 })).toEqual({ total: 300, hasDrinks: false });
+  expect(priced({ price_drinks: 90 })).toBeNull();
 });
 
 it("picking a venue sends only that venue, so nobody else's change is written over", async () => {

@@ -5,13 +5,16 @@ import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 import { useToast } from "@/shared/ui/Toast";
 
-import { featureName, isUnlabelled, kindName } from "../../model/room/features";
+import { featureName, isRound, isUnlabelled, kindName, ofKind } from "../../model/room/features";
 import { keptInside, turnTo } from "../../model/room/items";
-import { featureChanges, itemSizeIn, longestSide, metres, typedSize } from "../../model/room/sizes";
-import type { PlanFeature, Room } from "../../model/room/types";
+import { featureChanges, itemSizeIn, longestSide, metres, sizeText, typedSize } from "../../model/room/sizes";
+import type { PlanFeature, Point, Room } from "../../model/room/types";
+import { CopyButton } from "./CopyButton";
+import { PlaceFields } from "./PlaceFields";
 import { RoomPanel, type PanelFrame } from "./RoomPanel";
 import { SizeFields } from "./SizeFields";
 import { TurnButton } from "./TurnButton";
+import { TypedNumber } from "./TypedNumber";
 
 interface FeatureProps {
   feature: PlanFeature;
@@ -21,29 +24,20 @@ interface FeatureProps {
   onTurn: (rotation: number) => void;
 }
 
-/** The turn in degrees, as a number typed or stepped to; saved when the field is left, or with Enter. */
-function AngleField({ rotation, onTurn }: { rotation: number; onTurn: (rotation: number) => void }) {
-  const [typed, setTyped] = useState<string | null>(null);
-  const save = () => {
-    const angle = Math.round(Number(typed));
-    if (typed?.trim() && Number.isFinite(angle) && turnTo(angle) !== rotation) onTurn(turnTo(angle));
-    setTyped(null);
-  };
-  return (
-    <label className="room-angle">
-      <input
-        aria-label={t("Angle (°)")}
-        inputMode="numeric"
-        value={typed ?? String(rotation)}
-        maxLength={4}
-        onChange={({ target }) => setTyped(target.value)}
-        onBlur={save}
-        onKeyDown={({ key }) => key === "Enter" && save()}
-      />
-      <span aria-hidden="true">°</span>
-    </label>
-  );
-}
+/** The turn in degrees, as a number typed or stepped to. */
+const AngleField = ({ rotation, onTurn }: { rotation: number; onTurn: (rotation: number) => void }) => (
+  <span className="room-angle">
+    <TypedNumber
+      label={t("Angle (°)")}
+      shown={String(rotation)}
+      onSave={(angle) => {
+        const turned = turnTo(Math.round(angle));
+        if (turned !== rotation) onTurn(turned);
+      }}
+    />
+    <span aria-hidden="true">°</span>
+  </span>
+);
 
 /** What is typed is saved when a field is left, or with Enter. */
 function FeatureForm({ feature, room, onSave }: Omit<FeatureProps, "onTurn">) {
@@ -51,8 +45,8 @@ function FeatureForm({ feature, room, onSave }: Omit<FeatureProps, "onTurn">) {
   const [label, setLabel] = useState(feature.label ?? "");
   const [typed, setTyped] = useState(() => typedSize(feature));
 
-  function save() {
-    const size = itemSizeIn(typed, room);
+  function save(sizes = typed) {
+    const size = itemSizeIn(sizes, room);
     if (!size) {
       const max = metres(longestSide(room));
       showToast(t("Sizes go from 0.1 m up to the room's size ({max} m).", { max }), true);
@@ -72,7 +66,14 @@ function FeatureForm({ feature, room, onSave }: Omit<FeatureProps, "onTurn">) {
     >
       <label>
         <span>{t("Type")}</span>
-        <select value={feature.kind} onChange={({ target }) => onSave({ kind: target.value })}>
+        <select
+          value={feature.kind}
+          onChange={({ target }) => {
+            const changes = ofKind(target.value, feature);
+            setTyped(typedSize({ ...feature, ...changes }));
+            onSave(changes);
+          }}
+        >
           {ROOM_FEATURE_KINDS.map((kind) => (
             <option key={kind} value={kind}>
               {kindName(kind)}
@@ -88,11 +89,22 @@ function FeatureForm({ feature, room, onSave }: Omit<FeatureProps, "onTurn">) {
             maxLength={60}
             placeholder={kindName(feature.kind)}
             onChange={({ target }) => setLabel(target.value)}
-            onBlur={save}
+            onBlur={() => save()}
           />
         </label>
       )}
-      <SizeFields size={typed} onChange={setTyped} onBlur={save} />
+      {isRound(feature) ? (
+        <label>
+          <span aria-hidden="true">{t("Diameter (m)")}</span>
+          <TypedNumber
+            label={t("Diameter (m)")}
+            shown={metres(feature.width)}
+            onSave={(across) => save(typedSize({ width: across, length: across }))}
+          />
+        </label>
+      ) : (
+        <SizeFields size={typed} onChange={setTyped} onBlur={() => save()} />
+      )}
       <button type="submit" className="visually-hidden" tabIndex={-1}>
         {t("Save")}
       </button>
@@ -104,21 +116,35 @@ function FeatureForm({ feature, room, onSave }: Omit<FeatureProps, "onTurn">) {
 export function FeaturePanel({
   canEdit,
   frame,
+  onMove,
+  onCopy,
   onDelete,
   ...item
-}: FeatureProps & { canEdit: boolean; frame: PanelFrame; onDelete: () => void }) {
+}: FeatureProps & {
+  canEdit: boolean;
+  frame: PanelFrame;
+  onMove: (at: Point) => void;
+  onCopy: () => void;
+  onDelete: () => void;
+}) {
   const { feature, onTurn } = item;
   const turnBy = (by: number) => onTurn(turnTo(feature.rotation + by));
   const name = featureName(feature);
   return (
-    <RoomPanel frame={frame} title={name} details={`${metres(feature.width)} × ${metres(feature.length)} m`}>
+    <RoomPanel frame={frame} title={name} details={sizeText(feature)}>
       {canEdit && (
         <>
           <FeatureForm feature={feature} room={item.room} onSave={item.onSave} />
+          <PlaceFields at={feature} onMove={onMove} />
           <div className="room-panel-actions">
-            <TurnButton arrow="↺" text={t("Turn left")} onClick={() => turnBy(-45)} />
-            <AngleField rotation={feature.rotation} onTurn={onTurn} />
-            <TurnButton arrow="↻" text={t("Turn right")} onClick={() => turnBy(45)} />
+            {!isRound(feature) && (
+              <>
+                <TurnButton arrow="↺" text={t("Turn left")} onClick={() => turnBy(-45)} />
+                <AngleField rotation={feature.rotation} onTurn={onTurn} />
+                <TurnButton arrow="↻" text={t("Turn right")} onClick={() => turnBy(45)} />
+              </>
+            )}
+            <CopyButton onCopy={onCopy} />
             <button
               className="action-button icon-action delete"
               type="button"

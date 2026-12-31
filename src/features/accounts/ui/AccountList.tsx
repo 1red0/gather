@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { matchesSearch } from "@/features/guests/model/guest-search";
+import { matchesSearch } from "@/shared/domain/search";
 import type { Account } from "@/shared/domain/accounts";
 import { t, tn } from "@/shared/i18n";
 import { SearchBox } from "@/shared/ui/SearchBox";

@@ -146,7 +146,7 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   const off = (label: string) =>
     other.getByRole("button", { name: ro(label) }).and(other.getByTitle(ro("Nothing to download yet")));
 
-  for (const address of ["/guests", "/seating", "/dashboard"]) {
+  for (const address of ["/guests", "/seating"]) {
     await other.goto(address);
     await expect(off("Download CSV")).toBeDisabled();
     await expect(off("Export PDF")).toBeDisabled();
@@ -154,6 +154,10 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   }
   await other.goto("/expenses");
   await expect(off("Export PDF")).toBeDisabled();
+  // The dashboard of a new wedding has first steps in place of its reports.
+  await other.goto("/dashboard");
+  await expect(other.getByRole("heading", { name: ro("First steps") })).toBeVisible();
+  await expect(other.getByRole("button", { name: ro("Export PDF") })).toHaveCount(0);
 
   // The first guest turns on the guest list and the seating PDF, which lists who has no seat, but nothing else.
   await addGuest(theirs.request, uniqueName(testInfo, "Ana"));
@@ -164,7 +168,9 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();
   await expect(off("Download CSV")).toBeDisabled();
   await other.goto("/dashboard");
+  await expect(off("Download CSV")).toBeDisabled();
   await expect(off("Export PDF")).toBeDisabled();
+  await expectNoHorizontalScroll(other);
 
   await theirs.close();
   await page.request.delete(`/api/v1/members/${id}`);

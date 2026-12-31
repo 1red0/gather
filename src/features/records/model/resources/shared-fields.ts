@@ -42,7 +42,7 @@ export const rateField: FieldConfig = {
 export const paymentFields: FieldConfig[] = [
   {
     name: "payments",
-    label: "Payments",
+    label: "Payments made",
     wide: true,
     hint: "Each payment counts at the BNR rate of its day, so what is left to pay doesn't move with the rate.",
   },

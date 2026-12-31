@@ -4,6 +4,7 @@ import { tableExists } from "@/features/seating/server/table-summary";
 import type { DB } from "@/server/db";
 import { HttpError } from "@/server/http";
 import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp, type RsvpStatus } from "@/shared/domain/enums";
+import { GIFT_FIELDS } from "@/shared/domain/gifts";
 import type { GuestCreate, GuestPartnerCreate } from "@/shared/domain/schemas/guests";
 
 import { changedChildMenus } from "./guest-children";
@@ -20,11 +21,11 @@ import {
   type NewGuest,
 } from "./guest-store";
 
-function checkNewGuest({ partner_id, guest_type, plus_one, partner, gift_amount }: GuestCreate): void {
+function checkNewGuest({ partner_id, guest_type, plus_one, partner, ...input }: GuestCreate): void {
   if (partner_id !== null) throw new HttpError(422, "partner_id is assigned automatically");
   if (!isCoupleType(guest_type)) return;
   if (!plus_one || partner === null) throw refuse(422, "coupleCreatedTogether");
-  if (gift_amount !== null) throw refuse(422, "coupleGivesNoGift");
+  if (GIFT_FIELDS.some((field) => input[field] !== null)) throw refuse(422, "coupleGivesNoGift");
 }
 
 /** The table a new guest sits at. The couple and godparents get the wedding party's, made for them when there is none. */

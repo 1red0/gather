@@ -15,13 +15,14 @@ import { useBudgetFigures } from "../hooks/useBudgetFigures";
 import { useWeddingBudget, type LoadedBudget } from "../hooks/useWeddingBudget";
 import { buildGiftSummary } from "../model/gift-summary";
 import { readyToPrice } from "../model/item-money";
-import { compareVenues, type PickedVenues } from "../model/venue-choice";
+import type { PickedVenues } from "../model/venue-choice";
 import { compareWithBudget } from "../model/wedding-budget";
 import { BudgetTotals } from "./BudgetTotals";
 import { CostDetails } from "./CostDetails";
 import { CostShares } from "./CostShares";
 import { EstimateBasis } from "./EstimateBasis";
 import { ExportBudgetButton } from "./ExportBudgetButton";
+import { GiftsButton } from "./GiftsDialog";
 import { MoneyMetrics } from "./MoneyMetrics";
 import { PaymentsTable } from "./PaymentsTable";
 import { VenueComparisonPanel } from "./VenueComparison";
@@ -46,12 +47,13 @@ function BudgetReport({
       <BudgetTotals report={report} estimate={estimate} />
       <WeddingBudgetPanel {...loaded} soFar={report.total} estimate={estimate.total} />
       <VenueComparisonPanel
-        comparisons={compareVenues(priced)}
+        data={priced}
+        expected={estimate.guestCount}
         picked={picked}
         compare={(total) => loaded.budget && compareWithBudget(loaded.budget, total, rate)}
         onPicked={onChanged}
       />
-      <MoneyMetrics payments={payments} gifts={buildGiftSummary(data, report)} />
+      <MoneyMetrics payments={payments} gifts={buildGiftSummary(priced, report)} />
       <PaymentsTable lines={payments.lines} onPaid={onChanged} />
       <div className="insight-grid expense-grid">
         <section className="insight-panel">
@@ -99,7 +101,10 @@ function BudgetContent() {
   return (
     <>
       <BudgetHeading>
-        <ExportBudgetButton data={settled ? data : null} budget={budget} />
+        <div className="heading-actions no-print">
+          <ExportBudgetButton data={settled ? data : null} budget={budget} />
+          <GiftsButton data={data} onSaved={reload} />
+        </div>
       </BudgetHeading>
       <div className="insight-content">
         {ready ? (

@@ -12,7 +12,7 @@ export const MAX_ROOM_SIZE = 200;
 
 const roomSize = z.number().min(3).max(MAX_ROOM_SIZE);
 
-const planCoordinate = z.number().min(0).max(MAX_ROOM_SIZE);
+export const planCoordinate = z.number().min(0).max(MAX_ROOM_SIZE);
 
 // 0.1 m: a thin wall.
 const featureSize = z.number().min(0.1).max(MAX_ROOM_SIZE);

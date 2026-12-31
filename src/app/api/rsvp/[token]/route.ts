@@ -1,4 +1,5 @@
 import { refuse } from "@/shared/errors";
+import { RSVP_ACTOR } from "@/shared/domain/history";
 import { runAs } from "@/server/actor";
 import { RSVP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
 import { getDb } from "@/server/db";
@@ -12,7 +13,7 @@ import { respondToInvitation } from "@/features/guests/server/rsvp/respond";
  * account. Unknown tokens count against the caller's network address.
  */
 
-const PUBLIC = { public: true, actor: { userId: null, name: "RSVP link" } } as const;
+const PUBLIC = { public: true, actor: { userId: null, name: RSVP_ACTOR } } as const;
 async function guarded<T>(request: Request, token: string, work: () => Promise<T | null>): Promise<T> {
   const db = await getDb();
   const address = clientAddress(request);
