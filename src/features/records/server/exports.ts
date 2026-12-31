@@ -98,6 +98,7 @@ export async function guestListCsv(db: DB, currency: Currency, lang: Lang): Prom
     [t("Children's menus"), childMenus],
     [t("Phone"), (guest) => phoneCell(guest.phone)],
     ...(hidesMoney() ? [] : [await giftColumn(db, currency, t("Gift"))]),
+    [t("Allergies or diet"), (guest) => guest.diet],
     [t("Notes"), (guest) => guest.notes],
     [t("Guest's message"), (guest) => guest.rsvp_message],
   ];
@@ -124,6 +125,7 @@ export async function seatingCsv(db: DB, lang: Lang): Promise<string> {
         rsvp(guest.rsvp_status),
         guest.children_count || "",
         childMenus(guest),
+        guest.diet,
       ]);
     }
   }
@@ -138,6 +140,7 @@ export async function seatingCsv(db: DB, lang: Lang): Promise<string> {
       t("RSVP"),
       t("Children"),
       t("Children's menus"),
+      t("Allergies or diet"),
     ],
     rows,
   );

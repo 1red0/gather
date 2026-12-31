@@ -67,15 +67,21 @@ const NOBODY: Brought = { note: null, addedId: null };
 async function bringPlusOne(
   trx: Executor,
   { id }: Guest,
-  { name, menu_type }: NonNullable<InvitationResponse["plus_one"]>,
+  { name, menu_type, diet }: NonNullable<InvitationResponse["plus_one"]>,
   named: Guest | undefined,
 ): Promise<Brought> {
   if (named) {
-    await setOnGuests(trx, [named.id], { name, menu_type });
+    await setOnGuests(trx, [named.id], { name, menu_type, ...(diet !== undefined && { diet }) });
     return { note: named.name === name ? null : `plus-one renamed to ${name}`, addedId: null };
   }
   const guest = await getGuest(trx, id);
-  const plusOne = await insertPlusOne(trx, guest, { name, menu_type, phone: null, added_by_rsvp: true });
+  const plusOne = await insertPlusOne(trx, guest, {
+    name,
+    menu_type,
+    phone: null,
+    diet: diet ?? null,
+    added_by_rsvp: true,
+  });
   await linkGuests(trx, guest, plusOne);
   return { note: `brings plus-one ${name}`, addedId: plusOne.id };
 }

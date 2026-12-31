@@ -72,6 +72,16 @@
   align-items: center;
   width: auto;
 }
+.guest-diet {
+  display: block;
+  max-width: 320px;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  color: var(--tint-clay-ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: normal;
+}
 .guest-message {
   display: -webkit-box;
   max-width: 320px;
