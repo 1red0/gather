@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Invite } from "@/shared/domain/invites";
 import type { AddedMember, MemberPassword } from "@/shared/domain/members";
 import { useErrorToast, useLoaded } from "@/shared/hooks/useLoaded";
+import { useOnReturn } from "@/shared/hooks/useOnReturn";
 import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 import { Loading } from "@/shared/ui/Loading";
@@ -61,8 +62,9 @@ function OnlyForAdmins() {
 /** Links that nobody used yet, and the dialog that makes one. */
 function Invites({ inviting, onClose }: { inviting: boolean; onClose: () => void }) {
   const showToast = useToast();
-  const { data, setData: setInvites, error } = useLoaded<Invite[]>("/api/v1/invites");
+  const { data, setData: setInvites, error, reload } = useLoaded<Invite[]>("/api/v1/invites");
   useErrorToast(error);
+  useOnReturn(reload);
   return (
     <>
       <OpenInvites

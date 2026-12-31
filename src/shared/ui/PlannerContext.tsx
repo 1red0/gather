@@ -10,6 +10,7 @@ import { FALLBACK_RATE, type Currency, type ExchangeRate } from "@/shared/domain
 import type { ReceiptAccess } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
 import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useOnReturn } from "@/shared/hooks/useOnReturn";
 
 interface PlannerPreferences {
   currency: Currency;
@@ -91,7 +92,8 @@ export function PlannerProvider({
     () => currencyChoice(document.cookie),
     () => DEFAULT_CURRENCY,
   );
-  const { data: exchangeRate } = useLoaded(loadRate);
+  const { data: exchangeRate, reload } = useLoaded(loadRate);
+  useOnReturn(reload);
 
   const value = useMemo<PlannerPreferences>(
     () => ({

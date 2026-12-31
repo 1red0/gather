@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
-
-import { CEREMONIES } from "@/shared/domain/enums";
+import { CEREMONIES, type Ceremony } from "@/shared/domain/enums";
 import type { Guest, Venue } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
@@ -10,7 +8,6 @@ import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { useEventForm } from "../hooks/useEventForm";
-import { withCeremonySaved } from "../model/ceremony-guests";
 import { invitationPreview, type PlannerEvent } from "../model/event-form";
 import { CeremonyGuests } from "./CeremonyGuests";
 import { EventPreview } from "./EventPreview";
@@ -33,10 +30,14 @@ export interface EventData {
 }
 
 /** The three places' form, what guests will see of it, and who comes to each ceremony. */
-export function EventEditor({ event, venues, guests: loadedGuests }: EventData) {
+export function EventEditor({
+  event,
+  venues,
+  guests,
+  onGuestsSaved,
+}: EventData & { onGuestsSaved: (ceremony: Ceremony, saved: Guest[]) => void }) {
   const canEdit = useCanEdit();
   const { form, change, changed, busy, error, save } = useEventForm(event);
-  const [guests, setGuests] = useState(loadedGuests);
   return (
     <>
       <div className="event-layout">
@@ -73,7 +74,7 @@ export function EventEditor({ event, venues, guests: loadedGuests }: EventData) 
             key={ceremony}
             ceremony={ceremony}
             guests={guests}
-            onSaved={(saved) => setGuests((current) => withCeremonySaved(current, ceremony, saved))}
+            onSaved={(saved) => onGuestsSaved(ceremony, saved)}
           />
         ))}
       </div>

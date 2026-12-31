@@ -5,6 +5,7 @@ import { t } from "@/shared/i18n";
 
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { useErrorToast, useLoaded } from "@/shared/hooks/useLoaded";
+import { useOnReturn } from "@/shared/hooks/useOnReturn";
 
 const NONE: Attachment[] = [];
 
@@ -16,5 +17,6 @@ export function useAttachments(wanted = true) {
     t("Could not load the files."),
   );
   useErrorToast(error);
+  useOnReturn(reload);
   return { files: data ?? NONE, reload };
 }
