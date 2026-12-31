@@ -10,6 +10,7 @@ import { useCanEdit } from "@/shared/ui/PlannerContext";
 
 import { createPortal } from "react-dom";
 
+import { useCopies } from "../../hooks/useCopies";
 import { useFullScreen } from "../../hooks/useFullScreen";
 import { usePlanControls } from "../../hooks/usePlanControls";
 import { usePhoneView } from "../../hooks/usePhoneView";
@@ -117,6 +118,7 @@ function OpenRoomPlan({
   );
 
   useUndoKeys(canEdit, moving, changes);
+  const copy = useCopies(canEdit, moving, selection, changes);
   usePhoneView(plan, canvas, show, seating.selected);
 
   const saying = spokenMove(isMovingByKeys ? moving : null, layout.problems, named);
@@ -134,6 +136,7 @@ function OpenRoomPlan({
       changes={changes}
       onEditTable={onEditTable}
       onRemove={remove}
+      onCopy={copy}
       frame={{ panelRef: panel, onClose: selection.clear }}
     />
   );

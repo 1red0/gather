@@ -17,6 +17,7 @@ export function SelectedPanel({
   room,
   onEditTable,
   onRemove,
+  onCopy,
   ...panel
 }: {
   selected: Item | null;
@@ -28,12 +29,14 @@ export function SelectedPanel({
   changes: RoomChanges;
   onEditTable: (table: SeatingTable) => void;
   onRemove: (feature: PlanFeature) => void;
+  /** Adds another one like it. */
+  onCopy: () => void;
   frame: PanelFrame;
 }) {
   const { seating, changes } = panel;
   const table = selected?.type === "table" && seating.tables.find(({ id }) => id === selected.id);
   if (table)
-    return <TablePanel table={table} canLock={!spots.get(table.id)?.isWaiting} onEdit={onEditTable} {...panel} />;
+    return <TablePanel table={table} spot={spots.get(table.id)} onEdit={onEditTable} onCopy={onCopy} {...panel} />;
   const feature = selected?.type === "feature" && features.find(({ id }) => id === selected.id);
   if (!feature) return null;
   return (
@@ -44,6 +47,8 @@ export function SelectedPanel({
       canEdit={panel.canEdit}
       onSave={(some) => changes.updateFeature(feature, some)}
       onTurn={(rotation) => changes.turnFeature(feature, rotation)}
+      onMove={(at) => changes.moveTo({ type: "feature", id: feature.id }, at)}
+      onCopy={onCopy}
       onDelete={() => onRemove(feature)}
       frame={panel.frame}
     />

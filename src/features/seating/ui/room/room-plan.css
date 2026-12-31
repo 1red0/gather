@@ -119,7 +119,9 @@
   fill: var(--room-gents);
   stroke: var(--room-gents-line);
 }
-.kind-wall .room-feature-shape {
+.kind-wall .room-feature-shape,
+.kind-round_pillar .room-feature-shape,
+.kind-square_pillar .room-feature-shape {
   fill: var(--forest-ink);
   stroke: var(--forest-ink);
 }
@@ -253,6 +255,18 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
+}
+.room-place {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.room-place legend {
+  padding: 0 0 6px;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 650;
 }
 @media (max-width: 860px) {
   /* Room plan on phones: the selected table or item opens as a sheet above the tab bar. */

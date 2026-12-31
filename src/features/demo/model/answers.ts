@@ -23,7 +23,7 @@ import {
   saveInvitation,
 } from "./settings";
 import { get, readableHistory, undo, type DemoStore, type Values } from "./store";
-import { addTables, allTables, deleteTable, saveTable } from "./tables";
+import { addTables, allTables, copyTable, deleteTable, saveTable } from "./tables";
 
 /** The address without /api/v1, split: /guests/12/partner is list "guests", key "12", part "partner". */
 interface Request {
@@ -83,6 +83,13 @@ const GUEST_PARTS: Record<string, Answer> = {
   },
 };
 
+/** And about one table: /tables/3/copy. */
+const TABLE_PARTS: Record<string, Answer> = {
+  copy: (store, { key, body }) => copyTable(store, Number(key), body),
+};
+
+const PARTS: Partial<Record<string, Record<string, Answer>>> = { guests: GUEST_PARTS, tables: TABLE_PARTS };
+
 interface ListActions {
   add: (store: DemoStore, body: Values) => unknown;
   edit: (store: DemoStore, id: number, body: Values) => unknown;
@@ -123,7 +130,7 @@ function answerFor({ method, list, key, part }: Request): Answer | undefined {
   if (page in PAGES) return PAGES[page];
   if (list in CHOICES) return answerChoice;
   if (`${list}/${key}` in AT_ONCE) return AT_ONCE[`${list}/${key}`];
-  if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
+  if (part) return PARTS[list]?.[part];
   const plain = listNamed(list);
   return plain && ((store, request) => answerList(store, plain, request));
 }
