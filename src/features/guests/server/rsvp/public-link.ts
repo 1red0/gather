@@ -1,0 +1,23 @@
+import { runAs } from "@/server/actor";
+import { RSVP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
+import { getDb } from "@/server/db";
+import { refuse } from "@/shared/errors";
+
+import { invitationEventId } from "./invitation";
+
+/** How the routes behind a guest's link answer: without an account, under a name of their own in the history. */
+export const RSVP_LINK = { public: true, actor: { userId: null, name: "RSVP link" } } as const;
+
+/** Does the work in the wedding the link belongs to. Unknown tokens count against the caller's network address. */
+export async function onLink<T>(request: Request, token: string, work: () => Promise<T | null>): Promise<T> {
+  const db = await getDb();
+  const address = clientAddress(request);
+  await assertNotThrottled(db, RSVP_RULE, address);
+  const eventId = await invitationEventId(db, token);
+  const result = eventId === null ? null : await runAs({ ...RSVP_LINK.actor, eventId }, work);
+  if (result === null) {
+    await noteFailure(db, RSVP_RULE, address);
+    throw refuse(404, "rsvpLinkNotValid");
+  }
+  return result;
+}

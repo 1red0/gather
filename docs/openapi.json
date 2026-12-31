@@ -1532,6 +1532,9 @@
         },
         "additionalProperties": false
       },
+      "calendarFile": {
+        "type": "string"
+      },
       "ceremonyGuestsSchema": {
         "type": "object",
         "properties": {
@@ -5345,6 +5348,13 @@
               "null"
             ]
           },
+          "phone": {
+            "description": "Whom guests call with questions, on every RSVP link.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "suggested_names": {
             "description": "The bride's and groom's, from the guest list.",
             "type": [
@@ -5369,6 +5379,7 @@
           "design",
           "names",
           "message",
+          "phone",
           "suggested_names",
           "event_date"
         ],
@@ -10172,6 +10183,21 @@
         ],
         "additionalProperties": false
       },
+      "questionsPhoneSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
       "roomFeatureCreateSchema": {
         "type": "object",
         "properties": {
@@ -10623,6 +10649,13 @@
             ],
             "additionalProperties": false
           },
+          "questions_phone": {
+            "description": "Whom to call with questions; null when the couple wrote no phone.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "previous_date": {
             "anyOf": [
               {
@@ -10814,6 +10847,7 @@
           "card",
           "couple",
           "event",
+          "questions_phone",
           "previous_date",
           "places",
           "ceremony_answers",
@@ -11050,6 +11084,35 @@
         },
         "required": [
           "palette",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
+      "savedQuestionsPhone": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "phone",
           "change_id"
         ],
         "additionalProperties": false
@@ -21809,7 +21872,7 @@
       "get": {
         "operationId": "getInvitation",
         "summary": "Get the invitation behind an RSVP link",
-        "description": "",
+        "description": "Unknown tokens count against the caller's network address.",
         "tags": [
           "RSVP"
         ],
@@ -22027,6 +22090,156 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/savedInvitation"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/rsvp/{token}/calendar": {
+      "get": {
+        "operationId": "getInvitationCalendar",
+        "summary": "Get a place on an invitation for a calendar",
+        "description": "",
+        "tags": [
+          "RSVP"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "place",
+            "required": false,
+            "schema": {
+              "default": "restaurant",
+              "type": "string",
+              "enum": [
+                "restaurant",
+                "church",
+                "city_hall"
+              ]
+            },
+            "example": "restaurant"
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "The language of the title.",
+              "type": "string",
+              "enum": [
+                "ro",
+                "en"
+              ]
+            },
+            "description": "The language of the title.",
+            "example": "ro"
+          },
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The last part of the link."
+            },
+            "description": "The last part of the link.",
+            "example": "example"
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "$ref": "#/components/schemas/calendarFile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The link isn't valid or the place has no day on it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          },
+          "429": {
+            "description": "Too many attempts from this network address. Try again in a few minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invitation/contact": {
+      "put": {
+        "operationId": "setQuestionsPhone",
+        "summary": "Change the phone guests can call with questions",
+        "description": "Every RSVP link shows it; null shows none.",
+        "tags": [
+          "RSVP"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/questionsPhoneSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedQuestionsPhone"
                 }
               }
             }

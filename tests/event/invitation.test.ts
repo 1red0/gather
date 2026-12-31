@@ -13,7 +13,12 @@ describe("the guests' invitation on the server", () => {
   it("starts empty, is replaced as a whole and can be undone", async () => {
     expect((await call("invitation", "GET")).status).toBe(401);
     await signIn();
-    expect((await call("invitation", "GET")).body).toEqual({ ...NOTHING, suggested_names: null, event_date: null });
+    expect((await call("invitation", "GET")).body).toEqual({
+      ...NOTHING,
+      phone: null,
+      suggested_names: null,
+      event_date: null,
+    });
 
     const wreath = { design: "wreath", names: "Ana & Mihai", message: "Vă așteptăm!" };
     const first = await call("invitation", "PUT", { body: { ...wreath, names: "  Ana & Mihai " } });
