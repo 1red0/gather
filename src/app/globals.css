@@ -58,6 +58,7 @@
 @import "../shared/styles/page.css";
 @import "../shared/styles/more-actions.css";
 @import "../features/dashboard/ui/dashboard.css";
+@import "../features/dashboard/ui/new-answers.css";
 @import "../features/dashboard/ui/wedding-header.css";
 @import "../features/dashboard/ui/first-steps.css";
 @import "../features/tasks/ui/usual-tasks.css";

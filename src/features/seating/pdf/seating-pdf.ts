@@ -15,6 +15,7 @@ import { eventTitleLine, finish, numberBoxes, paragraph, section, sectionHere, t
 import { COLORS } from "@/shared/pdf/colors";
 import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
 import { createPdf, type Pdf, type PdfAssets } from "@/shared/pdf/pdf";
+import { clean } from "@/shared/pdf/words";
 
 import { isPending, nameWithChildren, seatingSummary, type SeatedTable } from "../model/seated";
 import { drawGuestIndex } from "./guest-index";
@@ -96,6 +97,19 @@ function drawNumbers(pdf: Pdf, { tables, seated, seatedGuests, unseated, pending
   ]);
 }
 
+/** Who can't eat everything, on the first page, so that the kitchen doesn't look for them table by table. */
+function drawDiets(pdf: Pdf, { seated, unseated }: Seating): void {
+  const said = (guests: Guest[], place: string) =>
+    guests.flatMap((guest) => (guest.diet ? [`${clean(guest.name)} (${place}): ${clean(guest.diet)}`] : []));
+  const diets = [
+    ...seated.flatMap(({ title, guests }) => said(guests, title)),
+    ...said(unseated, t("No table").toLowerCase()),
+  ];
+  if (!diets.length) return;
+  sectionHere(pdf, t("FOR THE KITCHEN"), `${t("Allergies and diets")} (${diets.length})`);
+  for (const diet of diets) paragraph(pdf, diet, { color: COLORS.ink });
+}
+
 function drawUnseated(pdf: Pdf, unseated: Guest[]): void {
   if (!unseated.length) return;
   sectionHere(pdf, t("STILL TO SEAT"), `${t("Without a table")} (${countPeople(unseated).total})`);
@@ -122,6 +136,7 @@ export async function buildSeatingPdf(input: SeatingPdfInput, assets: PdfAssets)
   // The first page: the summary, the menus, every table at a glance and who still has no table.
   titleBlock(pdf, title, input.generatedOn, eventTitleLine(input.eventLine));
   drawNumbers(pdf, seating);
+  drawDiets(pdf, seating);
   if (tables.length) {
     sectionHere(pdf, t("AT A GLANCE"), t("Tables at a glance"));
     drawTableTiles(pdf, tables, seating.seated);

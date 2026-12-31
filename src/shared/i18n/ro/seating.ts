@@ -276,6 +276,8 @@ export const seating = {
     "O masă blocată rămâne la locul ei când le aranjezi pe celelalte.",
   "{table} stays where it is.": "{table} rămâne la locul ei.",
   "{table} can be moved again.": "{table} poate fi mutată din nou.",
+  "FOR THE KITCHEN": "PENTRU BUCĂTĂRIE",
+  "Allergies and diets": "Alergii și diete",
   "Floor plan": "Plan",
   "Undone: {change}": "Revocat: {change}",
   "Done again: {change}": "Refăcut: {change}",

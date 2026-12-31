@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import { FIRST_DAY, LAST_DAY } from "../dates";
+import { MAX_DIET_LENGTH } from "../enums";
 import { MAX_AMOUNT } from "../price";
 import { REFUSALS, type RefusalCode } from "../refusals";
 
@@ -49,6 +50,14 @@ export const optionalNotes = z
   .max(MAX_NOTES_LENGTH)
   .nullish()
   .transform((value) => value || null);
+
+/** Allergies or a diet, on one line; empty or null for none. */
+export const optionalDiet = z
+  .string()
+  .trim()
+  .max(MAX_DIET_LENGTH)
+  .nullish()
+  .transform((value) => value?.replace(/\s+/g, " ") || null);
 
 export const optionalPhone = phoneSchema.nullish().transform((value) => value ?? null);
 

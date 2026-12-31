@@ -190,12 +190,12 @@ describe("children", () => {
       .replace(/^\uFEFF/, "")
       .trim()
       .split("\r\n");
-    expect(guests[1]).toBe(`Ana Pop,friend,bride,Yes,standard,${table.table_number},,,,2,"child, vegetarian",,,,`);
+    expect(guests[1]).toBe(`Ana Pop,friend,bride,Yes,standard,${table.table_number},,,,2,"child, vegetarian",,,,,`);
     const seating = ((await call("exportSeating", "GET")).body as string)
       .replace(/^\uFEFF/, "")
       .trim()
       .split("\r\n");
-    expect(seating[0]).toBe("Table,Table name,Table type,Guest,Menu,RSVP,Children,Children's menus");
-    expect(seating[1]).toBe(`${table.table_number},,guests,Ana Pop,standard,Yes,2,"child, vegetarian"`);
+    expect(seating[0]).toBe("Table,Table name,Table type,Guest,Menu,RSVP,Children,Children's menus,Allergies or diet");
+    expect(seating[1]).toBe(`${table.table_number},,guests,Ana Pop,standard,Yes,2,"child, vegetarian",`);
   });
 });

@@ -13,6 +13,7 @@ export type ColumnKind =
   | "menu_type"
   | "children"
   | "rsvp_status"
+  | "diet"
   | "notes"
   | "skip";
 
@@ -77,6 +78,7 @@ const HEADINGS: Words<ColumnKind> = {
   menu_type: ["menu", "meniu", "tip meniu"],
   children: ["children", "copii", "nr copii", "numar copii", "numar de copii"],
   rsvp_status: ["rsvp", "answer", "raspuns", "confirmare", "confirmat", "vine"],
+  diet: ["allergies or diet", "allergies", "diet", "alergii sau dieta", "alergii", "alergii / dieta", "dieta"],
   notes: ["notes", "note", "notite", "observatii", "mentiuni", "detalii"],
   skip: [
     "nr",

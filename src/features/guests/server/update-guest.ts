@@ -93,6 +93,7 @@ function guestAfter(change: Change, table_id: number | null): Guest {
     gift_amount_eur: giftAfter(change, "gift_amount_eur"),
     attends_church: update.attends_church ?? guest.attends_church,
     attends_city_hall: update.attends_city_hall ?? guest.attends_city_hall,
+    diet: update.diet === undefined ? guest.diet : update.diet,
     notes: update.notes === undefined ? guest.notes : update.notes,
     rsvp_status: requiresConfirmedRsvp(target.guest_type) ? "yes" : guest.rsvp_status,
     table_id,
