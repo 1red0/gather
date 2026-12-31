@@ -1,16 +1,15 @@
 /** What the PDFs are put together from: the title, sections, paragraphs, number boxes and footers. */
 import type { PDFFont, RGB } from "pdf-lib";
 
-import { formatDate } from "@/shared/client/format";
-import { locale, t } from "@/shared/i18n";
+import { t } from "@/shared/i18n";
 import { itemAt } from "@/shared/item-at";
 
 import { decorateNumber } from "./art/decorate";
 import { COLORS } from "./colors";
 import { line, rule, softBox, text, textRight } from "./draw";
-import { CONTENT_WIDTH, MARGIN, PAGE_SPACE, PAGE_WIDTH } from "./page";
+import { CONTENT_WIDTH, MARGIN, PAGE_SPACE } from "./page";
 import { atPageTop, ensure, newPage, newWidePage, type Pdf } from "./pdf";
-import { clean, wrapText } from "./words";
+import { shortened, wrapText } from "./words";
 
 /** What the heading of a section on a page of its own takes. */
 export const PAGE_HEADING_SPACE = 56;
@@ -19,12 +18,13 @@ const SECTION_GAP = 14;
 /** What `followingSection` puts above a section's content: the gap and its heading. */
 export const SECTION_HEADING_SPACE = SECTION_GAP + 44;
 
-/** A title, where one of `size` in bold goes; larger and in script when the couple picked it. */
-function title(pdf: Pdf, value: string, size: number): void {
+/** A title, where one of `size` in bold goes; `grown` times larger and in script when the couple picked it. */
+export function title(pdf: Pdf, value: string, size: number, grown = 1.4): void {
   const script = pdf.art?.script;
   if (!script) return text(pdf, value, MARGIN, { size, font: pdf.bold, color: COLORS.forest });
   // A little higher, so its tails stay clear of the line below.
-  pdf.page.drawText(value, { x: MARGIN, y: pdf.y - size * 0.8, size: size * 1.4, font: script, color: COLORS.plum });
+  const y = pdf.y - size * 0.8;
+  pdf.page.drawText(value, { x: MARGIN, y, size: size * grown, font: script, color: COLORS.plum });
 }
 
 /** The small capitalised label above a title; a title in script stands alone, and needs its room. */
@@ -81,40 +81,6 @@ export function followingSection(pdf: Pdf, label: string, name: string, room: nu
   sectionHere(pdf, label, name);
 }
 
-export interface TitleLine {
-  text: string;
-  size?: number;
-  strong?: boolean;
-}
-
-/** When and where the wedding is, as the first line under a title; nothing when it isn't known. */
-export function eventTitleLine(eventLine?: string | null): TitleLine[] {
-  if (!eventLine) return [];
-  const words = clean(eventLine).replace(/^./u, (first) => first.toLocaleUpperCase(locale()));
-  return [{ text: words, size: 10, strong: true }];
-}
-
-/** "GATHER" and the date, the document's title, then a few lines under it. */
-export function titleBlock(pdf: Pdf, name: string, generatedOn: string, lines: TitleLine[] = []): void {
-  text(pdf, "GATHER", MARGIN, { size: 8, font: pdf.bold, color: COLORS.leaf });
-  const made = t("Generated on {date}", { date: formatDate(generatedOn) });
-  const style = { size: 8, color: COLORS.muted };
-  // The corner is the drawing's when there is one.
-  if (pdf.art && pdf.art.look !== "plain")
-    text(pdf, made, MARGIN + pdf.bold.widthOfTextAtSize("GATHER", 8) + 10, style);
-  else textRight(pdf, made, PAGE_WIDTH - MARGIN, style);
-  pdf.y -= 16;
-  title(pdf, name, 24);
-  pdf.y -= 32;
-  for (const { text: words, size = 8, strong } of lines) {
-    paragraph(pdf, words, { size, color: strong ? COLORS.ink : COLORS.muted });
-    if (strong) pdf.y -= 2;
-  }
-  pdf.y -= 4;
-  rule(pdf, { thickness: 1.5, color: COLORS.forest });
-  pdf.y -= 12;
-}
-
 /** The space around a number box, its height with a note of one line, and what each line more takes. */
 export const BOX = { gap: 10, height: 50, pad: 10, noteLine: 9 };
 
@@ -150,8 +116,10 @@ export function finish(pdf: Pdf, name: string): Promise<Uint8Array> {
     const onPage = { ...pdf, page };
     const right = page.getWidth() - MARGIN;
     line(onPage, { left: MARGIN, right, y: MARGIN + 14 });
-    text(onPage, `Gather · ${name}`, MARGIN, style);
-    textRight(onPage, t("Page {n} of {total}", { n: index + 1, total: pages.length }), right, style);
+    const number = t("Page {n} of {total}", { n: index + 1, total: pages.length });
+    const room = right - MARGIN - pdf.regular.widthOfTextAtSize(number, style.size) - 12;
+    text(onPage, shortened(`Gather · ${name}`, pdf.regular, style.size, room), MARGIN, style);
+    textRight(onPage, number, right, style);
   });
   return pdf.doc.save();
 }

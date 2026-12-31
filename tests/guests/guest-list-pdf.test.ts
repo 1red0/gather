@@ -50,7 +50,7 @@ describe("guest list PDF", () => {
       "Barbu Ene",
       "Sanda Popa",
       "Ștefan Rusu",
-      "Teodora Rusu",
+      "Teodora Rusu *",
       "Zoe Albu",
     ]);
   });
@@ -63,7 +63,8 @@ describe("guest list PDF", () => {
       note: "+2 children",
       table: 4,
     });
-    expect(others.find(({ name }) => name === "Teodora Rusu")).toEqual({ name: "Teodora Rusu", note: null, table: 4 });
+    // The star says that they haven't answered.
+    expect(others.find(({ name }) => name === "Teodora Rusu *")).toMatchObject({ note: null, table: 4 });
     expect(others.find(({ name }) => name === "Zoe Albu")?.table).toBeNull();
   });
 
@@ -87,7 +88,7 @@ describe("guest list PDF", () => {
       "Barbu Ene",
     ].map(y);
     expect(order).toEqual([...order].sort((a, b) => b - a));
-    expect(page.map(({ text }) => text)).toContain("9 adulți · 2 copii · 1 invitat nu a răspuns încă");
+    expect(page.map(({ text }) => text)).toContain("9 adulți · 2 copii · 1 invitat nu a răspuns încă (*)");
   });
 
   it("runs a long list over to more pages, each name once, inside the page", async () => {

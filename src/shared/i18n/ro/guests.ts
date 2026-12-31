@@ -114,8 +114,8 @@ export const guests = {
   "{adults} adults, {children} children": "{adults} {de}adulți, {children} {de}copii",
   MENUS: "MENIURI",
   FAMILIES: "FAMILII",
-  "children-{date}.pdf": "copii-{date}.pdf",
-  "guest-list-{date}.pdf": "lista-invitati-{date}.pdf",
+  children: "copii",
+  "guest-list": "lista-invitati",
   "Guest list": "Lista de invitați",
   "The couple and the godparents": "Mirii și nașii",
   "{n} guest has not replied yet": "{n} invitat nu a răspuns încă",
@@ -172,4 +172,12 @@ export const guests = {
   "Copy only the link": "Copiază doar linkul",
   "Hello, {names}! We're getting married and we'd love to have you with us. Your invitation, where you can also answer: {link}":
     "Bună, {names}! Ne căsătorim și ne-am bucura să fiți alături de noi. Invitația voastră, unde ne puteți și răspunde: {link}",
+  "What goes in the PDF?": "Ce pui în PDF?",
+  "Everyone from A to Z, with their table": "Toți invitații de la A la Z, cu masa",
+  "Everyone, with answers and phones": "Toți invitații, cu răspunsul și telefonul",
+  "Only the guest I see now, with answer and phone": "Doar invitatul pe care îl văd acum, cu răspunsul și telefonul",
+  "Only the {n} guests I see now, with answers and phones":
+    "Doar cei {n} {de}invitați pe care îi văd acum, cu răspunsul și telefonul",
+  "Answers and phones": "Răspunsuri și telefoane",
+  "answers-and-phones": "raspunsuri-si-telefoane",
 };

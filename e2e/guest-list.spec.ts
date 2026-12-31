@@ -8,6 +8,7 @@ import {
   ro,
   uniqueName,
   openMore,
+  searchFor,
   unfold,
 } from "./helpers";
 
@@ -170,8 +171,25 @@ test("the guest list downloads as a CSV", async ({ page }) => {
   expect(csv.toString("utf8")).toContain("Ioana Exemplu");
 });
 
-test("the guest list downloads as a PDF", async ({ page }) => {
+test("the guest list downloads as a PDF: with tables, or whom the page shows with answers and phones", async ({
+  page,
+}) => {
   await page.goto("/guests");
   await openMore(page);
-  await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+  const open = page.getByRole("button", { name: ro("Export PDF") });
+  const dialog = page.getByRole("dialog");
+  await openDialog(open, dialog);
+  await expect(dialog.getByRole("radio")).toHaveCount(2);
+  await expectDownload(page, () => dialog.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+  await expect(page.getByRole("status").filter({ hasText: "lista-invitati-" })).toBeVisible();
+
+  await searchFor(page, "Ioana Exemplu");
+  await openMore(page);
+  await openDialog(open, dialog);
+  await expect(
+    dialog.getByRole("radio", { name: ro("Only the guest I see now, with answer and phone") }),
+  ).toBeChecked();
+  await expectNoHorizontalScroll(page);
+  await expectDownload(page, () => dialog.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+  await expect(page.getByRole("status").filter({ hasText: "raspunsuri-si-telefoane-" })).toBeVisible();
 });

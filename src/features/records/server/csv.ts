@@ -45,11 +45,15 @@ export function toCsv(lang: Lang, header: string[], rows: Cell[][]): string {
   return `\uFEFF${[header, ...rows].map((row) => row.map(written).join(separator)).join("\r\n")}\r\n`;
 }
 
+/** Anything but plain letters is given twice: as every program reads it, and whole. */
+const attachment = (filename: string): string =>
+  `attachment; filename="${filename.replace(/[^\w.-]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(filename)}`;
+
 export function csvResponse(filename: string, csv: string): Response {
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Content-Disposition": attachment(filename),
       "Cache-Control": "no-store",
     },
   });

@@ -8,6 +8,7 @@ import { locale, tn } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";
 
 export interface ListedGuest {
+  /** With a * after it while they haven't answered, as in the seating plan. */
   name: string;
   /** Bride or groom, and the children who come with them. */
   note: string | null;
@@ -19,7 +20,7 @@ const ROLE_ORDER = ["groom", "bride", "godparent"];
 const role = (guest: Guest) => ROLE_ORDER.indexOf(guest.guest_type);
 
 /** Each guest's table number; plus-ones sit where their guest does. */
-function tableNumbers(guests: ShownGuest[]): Map<number, number | null> {
+export function tableNumbers(guests: ShownGuest[]): Map<number, number | null> {
   return new Map(
     buildParties(guests).flatMap(({ tableId, holder, members }) => {
       const table = tableId == null ? null : (holder.table_number ?? tableId);
@@ -28,7 +29,7 @@ function tableNumbers(guests: ShownGuest[]): Map<number, number | null> {
   );
 }
 
-function noteOf(guest: Guest): string | null {
+export function noteOf(guest: Guest): string | null {
   const children = childrenOf(guest);
   const notes = [
     isCouple(guest.guest_type) ? choiceLabel("guest_type", guest.guest_type) : null,
@@ -37,15 +38,18 @@ function noteOf(guest: Guest): string | null {
   return notes.filter(Boolean).join(" · ") || null;
 }
 
+/** By name, in the language's own order: Ș after S. */
+export function byName<G extends Guest>(guests: G[]): G[] {
+  const { compare } = new Intl.Collator(locale());
+  return guests.toSorted((a, b) => compare(clean(a.name), clean(b.name)));
+}
+
 /** Who is on the list: the groom, the bride and the godparents, then everyone else by name. */
 export function buildGuestList(guests: ShownGuest[]) {
   const tables = tableNumbers(guests);
-  const collator = new Intl.Collator(locale());
-  const listed = guests
-    .filter((guest) => statusOf(guest) !== "no")
-    .sort((a, b) => collator.compare(clean(a.name), clean(b.name)));
+  const listed = byName(guests.filter((guest) => statusOf(guest) !== "no"));
   const entry = (guest: Guest): ListedGuest => ({
-    name: clean(guest.name),
+    name: `${clean(guest.name)}${statusOf(guest) === "pending" ? " *" : ""}`,
     note: noteOf(guest),
     table: tables.get(guest.id) ?? null,
   });

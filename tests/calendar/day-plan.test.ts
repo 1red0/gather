@@ -56,11 +56,12 @@ describe("the plan of the wedding day", () => {
         details: "Două\nrânduri",
       }),
     );
-    const input = { lines: dayLines(long, event), date: DAY, generatedOn: "2099-01-01" };
+    const input = { lines: dayLines(long, event), weddingName: "Nunta Ana și Dan", generatedOn: "2099-01-01" };
     const pages = await pageTexts(await buildDayPlanPdf(input, FONTS));
     expect(pages.length).toBeGreaterThan(2);
     for (const words of ["Fotografii în parc", "Parcul central", "Nașii", "rânduri"]) expect(pages[1]).toContain(words);
-    expect(await pageTexts(await buildDayPlanPdf({ ...input, lines: [], date: null }, FONTS))).toHaveLength(1);
+    expect(pages[0]).toContain("Nunta Ana și Dan");
+    expect(await pageTexts(await buildDayPlanPdf({ ...input, lines: [], weddingName: null }, FONTS))).toHaveLength(1);
   });
 });
 

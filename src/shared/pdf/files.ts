@@ -2,9 +2,12 @@
 import { reach } from "@/shared/client/connection";
 import { saveFile } from "@/shared/client/download";
 import { shownLettering, shownLook } from "@/shared/appearance/theme";
+import { downloadName } from "@/shared/domain/file-name";
+import { currentLang } from "@/shared/i18n";
 
-import { hasCommonLetters } from "./letters";
+import { hasCommonLetters, lettersWithoutFont } from "./letters";
 import type { PdfAssets } from "./pdf";
+import type { AboutWedding } from "./wedding";
 
 type Fonts = Pick<PdfAssets, "regular" | "bold">;
 
@@ -42,6 +45,16 @@ export async function loadPdfAssets(input: object): Promise<PdfAssets> {
   return { ...fonts, art };
 }
 
-/** Saves a PDF made in the browser. */
-export const downloadPdfFile = (bytes: Uint8Array, filename: string): Promise<void> =>
-  saveFile(new File([bytes as BlobPart], filename, { type: "application/pdf" }));
+/** Makes a PDF in the browser and saves it: `what` it is, in the reader's language, starts its file's name. */
+export async function downloadPdf<Input extends AboutWedding>(
+  what: string,
+  input: Input,
+  build: (input: Input, assets: PdfAssets) => Promise<Uint8Array>,
+): Promise<void> {
+  const bytes = await build(input, await loadPdfAssets(input));
+  const name = downloadName(what, { lang: currentLang(), wedding: input.weddingName, date: input.eventDate }, "pdf");
+  await saveFile(
+    new File([bytes as BlobPart], name, { type: "application/pdf" }),
+    lettersWithoutFont(JSON.stringify(input)),
+  );
+}

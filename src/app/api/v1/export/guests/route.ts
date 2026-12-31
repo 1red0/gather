@@ -14,6 +14,6 @@ import { CURRENCIES } from "@/shared/domain/currency";
  * @responseContentType text/csv
  * @responseSet wedding,invalid
  */
-export const GET = csvRoute({ en: "guest-list.csv", ro: "lista-invitati.csv" }, (db, lang, query) =>
+export const GET = csvRoute({ en: "guest-list", ro: "lista-invitati" }, (db, lang, query) =>
   guestListCsv(db, parseEnum(query.get("currency") ?? "RON", CURRENCIES, "currency"), lang),
 );

@@ -9,21 +9,18 @@ import { buildChildrenReport } from "../model/children-report";
 import { countPeople, type ChildMenu } from "@/features/seating/model/seating";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
-import { eventTitleLine, finish, followingSection, numberBoxes, paragraph, titleBlock } from "@/shared/pdf/blocks";
+import { finish, followingSection, numberBoxes, paragraph } from "@/shared/pdf/blocks";
 import { COLORS } from "@/shared/pdf/colors";
-import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
+import { downloadPdf } from "@/shared/pdf/files";
 import { createPdf, type Pdf, type PdfAssets } from "@/shared/pdf/pdf";
+import { type AboutWedding, titleBlock, titleWithWedding } from "@/shared/pdf/wedding";
 
 import { drawFamilies } from "./families-table";
 import { drawPlaces } from "./places-table";
 
-export interface ChildrenPdfInput {
+export interface ChildrenPdfInput extends AboutWedding {
   guests: Guest[];
   tables: SeatingTable[];
-  /** "Saturday, 12 September 2027 at 17:00 · Restaurant", when known. */
-  eventLine?: string | null;
-  /** YYYY-MM-DD. */
-  generatedOn: string;
 }
 type Report = ReturnType<typeof buildChildrenReport>;
 
@@ -75,21 +72,19 @@ function drawMenus(pdf: Pdf, report: Report): void {
 
 /** The PDF file's bytes. */
 export async function buildChildrenPdf(input: ChildrenPdfInput, assets: PdfAssets): Promise<Uint8Array> {
-  const { guests, tables, eventLine, generatedOn } = input;
+  const { guests, tables } = input;
   const title = t("Children and parents");
-  const pdf = await createPdf(title, assets);
+  const pdf = await createPdf(titleWithWedding(title, input), assets);
   const report = buildChildrenReport(guests);
 
-  titleBlock(pdf, title, generatedOn, eventTitleLine(eventLine));
+  titleBlock(pdf, title, input);
   drawNumbers(pdf, report, guests);
   drawPlaces(pdf, guests);
   drawMenus(pdf, report);
   drawFamilies(pdf, report.families, tables);
-  return finish(pdf, title);
+  return finish(pdf, titleWithWedding(title, input));
 }
 
 /** Builds the PDF and saves it through the browser's download. */
-export async function downloadChildrenPdf(input: ChildrenPdfInput): Promise<void> {
-  const bytes = await buildChildrenPdf(input, await loadPdfAssets(input));
-  await downloadPdfFile(bytes, t("children-{date}.pdf", { date: input.generatedOn }));
-}
+export const downloadChildrenPdf = (input: ChildrenPdfInput): Promise<void> =>
+  downloadPdf(t("children"), input, buildChildrenPdf);

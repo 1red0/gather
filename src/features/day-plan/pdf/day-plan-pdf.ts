@@ -3,24 +3,20 @@
  * happens, where, and who is in charge. Built in the browser from what the
  * page shows.
  */
-import { longDate } from "@/shared/client/event-details";
 import { t } from "@/shared/i18n";
-import { eventTitleLine, finish, titleBlock } from "@/shared/pdf/blocks";
+import { finish } from "@/shared/pdf/blocks";
 import { COLORS } from "@/shared/pdf/colors";
 import { rule, text } from "@/shared/pdf/draw";
-import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
+import { downloadPdf } from "@/shared/pdf/files";
 import { CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN } from "@/shared/pdf/page";
 import { createPdf, newPage, type Pdf, type PdfAssets } from "@/shared/pdf/pdf";
+import { type AboutWedding, titleBlock, titleWithWedding } from "@/shared/pdf/wedding";
 import { clean, wrapText } from "@/shared/pdf/words";
 
 import type { DayLine } from "../model/day-plan";
 
-export interface DayPlanPdfInput {
+export interface DayPlanPdfInput extends AboutWedding {
   lines: DayLine[];
-  /** The wedding day, YYYY-MM-DD, once it is known. */
-  date: string | null;
-  /** YYYY-MM-DD. */
-  generatedOn: string;
 }
 
 const HOUR = 52;
@@ -84,20 +80,15 @@ function drawLine(pdf: Pdf, line: DayLine): void {
 }
 
 /** The PDF file's bytes. */
-export async function buildDayPlanPdf(
-  { lines, date, generatedOn }: DayPlanPdfInput,
-  assets: PdfAssets,
-): Promise<Uint8Array> {
+export async function buildDayPlanPdf(input: DayPlanPdfInput, assets: PdfAssets): Promise<Uint8Array> {
   const title = t("The wedding day");
-  const pdf = await createPdf(title, assets);
-  titleBlock(pdf, title, generatedOn, eventTitleLine(date && longDate(date)));
+  const pdf = await createPdf(titleWithWedding(title, input), assets);
+  titleBlock(pdf, title, input);
   drawHeader(pdf);
-  for (const line of lines) drawLine(pdf, line);
-  return finish(pdf, title);
+  for (const line of input.lines) drawLine(pdf, line);
+  return finish(pdf, titleWithWedding(title, input));
 }
 
 /** Builds the PDF and saves it through the browser's download. */
-export async function downloadDayPlanPdf(input: DayPlanPdfInput): Promise<void> {
-  const bytes = await buildDayPlanPdf(input, await loadPdfAssets(input));
-  await downloadPdfFile(bytes, t("wedding-day-{date}.pdf", { date: input.generatedOn }));
-}
+export const downloadDayPlanPdf = (input: DayPlanPdfInput): Promise<void> =>
+  downloadPdf(t("wedding-day"), input, buildDayPlanPdf);

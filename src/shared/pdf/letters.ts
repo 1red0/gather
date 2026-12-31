@@ -19,3 +19,13 @@ const COMMON = new RegExp(
 
 /** Whether the small fonts can print this text; other alphabets need the whole ones. */
 export const hasCommonLetters = (text: string): boolean => COMMON.test(text);
+
+/** The alphabets the whole DejaVu fonts have. */
+const ALPHABETS = ["Latin", "Greek", "Cyrillic", "Armenian", "Hebrew", "Arabic", "Georgian", "Lao"];
+const WITHOUT_FONT = new RegExp(
+  `(?![${ALPHABETS.map((name) => `\\p{scx=${name}}`).join("")}\\p{scx=Common}])\\p{L}+`,
+  "gu",
+);
+
+/** The first words in letters no font here has, such as "李小龙": they print as empty boxes. */
+export const lettersWithoutFont = (text: string): string[] => [...new Set(text.match(WITHOUT_FONT))].slice(0, 3);

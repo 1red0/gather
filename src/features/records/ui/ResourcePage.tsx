@@ -13,7 +13,7 @@ import { PickedBar, PickGuestsButton } from "@/features/guests/ui/picked/PickedB
 import { UsualTasksButton } from "@/features/tasks/ui/UsualTasks";
 import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
-import type { Guest } from "@/shared/domain/records";
+import type { Guest, ShownGuest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { useCards } from "@/shared/hooks/useCards";
 import { DownloadCsvButton } from "@/shared/ui/DownloadCsvButton";
@@ -40,7 +40,7 @@ import { TaskParts, TasksDone } from "./list/TaskParts";
 import { RecordsTable } from "./list/RecordsTable";
 import { RecordEditor } from "./RecordEditor";
 
-function GuestDownloads({ list: { loading, records } }: { list: ResourceList }) {
+function GuestDownloads({ list: { loading, records }, shown }: { list: ResourceList; shown: ApiRecord[] }) {
   const { currency } = usePlanner();
   return (
     <>
@@ -49,7 +49,7 @@ function GuestDownloads({ list: { loading, records } }: { list: ResourceList }) 
         query={{ currency }}
         hasData={loading ? null : records.length > 0}
       />
-      <ExportGuestListPdfButton guests={loading ? null : (records as Guest[])} />
+      <ExportGuestListPdfButton guests={loading ? null : (records as ShownGuest[])} shown={shown as ShownGuest[]} />
     </>
   );
 }
@@ -58,11 +58,13 @@ function Heading({
   config,
   list,
   picks,
+  view,
   onAdd,
 }: {
   config: ResourceConfig;
   list: ResourceList;
   picks: GuestPicks;
+  view: ListView;
   onAdd: () => void;
 }) {
   const { canEdit } = usePlanner();
@@ -80,7 +82,7 @@ function Heading({
             <PlannerLink className="button button-secondary" href="/invitation">
               {t("The invitation")}
             </PlannerLink>
-            <GuestDownloads list={list} />
+            <GuestDownloads list={list} shown={view.found} />
             {canEdit && <ImportGuestsButton guests={list.records as Guest[]} onChanged={list.reloadAll} />}
             {cards && <PickGuestsButton picks={picks} hasGuests={list.records.length > 0} />}
           </MoreActions>
@@ -222,7 +224,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
 
   return (
     <section className="page-content" aria-labelledby="page-title">
-      <Heading config={config} list={list} picks={picks} onAdd={() => setEditing({ record: null })} />
+      <Heading config={config} list={list} picks={picks} view={view} onAdd={() => setEditing({ record: null })} />
       <ListToolbar config={config} view={view} records={records}>
         {isGuests && !cards && <PickGuestsButton picks={picks} hasGuests={records.length > 0} />}
       </ListToolbar>
