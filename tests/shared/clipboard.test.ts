@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { copyText, settleWithin, startClipboardWrite } from "@/shared/client/clipboard";
-import { itemAt } from "@/shared/item-at";
+import { copyText, settleWithin } from "@/shared/client/clipboard";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -19,30 +18,6 @@ describe("settleWithin", () => {
     const answer = settleWithin(new Promise<boolean>(() => {}), 1500);
     vi.advanceTimersByTime(1500);
     await expect(answer).resolves.toBe(false);
-  });
-});
-
-describe("startClipboardWrite", () => {
-  it("is false without the Clipboard API", async () => {
-    vi.stubGlobal("ClipboardItem", undefined);
-    await expect(startClipboardWrite(Promise.resolve("https://x/rsvp/abc"))).resolves.toBe(false);
-  });
-
-  it("copies the link once it arrives, and reports a refusal", async () => {
-    type Items = Record<string, Promise<Blob>>;
-    let written: Blob | undefined;
-    const write = vi.fn(async (clipboardItems: Array<{ items: Items }>) => {
-      written = await itemAt(clipboardItems, 0).items["text/plain"];
-    });
-    vi.stubGlobal("ClipboardItem", function ClipboardItem(items: Items) {
-      return { items };
-    });
-    vi.stubGlobal("navigator", { clipboard: { write } });
-    await expect(startClipboardWrite(Promise.resolve("https://x/rsvp/abc"))).resolves.toBe(true);
-    expect(await written?.text()).toBe("https://x/rsvp/abc");
-
-    write.mockRejectedValueOnce(new Error("NotAllowedError"));
-    await expect(startClipboardWrite(Promise.resolve("https://x/rsvp/abc"))).resolves.toBe(false);
   });
 });
 

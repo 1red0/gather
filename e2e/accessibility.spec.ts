@@ -9,6 +9,7 @@ const PAGES = [
   "/tasks",
   "/expenses",
   "/guests",
+  "/invitation",
   "/seating",
   "/venues",
   "/attires",
