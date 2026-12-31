@@ -65,6 +65,34 @@ test("a guest says yes with a message, and the couple sees it", async ({ page, r
   await expect(page.getByRole("combobox", { name: ro("RSVP for {name}", { name }) })).toHaveValue("yes");
 });
 
+test("a guest who comes can put the day in their calendar and call with questions", async ({
+  page,
+  request,
+  browser,
+}, testInfo) => {
+  await page.goto("/invitation");
+  const phone = page.getByLabel(ro("Phone (optional)"));
+  await phone.fill("0722 000 111");
+  await page.getByRole("button", { name: ro("Save the phone") }).click();
+  await expect(page.getByText(ro("Phone saved."))).toBeVisible();
+
+  const guest = await addGuest(request, uniqueName(testInfo, "Sorina"));
+  await request.patch(`/api/v1/guests/${guest.id}/rsvp`, { data: { status: "yes" } });
+  const guestContext = await browser.newContext({
+    ...deviceOf(testInfo),
+    storageState: { cookies: [], origins: [] },
+  });
+  const guestPage = await guestContext.newPage();
+  await guestPage.goto(await rsvpLink(request, guest.id));
+  const add = guestPage.getByRole("link", { name: ro("Add to calendar: {place}", { place: ro("Party") }) });
+  const file = await guestContext.request.get((await add.getAttribute("href")) ?? "");
+  expect(file.headers()["content-type"]).toContain("text/calendar");
+  expect(await file.text()).toContain("BEGIN:VEVENT");
+  await expect(guestPage.getByRole("link", { name: "0722 000 111" })).toHaveAttribute("href", "tel:0722000111");
+  await expectNoHorizontalScroll(guestPage);
+  await guestContext.close();
+});
+
 test("a guest says no", async ({ request, browser }, testInfo) => {
   const name = uniqueName(testInfo, "Dana");
   const guest = await addGuest(request, name);

@@ -133,3 +133,14 @@
     text-align: left;
   }
 }
+/* Under how many it holds: that not everyone fits. */
+.venue-too-small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: var(--text-tiny);
+  font-weight: 600;
+}
+.venue-too-small.is-over {
+  color: var(--danger);
+}

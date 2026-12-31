@@ -17,15 +17,14 @@ export function capitalize(value: string): string {
   return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : value;
 }
 
-/** The day of a moment (epoch ms) as YYYY-MM-DD, in the browser's time zone. */
-export function dayOf(moment: number): string {
-  const date = new Date(moment);
+/** A moment's date as YYYY-MM-DD in the browser's time zone. */
+export function isoDay(moment: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  return `${moment.getFullYear()}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`;
 }
 
 /** Today's date as YYYY-MM-DD in the browser's time zone. */
-export const todayIso = (): string => dayOf(Date.now());
+export const todayIso = (): string => isoDay(new Date());
 
 /** A day before today; not one whose year is still being typed. */
 export const isPast = (day: string): boolean => day >= FIRST_DAY && day < todayIso();
@@ -73,6 +72,24 @@ export function dueLabel(iso: string): string {
   if (days > 1) return tn(days, "In {n} day", "In {n} days");
   return tn(-days, "{n} day overdue", "{n} days overdue");
 }
+
+/** The heading over what happened on a day: "Today", "Yesterday", "Monday, 28 December 2026". */
+export function dayHeading(iso: string): string {
+  const days = daysUntil(iso);
+  if (days === 0) return t("Today");
+  if (days === -1) return t("Yesterday");
+  const [year, month, day] = dateParts(iso);
+  const written = new Date(year, month - 1, day).toLocaleDateString(locale(), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  return capitalize(written);
+}
+
+export const formatTime = (millis: number): string =>
+  new Date(millis).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 
 export function formatDateTime(millis: number): string {
   return new Date(millis).toLocaleString(locale(), {

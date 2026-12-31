@@ -27,6 +27,8 @@ export const addedTables = z.strictObject({
   change_id: changeId,
 });
 
+export const copiedTable = z.strictObject({ table, change_id: changeId });
+
 export const tableAvailable = z.boolean().describe("Whether it has a free seat.");
 
 export const tableOccupancy = z.int().describe("Seats taken, children included.");

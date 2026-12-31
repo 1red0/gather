@@ -3,7 +3,7 @@ export type Choice = readonly [value: string, label: string];
 export interface FieldConfig {
   name: string;
   label: string;
-  kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "amount" | "tel" | "email" | "url" | "date";
+  kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "amount" | "tel" | "email" | "url" | "date" | "time";
   choices?: readonly Choice[] | undefined;
   required?: boolean;
   /** The most letters a text can have. */
@@ -35,7 +35,8 @@ export type ResourceKey =
   | "entertainments"
   | "photo-videos"
   | "other-expenses"
-  | "tasks";
+  | "tasks"
+  | "day-moments";
 
 /** Whole sentences per resource: Romanian grammar can't be assembled from a noun. */
 export interface ResourcePhrases {

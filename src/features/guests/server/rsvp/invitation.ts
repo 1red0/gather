@@ -3,6 +3,7 @@ import {
   coupleOnTheList,
   getInvitationCard,
   invitationPlaces,
+  questionsPhone,
   type InvitationCard,
   type InvitationPlace,
 } from "@/features/event/server/invitation-settings";
@@ -61,6 +62,8 @@ export interface Invitation {
   couple: string | null;
   /** When and where the party is: the same for every invitation. */
   event: Pick<EventDetails, "event_date" | "event_time" | "location_name" | "location_address" | "location_url">;
+  /** Whom they call with questions; null when the couple wrote no phone for that. */
+  questions_phone: string | null;
   /** The party's date before the couple changed it, until these guests answer again; null when it stayed. */
   previous_date: string | null;
   /** Every place on this invitation in the order of the day: ceremonies its guests attend, then the party. */
@@ -139,6 +142,7 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
     card,
     couple: card?.names ?? (await coupleOnTheList(db)),
     event: guestEventView(event),
+    questions_phone: await questionsPhone(db),
     previous_date: await previousDate(db, holder.rsvp_responded_at),
     places,
     ceremony_answers: Object.fromEntries(ceremoniesIn(places).map((kind) => [kind, sharedAnswer(members, kind)])),
@@ -150,15 +154,14 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
   };
 }
 
-/** The wedding an RSVP link belongs to, or null when the token is unknown. The rest of the request is about that one. */
-export async function invitationEventId(db: DB, token: string): Promise<number | null> {
-  const row = await acrossEvents(db)
+/** The wedding an RSVP link belongs to, or undefined when the token is unknown. The rest of the request is about that one. */
+export const weddingOfLink = (db: DB, token: string) =>
+  acrossEvents(db)
     .selectFrom("guests")
-    .select("event_id")
+    .innerJoin("events", "events.id", "guests.event_id")
+    .select(["events.id", "events.cancelled_at"])
     .where("rsvp_token", "=", token)
     .executeTakeFirst();
-  return row?.event_id ?? null;
-}
 
 /** The invitation behind a link, or null when the token is unknown. */
 export async function getInvitation(db: DB, token: string): Promise<Invitation | null> {

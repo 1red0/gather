@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { dayOf, formatDate } from "@/shared/client/format";
+import { formatDate, isoDay } from "@/shared/client/format";
 import type { Guest } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 import { PanelHeading } from "@/shared/ui/Panel";
@@ -28,7 +28,7 @@ function AnswerLine({ answer: { at, guests, message } }: { answer: NewAnswer }) 
         </p>
       ))}
       {message && <blockquote className="guest-message-full">{message}</blockquote>}
-      <small>{formatDate(dayOf(at))}</small>
+      <small>{formatDate(isoDay(new Date(at)))}</small>
     </li>
   );
 }

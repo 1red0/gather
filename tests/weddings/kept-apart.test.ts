@@ -59,6 +59,7 @@ describe("two weddings", () => {
       design: null,
       names: null,
       message: null,
+      phone: null,
       suggested_names: null,
       event_date: null,
     });

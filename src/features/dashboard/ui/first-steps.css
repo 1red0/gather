@@ -1,0 +1,50 @@
+/* What a new wedding starts with. */
+.first-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.first-steps a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  min-height: 44px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+}
+.first-steps strong,
+.first-steps small {
+  display: block;
+}
+.first-steps strong {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.first-steps small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.first-step-mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--field-line);
+  border-radius: 50%;
+  font-weight: 700;
+}
+.first-steps .is-done a {
+  background: var(--soft);
+}
+.first-steps .is-done .first-step-mark {
+  border-color: var(--forest-ink);
+  color: var(--surface);
+  background: var(--forest-ink);
+}

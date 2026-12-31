@@ -11,19 +11,26 @@ import { SearchBox } from "@/shared/ui/SearchBox";
 import { useOpenWedding } from "../hooks/useEnterWedding";
 import type { StorageLimits } from "../hooks/useStorageLimits";
 import { groupWeddings } from "../model/wedding-list";
+import type { WeddingActions } from "../hooks/useWeddings";
 import { WeddingCard } from "./WeddingCard";
 import type { WeddingQuestion } from "./WeddingDialogs";
+import { WeddingOffer } from "./WeddingOffer";
 
 /** With fewer weddings than this, looking is quicker than searching. */
 const SEARCH_FROM = 8;
 
 /** What else can be done to a wedding, each after a question. */
 function actionsFor(wedding: Wedding, hasStorage: boolean, onAsk: (question: WeddingQuestion) => void): MenuAction[] {
-  const { role, member, mine, can_delete } = wedding;
+  const { role, member, mine, can_delete, offered_to } = wedding;
   const actions: Array<MenuAction | false> = [
     role === "admin" && { label: t("Rename"), onClick: () => onAsk({ about: "rename", wedding }) },
     hasStorage && { label: t("Change the storage limit"), onClick: () => onAsk({ about: "storage", wedding }) },
+    can_delete && !offered_to && { label: t("Hand it over"), onClick: () => onAsk({ about: "handOver", wedding }) },
     member && !mine && { label: t("Leave"), onClick: () => onAsk({ about: "leave", wedding }) },
+    can_delete && {
+      label: wedding.cancelled_at === null ? t("Cancel the wedding") : t("The wedding is on again"),
+      onClick: () => onAsk({ about: "cancel", wedding }),
+    },
     can_delete && { label: t("Delete"), danger: true, onClick: () => onAsk({ about: "delete", wedding }) },
   ];
   return actions.filter((action) => action !== false);
@@ -33,9 +40,11 @@ function actionsFor(wedding: Wedding, hasStorage: boolean, onAsk: (question: Wed
 export function WeddingLists({
   weddings,
   limits,
+  actions,
   onAsk,
 }: {
   weddings: Wedding[];
+  actions: WeddingActions;
   limits: StorageLimits;
   onAsk: (question: WeddingQuestion) => void;
 }) {
@@ -72,8 +81,9 @@ export function WeddingLists({
                 isOpen={wedding.id === openId}
                 busy={busy}
                 storage={limits.ofWedding(wedding.id)}
-                actions={actionsFor(wedding, limits.storage !== null, onAsk)}
+                menu={actionsFor(wedding, limits.storage !== null, onAsk)}
                 onOpen={() => void open(wedding.id)}
+                offer={<WeddingOffer wedding={wedding} actions={actions} />}
               />
             ))}
           </ul>

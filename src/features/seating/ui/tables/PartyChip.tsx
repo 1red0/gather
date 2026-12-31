@@ -34,7 +34,7 @@ function PartyDetails({ party }: { party: Party }) {
   );
 }
 
-/** A guest with their plus-one, to drag to a table or tap and then choose one. */
+/** A guest with their plus-one, to drag to a table or tap and then choose one; Shift or Ctrl and a click adds them to who is picked. */
 export function PartyChip({
   party,
   selected,
@@ -43,7 +43,7 @@ export function PartyChip({
 }: {
   party: Party;
   selected: boolean;
-  onSelect: (party: Party) => void;
+  onSelect: (party: Party, isAdding: boolean) => void;
   readOnly: boolean;
 }) {
   const declined = party.declined ? " is-declined" : "";
@@ -67,7 +67,7 @@ export function PartyChip({
           : t("Drag to a table, or tap and then choose a table")
       }
       onDragStart={(event) => startGuestDrag(event, party.holder.id)}
-      onClick={() => onSelect(party)}
+      onClick={({ ctrlKey, metaKey, shiftKey }) => onSelect(party, ctrlKey || metaKey || shiftKey)}
     >
       <PartyDetails party={party} />
     </button>

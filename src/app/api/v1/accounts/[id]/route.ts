@@ -1,6 +1,6 @@
 import { emailSchema } from "@/server/auth/identity-fields";
 import { getDb } from "@/server/db";
-import { accountUpdateSchema } from "@/shared/domain/schemas/accounts";
+import { accountRemovalSchema, accountUpdateSchema } from "@/shared/domain/schemas/accounts";
 import { parseId, readJson, respond, type RouteParams } from "@/server/http";
 import { changeAccountEmail, changeWeddingLimit, deleteAccount, setBlocked } from "@/features/accounts/server/accounts";
 
@@ -36,17 +36,24 @@ export function PATCH(request: Request, { params }: RouteParams<"id">) {
 /**
  * Delete an account
  *
- * Its weddings stay.
+ * Its weddings stay. One that would have no admin left needs a member to take it over, in `leave_weddings`.
  *
  * @operationId deleteAccount
  * @tag Accounts
  * @path idParams
+ * @body accountRemovalSchema required
  * @response 200:ok:Done.
  * @responseSet account,invalid
  * @add 403:errorAnswer:Only for the master account.
  * @add 404:errorAnswer:No such account.
- * @add 409:errorAnswer:It is your own account.
+ * @add 409:errorAnswer:It is your own account; or a wedding would have no admin.
  */
-export function DELETE(_request: Request, { params }: RouteParams<"id">) {
-  return respond(async () => deleteAccount(await getDb(), parseId((await params).id)), { anyWedding: true });
+export function DELETE(request: Request, { params }: RouteParams<"id">) {
+  return respond(
+    async () => {
+      const { leave_weddings } = await readJson(request, accountRemovalSchema);
+      return deleteAccount(await getDb(), parseId((await params).id), leave_weddings);
+    },
+    { anyWedding: true },
+  );
 }

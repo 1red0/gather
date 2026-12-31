@@ -8,6 +8,7 @@ A table card on the seating page: serif name and seat count (`tint-green-ink` wh
 - The foot of the card counts the menus, each after its own drawing (`.menu-with-icon`, 12px apart).
 - A drop target gets a `leaf` border and glow.
 - **Swapping:** "Swap seats" in the bar turns lime and the next guest that is picked changes places with this one. A guest dropped on somebody at a full table gets a toast with the same button.
+- **Several at once:** "Pick more guests" in the bar turns lime, and every guest that is picked joins the ones before; the bar says how many they are and how many chairs they need. Ctrl or Shift and a click does it too, and dragging one of them takes all of them. While several are picked, "Swap seats" is gone.
 - **Found at their table:** a search lists guests who have a table under a "Seated" heading, each a white row with the plan's icon and the table's name in `forest-ink`; it opens the table on the plan.
 - **No wedding-party table:** an amber note (`.missing-table`, `tint-amber`) over the guests without a table, with "Add it back".
 - With the keyboard, Enter on a guest goes to the list of tables in the bar, Escape lets go of the guest, and once seated the next guest has the focus. Each table's name is a heading.

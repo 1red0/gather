@@ -14,6 +14,7 @@ export const AUDITED_TABLES = [
   "payments",
   "attachments",
   "tasks",
+  "day_moments",
   "guests",
   "event_details",
   "room_plan",

@@ -12,10 +12,12 @@ import { problemTexts } from "../../model/room/spoken";
 import type { Point } from "../../model/room/types";
 import type { PlanView } from "../../model/room/view";
 import { tableHalfExtent } from "../../model/room/table-size";
+import { wouldFit } from "../../model/picked-parties";
 import { freeSeats, seatsTaken, tableNumber } from "../../model/seating";
 import { LiftedNumber } from "./DrawnTable";
 import { FeatureOnPlan } from "./FeatureOnPlan";
 import { RaisedItem } from "./ItemOnPlan";
+import { PlacingLines } from "./PlacingLines";
 import { RoomFloor } from "./RoomFloor";
 import { KEYS_HINT } from "./RoomNotes";
 import { TableOnPlan } from "./TableOnPlan";
@@ -47,14 +49,15 @@ export function PlanDrawing({
   canEdit,
   controls,
   handlers,
+  box,
 }: {
   svg: RefObject<SVGSVGElement | null>;
   seating: LoadedSeating;
   layout: RoomLayout;
   view: PlanView;
   canEdit: boolean;
-} & Pick<ReturnType<typeof usePlanControls>, "controls" | "handlers">) {
-  const { tables, guests, selected: party } = seating;
+} & Pick<ReturnType<typeof usePlanControls>, "controls" | "handlers" | "box">) {
+  const { tables, guests, picked } = seating;
   const { room, positions, features, problems } = layout;
   const drop = useGuestDrop(canEdit, seating.move);
   const wrongWith = (item: Item) => (canEdit ? problemTexts(item, problems, { tables, features }) : []);
@@ -90,7 +93,7 @@ export function PlanDrawing({
           spot={layout.spots.get(item.id)}
           taken={seatsTaken(guests, item.id)}
           problems={wrongWith({ type: "table", id: item.id })}
-          canSeat={party !== null && party.tableId !== item.id && freeSeats(guests, item) >= party.seats}
+          canSeat={picked !== null && wouldFit(picked.parties, item.id, freeSeats(guests, item))}
           view={view}
           controls={controls}
           drop={drop}
@@ -102,6 +105,19 @@ export function PlanDrawing({
           at={{ x: raisedAt.x, y: raisedAt.y }}
           controls={controls}
           {...(raised.type === "table" && { dropProps: drop.dropProps(itemKey(raised), raised.id) })}
+        />
+      )}
+      {controls.moving && (
+        <PlacingLines moving={controls.moving} tables={tables} layout={layout} size={view.minLabel * 1.1} />
+      )}
+      {box && (
+        <rect
+          className="room-pick-box"
+          x={box.left}
+          y={box.top}
+          width={box.right - box.left}
+          height={box.bottom - box.top}
+          vectorEffect="non-scaling-stroke"
         />
       )}
       <LiftedTable moving={controls.moving} tables={tables} view={view} />

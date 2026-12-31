@@ -3,7 +3,7 @@ import { MAX_CHILDREN, MAX_DIET_LENGTH } from "@/shared/domain/enums";
 import type { ImportedGuest } from "@/shared/domain/schemas/guest-import";
 import { t } from "@/shared/i18n";
 
-import { foldText } from "../guest-search";
+import { foldText } from "@/shared/domain/search";
 import { isPhone } from "./columns";
 import { readNameCell } from "./name-cell";
 import { readAnswer, readMenu, readSide, readType, type ColumnKind } from "./words";

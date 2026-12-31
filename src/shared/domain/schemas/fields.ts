@@ -31,6 +31,16 @@ export const optionalText = z
   .nullish()
   .transform((value) => value || null);
 
+/** Who something is for or about, in a few words. */
+export const MAX_NAME_LENGTH = 120;
+
+export const optionalName = z
+  .string()
+  .trim()
+  .max(MAX_NAME_LENGTH)
+  .nullish()
+  .transform((value) => value || null);
+
 /** Private notes for the couple; never shown to guests. */
 export const MAX_NOTES_LENGTH = 5000;
 
@@ -114,8 +124,6 @@ export const optionalWebLink = (refusal: RefusalCode) =>
 // Event details: replaced as a whole (PUT), so no field is left unset.
 // ---------------------------------------------------------------------------
 
-export const optionalTime = z
-  .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, REFUSALS.timeFormat)
-  .nullish()
-  .transform((value) => value ?? null);
+export const requiredTime = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, REFUSALS.timeFormat);
+
+export const optionalTime = requiredTime.nullish().transform((value) => value ?? null);

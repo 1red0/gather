@@ -1,5 +1,5 @@
 /* The bar at the bottom of a phone's screen. */
-:root[data-preview] :is(.demo-top, .tab-bar) {
+:root[data-preview] :is(.page-top, .tab-bar) {
   display: none;
 }
 

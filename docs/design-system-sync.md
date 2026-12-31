@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798692492-9366` |
+| Artifact version | `1798695992-2368` |
 | Synced on | 2026-12-31 |
-| Direction | repo → artifact (`SeatTable` and `bundle.css`) |
-| App code it describes | branch `feature/diets`, from `main@f7cd476` |
+| Direction | repo → artifact (the room plan and seating several guests) |
+| App code it describes | branch `feature/seat-several`, from `main@2e40e2c` |
 
 Update this table every time you sync, in either direction.
 

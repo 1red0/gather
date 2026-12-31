@@ -48,6 +48,8 @@ export const DEFAULT_BOOKING: BookingStatus = "booked";
 export const VENUE_TYPES = ["restaurant", "church", "city_hall"] as const;
 /** The ceremonies only some guests attend; everyone comes to the restaurant. */
 export const CEREMONIES = ["church", "city_hall"] as const;
+/** Where an invitation can lead: a ceremony or the party. */
+export const INVITATION_PLACES = ["restaurant", ...CEREMONIES] as const;
 
 /** The wedding's colours; green is how the app looks until the couple picks another. */
 export const PALETTES = ["green", "blue", "red", "orange"] as const;
@@ -151,6 +153,8 @@ export const ROOM_FEATURE_KINDS = [
   "photo_corner",
   "entrance",
   "wall",
+  "round_pillar",
+  "square_pillar",
   "other",
 ] as const;
 export type RoomFeatureKind = (typeof ROOM_FEATURE_KINDS)[number];

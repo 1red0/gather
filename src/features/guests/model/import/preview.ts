@@ -4,7 +4,7 @@ import type { ImportedGuest } from "@/shared/domain/schemas/guest-import";
 import { choiceLabel } from "@/features/records/model/choices";
 import { t, tn } from "@/shared/i18n";
 
-import { foldText } from "../guest-search";
+import { foldText } from "@/shared/domain/search";
 import { namesakes } from "../namesakes";
 import { looksTooShort } from "../phone-numbers";
 import type { ReadGuest } from "./read-list";

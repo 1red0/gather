@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 
 import { api } from "@/shared/client/api";
+import { signingOut } from "@/shared/client/session-end";
 import { t } from "@/shared/i18n";
 
 import type { KnownAccount } from "../hooks/useAccount";
@@ -20,8 +21,12 @@ export function SidebarUser({ account }: { account: KnownAccount }) {
   const role = roleName(account);
 
   async function signOut() {
+    const stillSignedIn = signingOut();
     try {
       await api("/api/auth/logout", { method: "POST", redirectOn401: false });
+    } catch (error) {
+      stillSignedIn();
+      throw error;
     } finally {
       router.replace("/login");
     }

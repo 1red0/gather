@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Guest } from "../../../features/guests/server/guest-model";
 import type { Invitation } from "../../../features/guests/server/rsvp/invitation";
 import {
-  CEREMONIES,
+  INVITATION_PLACES,
   CEREMONY_ANSWERS,
   CHILD_MENU_TYPES,
   GUEST_SIDES,
@@ -94,9 +94,10 @@ export const rsvpInvitation = z.strictObject({
     .describe("What the link opens with; null opens the form."),
   couple: text.describe("Whose wedding it is; null while the couple is not on the guest list."),
   event: z.strictObject({ event_date: day.nullable(), event_time: time, ...placeShape }),
+  questions_phone: text.describe("Whom to call with questions; null when the couple wrote no phone."),
   previous_date: day.nullable().describe("The party's date before it was changed, until these guests answer again."),
   places: z
-    .array(z.strictObject({ kind: z.enum(["restaurant", ...CEREMONIES]), date: day.nullable(), time, ...placeShape }))
+    .array(z.strictObject({ kind: z.enum(INVITATION_PLACES), date: day.nullable(), time, ...placeShape }))
     .describe("In the order of the day."),
   ceremony_answers: z
     .strictObject({ church: ceremonyAnswer.optional(), city_hall: ceremonyAnswer.optional() })
