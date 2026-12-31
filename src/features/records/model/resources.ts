@@ -42,6 +42,7 @@ const MONEY_FIELDS = new Set([
   "venue_pricing",
   "payment_status",
   "gift_amount",
+  "gift_amount_eur",
   "currency",
   "drinks_price_mode",
   "fees",

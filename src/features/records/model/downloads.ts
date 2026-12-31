@@ -5,6 +5,7 @@
  */
 import type { Guest, PlannerData, SeatingTable } from "@/shared/domain/records";
 import { statusOf } from "@/features/guests/model/children-report";
+import { hasGift } from "@/shared/domain/gifts";
 import type { WeddingBudget } from "@/shared/domain/schemas/event";
 
 /** The guest list PDF leaves out whoever declined; the CSV has everyone. */
@@ -29,5 +30,5 @@ export function hasBudget(data: PlannerData, budget: WeddingBudget | null): bool
   if (budget?.amount != null) return true;
   const { guests, venues, attires, entertainments } = data;
   const costs = [venues, attires, data.decorations, entertainments, data["photo-videos"], data["other-expenses"]];
-  return costs.some((items) => items.length > 0) || guests.some((guest) => (guest.gift_amount ?? 0) > 0);
+  return costs.some((items) => items.length > 0) || guests.some(hasGift);
 }
