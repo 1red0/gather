@@ -10,23 +10,30 @@ const ana = { names: ["Ana Test"], phone: "0712 345 678", url: URL };
 const pair = { names: ["Dan", "Eva"], phone: null, url: `${URL}d` };
 
 describe("the message with a guest's link", () => {
-  it("greets them, holds the link and is signed by the couple", () => {
+  it("greets without a name, holds the link and is signed by the couple", () => {
     const message = messageFor(ana, "ro", { couple: "Maria & Radu" });
-    expect(message).toContain("Bună, Ana Test!");
+    expect(message).toMatch(/^Bună! /);
+    expect(message).not.toContain("Ana Test");
     expect(message).toContain(URL);
     expect(message.endsWith("\n\nMaria & Radu")).toBe(true);
-    expect(messageFor(pair, "ro", { couple: null })).toContain("Bună, Dan și Eva!");
   });
 
   it("in English opens the page in English too", () => {
     const message = messageFor(pair, "en", { couple: null });
-    expect(message).toContain("Hello, Dan and Eva!");
+    expect(message).toMatch(/^Hello! /);
     expect(message.endsWith(`${URL}d?lang=en`)).toBe(true);
   });
 
   it("keeps the couple's own words for the next guest, with that guest's name and link", () => {
     const pattern = patternOf(`Dragă Ana Test, vino! ${URL}`, ana, "ro") ?? "";
     expect(messageFor(pair, "ro", { couple: null, pattern })).toBe(`Dragă Dan și Eva, vino! ${URL}d`);
+  });
+
+  it("keeps words without a name as they are, also when a name is in the signature or in another word", () => {
+    const dan = { ...ana, names: ["Dan"] };
+    const words = `Salut! Dansăm împreună? ${URL}\n\nMaria & Dan`;
+    const pattern = patternOf(words, dan, "ro") ?? "";
+    expect(messageFor(pair, "ro", { couple: null, pattern })).toBe(words.replace(URL, `${URL}d`));
   });
 
   it("keeps words meant for one guest to that guest", () => {

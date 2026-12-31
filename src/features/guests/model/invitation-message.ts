@@ -23,7 +23,7 @@ const namesIn = (lang: Lang, names: string[]) =>
 function usualPattern(lang: Lang, couple: string | null): string {
   const t = translator(lang);
   const words = t(
-    "Hello, {names}! We're getting married and we'd love to have you with us. Your invitation, where you can also answer: {link}",
+    "Hello! We're getting married and we'd love to have you with us. Your invitation, where you can also answer: {link}",
   );
   return couple ? `${words}\n\n${couple}` : words;
 }
@@ -38,15 +38,31 @@ export const messageFor = (
     .replace(NAMES, () => namesIn(lang, names))
     .replace(LINK, () => linkIn(lang, url));
 
+/** A greeting without a name, such as "Bună!". */
+const GREETS_ANYONE = /^\s*\p{L}+!/u;
+
+/** Where the name stands as words of its own ("Dan", not "Dansăm"); -1 when it doesn't. */
+function placeOf(name: string, words: string): number {
+  const isLetter = (character: string | undefined) => /\p{L}/u.test(character ?? "");
+  let at = words.indexOf(name);
+  while (at >= 0 && (isLetter(words[at - 1]) || isLetter(words[at + name.length]))) at = words.indexOf(name, at + 1);
+  return at;
+}
+
 /**
- * What the couple changed, for the next guests too. Null when the guest's names
- * or link aren't in it as they were: it was meant for this guest alone.
+ * What the couple changed, for the next guests too. Null when the link isn't in it,
+ * or when its greeting may be for this guest alone ("Dragă Anuța").
  */
 export function patternOf(message: string, { names, url }: Addressee, lang: Lang): string | null {
   const [who, link] = [namesIn(lang, names), linkIn(lang, url)];
-  if (!message.includes(who) || !message.includes(link)) return null;
-  // The link first: a short name could be part of it.
-  return message.replace(link, LINK).replace(who, NAMES);
+  const end = message.indexOf(link);
+  if (end < 0) return null;
+  // Only before the link: under it the couple signs, maybe with the same name.
+  const words = message.slice(0, end);
+  const at = placeOf(who, words);
+  if (at < 0 && !GREETS_ANYONE.test(words)) return null;
+  const forAnyone = at < 0 ? words : words.slice(0, at) + NAMES + words.slice(at + who.length);
+  return forAnyone + LINK + message.slice(end + link.length);
 }
 
 /** A phone number as WhatsApp takes it, with its country; null when that isn't known. One without it is Romanian. */
