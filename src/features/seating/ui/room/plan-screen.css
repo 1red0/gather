@@ -62,12 +62,18 @@
 .room-tools-toggle {
   display: none;
 }
-.room-full {
+.room-full,
+.room-undo .icon-button {
   display: grid;
   place-items: center;
 }
-.room-full .nav-icon {
+.room-full .nav-icon,
+.room-undo [aria-disabled="false"] .nav-icon {
   color: var(--text);
+  width: 18px;
+  height: 18px;
+}
+.room-undo .nav-icon {
   width: 18px;
   height: 18px;
 }
@@ -183,6 +189,10 @@ body:has(.room-plan.is-full) :is(.seat-action-bar, .next-guests) {
     min-width: 44px;
     min-height: 44px;
   }
+  .room-undo .icon-button {
+    min-height: 44px;
+    border-radius: 22px;
+  }
   .is-full .room-canvas {
     max-height: none;
   }
@@ -226,5 +236,15 @@ body:has(.room-plan.is-full) :is(.seat-action-bar, .next-guests) {
 @media (max-width: 430px) {
   .room-tools-toggle span {
     display: none;
+  }
+  .room-toolbar {
+    gap: 8px 4px;
+  }
+  .room-toolbar :is(.room-undo, .room-zoom) {
+    gap: 2px;
+  }
+  .room-toolbar .room-zoom-level {
+    min-width: 0;
+    padding: 0 1px;
   }
 }

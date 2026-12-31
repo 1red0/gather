@@ -90,15 +90,18 @@ function createdRows(entry: HistoryEntry, current: Snapshot[]): Snapshot[] {
   return current.filter((snap) => snap.row && !existed.has(refKey(snap)));
 }
 
+/** What was undone, and the entry of the undo itself: undoing that one brings the change back. */
+type Undone = HistoryEntry & { redo_id: number | null };
+
 /**
  * Puts the rows of a history entry back the way they were before it, inside
  * the caller's transaction, and records the undo as its own entry.
  */
-export const undoChange = (db: Executor, id: number, dialect: "sqlite" | "postgres"): Promise<HistoryEntry> =>
+export const undoChange = (db: Executor, id: number, dialect: "sqlite" | "postgres"): Promise<Undone> =>
   withSeatsFor(db, () => putBack(db, id, dialect));
 
 /** The undo itself, whoever gets a chair back with it. */
-async function putBack(db: Executor, id: number, dialect: "sqlite" | "postgres"): Promise<HistoryEntry> {
+async function putBack(db: Executor, id: number, dialect: "sqlite" | "postgres"): Promise<Undone> {
   const { entry: found, current } = await withoutLostFiles(db, await findUndoable(db, id));
   const entry = withOnlyItsPlace(found, current);
   await refuseChangedAgain(db, entry, current);
@@ -113,7 +116,7 @@ async function putBack(db: Executor, id: number, dialect: "sqlite" | "postgres")
   );
 
   const known = new Set(current.map(refKey));
-  await recordChange(db, {
+  const redo_id = await recordChange(db, {
     action: "undo",
     entity: entry.entity,
     entityId: entry.entity_id,
@@ -125,5 +128,5 @@ async function putBack(db: Executor, id: number, dialect: "sqlite" | "postgres")
   const undone = await loadEntry(db, id);
   // Undoing that a guest was added deletes them, so they are erased like any deleted guest.
   if (created.some((snap) => snap.table === "guests")) await forgetGoneGuests(db, currentEventId());
-  return undone;
+  return { ...undone, redo_id };
 }
