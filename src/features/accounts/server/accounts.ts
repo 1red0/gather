@@ -9,6 +9,10 @@ import type { DB } from "@/server/db";
 import type { Account, AccountPassword } from "@/shared/domain/accounts";
 import type { UserRole } from "@/shared/domain/enums";
 import { usualBudget } from "@/shared/domain/members";
+import type { SettledWeddings } from "@/shared/domain/own-account";
+
+import { leaveWeddingTo } from "@/features/weddings/server/hand-over";
+import { leftWithoutAdmin } from "../model/left-without-admin";
 
 /*
  * Every account there is, whichever weddings it is in, for the master account
@@ -144,12 +148,28 @@ export async function setBlocked(db: DB, id: number, blocked: boolean): Promise<
   return findAccount(db, id);
 }
 
-/** Deletes an account. Its weddings stay, with their other members; one it owned has no owner until it is handed to someone. */
-export async function deleteAccount(db: DB, id: number): Promise<{ ok: true }> {
+/**
+ * Deletes an account. Its weddings stay, with their other members. One that would
+ * have nobody to manage it goes to the member named in `leave`, whatever their limit.
+ */
+export async function deleteAccount(
+  db: DB,
+  id: number,
+  leave: SettledWeddings["leave_weddings"],
+): Promise<{ ok: true }> {
   requireMaster();
   if (id === currentActor().userId) throw refuse(409, "ownAccountStays");
-  const result = await db.deleteFrom("users").where("id", "=", id).executeTakeFirst();
-  if (!Number(result.numDeletedRows)) throw refuse(404, "accountNotFound");
+  await db.transaction().execute(async (trx) => {
+    const accounts = await listAccounts(trx);
+    const account = accounts.find((other) => other.id === id);
+    if (!account) throw refuse(404, "accountNotFound");
+    for (const wedding of leftWithoutAdmin(accounts, account)) {
+      const next = leave.find((choice) => choice.id === wedding.id)?.user_id;
+      if (next === undefined || !wedding.others.some((other) => other.id === next)) throw refuse(409, "needsNewAdmin");
+      await leaveWeddingTo(trx, wedding.id, next);
+    }
+    await trx.deleteFrom("users").where("id", "=", id).execute();
+  });
   return { ok: true };
 }
 

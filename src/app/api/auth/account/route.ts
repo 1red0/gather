@@ -23,7 +23,7 @@ export function GET() {
 /**
  * Delete your own account
  *
- * For good, with the weddings in `delete_weddings`: at least all those that can't stay without you.
+ * For good. Each of your weddings is either deleted with it (`delete_weddings`; with its `name` typed again when others are in it) or left to one of its members (`leave_weddings`).
  *
  * @operationId deleteOwnAccount
  * @tag Own account
@@ -32,16 +32,16 @@ export function GET() {
  * @add 409:errorAnswer:It is the master account; or the weddings have changed meanwhile; or it has to be confirmed with Google first.
  * @add 429:errorAnswer:Too many wrong passwords.
  * @add 502:errorAnswer:The files of a wedding could not be deleted. Nothing was.
- * @openapi-override {"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"current_password":{"type":"string","maxLength":1024},"delete_weddings":{"type":"array","maxItems":10000,"items":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}}},"required":["delete_weddings"],"additionalProperties":false}}}}}
+ * @openapi-override {"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"current_password":{"type":"string","maxLength":1024},"delete_weddings":{"type":"array","maxItems":10000,"items":{"type":"object","properties":{"id":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"name":{"type":"string","maxLength":200}},"required":["id"],"additionalProperties":false}},"leave_weddings":{"type":"array","maxItems":10000,"items":{"type":"object","properties":{"id":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991},"user_id":{"type":"integer","exclusiveMinimum":0,"maximum":9007199254740991}},"required":["id","user_id"],"additionalProperties":false}}},"required":["delete_weddings","leave_weddings"],"additionalProperties":false}}}}}
  */
 export function DELETE(request: Request) {
   return respond(
     async () => {
-      const { current_password, delete_weddings } = await readJson(request, accountDeletionSchema);
+      const { current_password, ...settled } = await readJson(request, accountDeletionSchema);
       await deleteOwnAccount(await getDb(), {
         password: current_password,
         confirmed: await hasConfirmed(signedInId()),
-        deleteWeddings: delete_weddings,
+        ...settled,
       });
       await clearSessionCookie();
       await clearConfirmed();

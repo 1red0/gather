@@ -494,7 +494,8 @@ a member of any. For it:
 - "All accounts", under the open wedding's name in the menu, is a page of its own with
   everyone who can sign in and the weddings they are in. It can make accounts, let them into any
   wedding and choose their role there, take them out again, replace anyone's password with a
-  temporary one, and block or delete accounts. The weddings of a deleted account stay;
+  temporary one, and block or delete accounts. The weddings of a deleted account stay; when one would have no admin left, the app asks
+  who takes it over;
 - a blocked account is signed out everywhere and can't sign in, with a password or with Google,
   until it is unblocked. The invitation links it made stop working for good; its weddings and
   their other members aren't affected. Its username and email stay taken, while someone whose
@@ -550,9 +551,11 @@ themselves, view-only accounts included, and last what only the master account s
   the account out. Someone who made their account with Google chooses their first
   password here, after confirming with Google that it's them.
 - **Delete your account:** for good, after typing your password (or confirming with
-  Google, without one). You choose which of the weddings you own are deleted with it,
-  for everyone and with their receipts; the others stay with their other admins. One
-  with no other admin is always deleted. You leave the weddings of others. The
+  Google, without one). For each wedding you own you choose who takes it over, or that
+  it is deleted for everyone, with its receipts: the app then names who loses the plan
+  and asks for the wedding's name. Whoever takes it over becomes its admin, and its
+  owner unless they already own as many weddings as they may. One with nobody else in
+  it is always deleted. You leave the weddings of others. The
   master account can't be deleted; `pnpm user:master` gives that role to another first.
 - **Contact in the privacy notice** (the master account only): the name of who is
   responsible for the app and the email to write to. Everyone can read them in the
@@ -865,8 +868,8 @@ their `role` and `receipts` (`none`, `see` or `manage`: what they may do with th
 files of expenses) and `budget` (`none` or `see`: whether they see prices, payments, the budget and gifts) in the open one.
 To a member whose `budget` is `none`, every answer comes without its amounts (null, or an empty list), and a change that holds one is refused (403).
 `PUT /api/auth/email` (`email`) changes your own; 409 when another account has it or
-Google is linked. `PUT /api/auth/username` (`username`) changes your own; 409 when it is taken. `GET /api/auth/account` lists the `weddings` that are yours to delete (`can_stay`: whether another admin could keep it) and
-`DELETE /api/auth/account` (`current_password`, and in `delete_weddings` the ids to delete, those that can't stay included) deletes your account. Every other endpoint is about the open wedding. A request may name the one it is
+Google is linked. `PUT /api/auth/username` (`username`) changes your own; 409 when it is taken. `GET /api/auth/account` lists the `weddings` that are yours to settle, with their other `members` (`can_take`: whether it can be left to them) and
+`DELETE /api/auth/account` (`current_password`, and every one of those weddings either in `delete_weddings`, `id` and, when others are in it, its `name` typed again, or in `leave_weddings`, `id` and the `user_id` who takes it over) deletes your account. Every other endpoint is about the open wedding. A request may name the one it is
 meant for in an `X-Wedding: <id>` header (without it, it is the one opened last); it gets 403 when the account can't open that one. `PUT /api/auth/password`
 (`{ "current_password", "new_password" }`) changes your own password and signs
 your other devices out. After signing in with a temporary password, login and
@@ -888,7 +891,7 @@ otherwise. Errors look like
 | Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `palette`, `can_delete`, `cancelled_at`, `offered_to`, `offered_to_me`), `POST /weddings` (`name`, `date?`) makes one and opens it (409 at your limit), `GET /weddings/limit` (`limit`, how many you may own, null for the master account; `contact_email`), `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `GET /weddings/{id}/owner` (the members who could take it over), `POST /weddings/{id}/owner` (`user_id`, and `name` typed again; its owner) offers it to one of them, or gives it at once for the master account, `PUT /weddings/{id}/owner` takes the offer (409 when it is over, or when you own as many as you may), `DELETE /weddings/{id}/owner` turns it down or takes it back, `POST /weddings/{id}/cancel` (its owner; `DELETE` takes it back) makes its plan read-only and its RSVP links answer 410, and it is deleted 30 days later, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
 | Storage | In bytes. `GET /storage` (the open wedding's admins): `used`, `removed` (the part of it that can still be brought back), `limit`, `contact_email`. The master account only: `GET /storage/overview` (`total`, `used`, and each wedding's `used` and `limit`), `PUT /storage/overview` (`total_mb`), `PUT /weddings/{id}/storage` (`limit_mb`); both answer with the new overview. |
 | Contact | The master account only: `GET /contact`, `PUT /contact` (`name` or null, `email`): who the privacy notice names. Until it is set, the email is `SUPPORT_EMAIL`. |
-| Accounts | The master account only (403 otherwise). `GET /accounts` (with their `email`, whether `google` is linked, their `weddings`, and their `wedding_limit`, null for the usual one), `PATCH /accounts/{id}` with `email` (null to remove it; 409 while Google is linked) or `wedding_limit` (null for the usual one) or `blocked` (true or false; 409 for the master account; the account then has `blocked_at`), `GET/PUT /accounts/limit` (`limit`: how many weddings an account may usually own), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. `PUT /accounts/{id}/weddings/{weddingId}` (`role`) lets it into a wedding or changes its role there, `DELETE` takes it out; both answer with the account. |
+| Accounts | The master account only (403 otherwise). `GET /accounts` (with their `email`, whether `google` is linked, their `weddings`, and their `wedding_limit`, null for the usual one), `PATCH /accounts/{id}` with `email` (null to remove it; 409 while Google is linked) or `wedding_limit` (null for the usual one) or `blocked` (true or false; 409 for the master account; the account then has `blocked_at`), `GET/PUT /accounts/limit` (`limit`: how many weddings an account may usually own), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}` (`leave_weddings`: the `id` of each wedding that would have no admin left, with the `user_id` who takes it over; 409 when one is missing). `PUT /accounts/{id}/weddings/{weddingId}` (`role`) lets it into a wedding or changes its role there, `DELETE` takes it out; both answer with the account. |
 | Members | Admins only (403 otherwise). `GET /members`, `POST /members` (the master account only; `username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`, `budget?` = `none` or `see`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`, `budget`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password (the master account only). |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `due_time`, `assignee`, `done`, `notes`). `POST /tasks/many` adds up to 100 (`tasks`) as one change. |
