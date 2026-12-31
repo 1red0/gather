@@ -56,3 +56,15 @@ export function withCeremonySaved(guests: Guest[], ceremony: Ceremony, saved: Gu
   const left = { [CEREMONY_COLUMN[ceremony]]: false, [CEREMONY_ANSWER_COLUMN[ceremony]]: null };
   return guests.map((guest) => kept.get(guest.id) ?? { ...guest, ...left });
 }
+
+/** Part of the guests, as the checklist can be narrowed to: "guest_side:bride", or "" for all. */
+export const isInGroup = (guest: Guest, group: string): boolean => {
+  const [field, value] = group.split(":");
+  return !value || (field === "guest_side" ? guest.guest_side : guest.guest_type) === value;
+};
+
+/** The ticked guests after ticking or unticking all of these, with whoever comes along with them. */
+export function withAll(picked: ReadonlySet<number>, some: Guest[], ticked: boolean, guests: Guest[]): Set<number> {
+  const pairs = new Set(some.flatMap((guest) => [guest.id, findPartner(guest, guests)?.id ?? guest.id]));
+  return ticked ? new Set([...picked, ...pairs]) : new Set([...picked].filter((id) => !pairs.has(id)));
+}
