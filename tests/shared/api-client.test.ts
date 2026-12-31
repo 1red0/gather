@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { errorText } from "@/shared/client/error-text";
 import { api, listAll } from "@/shared/client/api";
-import { askToSignInWith } from "@/shared/client/session-end";
+import { askToSignInWith, signingOut } from "@/shared/client/session-end";
 import { setCurrentLang } from "@/shared/i18n";
 
 afterEach(() => {
@@ -75,6 +75,21 @@ describe("API client", () => {
     await expect(api("/x", { method: "POST", body: {} })).resolves.toEqual({ id: 1 });
     stop();
     expect(assign).not.toHaveBeenCalled();
+  });
+
+  it("asks nothing about requests that were on their way when they signed out", async () => {
+    respond(401, { detail: "Authentication required" });
+    const ask = vi.fn(async () => true);
+    const stillSignedIn = signingOut();
+    const stop = askToSignInWith(ask);
+    await expect(api("/x")).rejects.toThrow("Authentication required");
+    stop();
+    expect(ask).not.toHaveBeenCalled();
+    expect(assign).not.toHaveBeenCalled();
+    // Signing out failed, so a session that ends later is a surprise again.
+    stillSignedIn();
+    await expect(api("/x")).rejects.toThrow("Authentication required");
+    expect(assign).toHaveBeenCalled();
   });
 
   it("refuses what waited when they don't sign in", async () => {
