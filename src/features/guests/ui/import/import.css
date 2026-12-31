@@ -25,6 +25,47 @@
 .form-field textarea.import-text {
   min-height: 210px;
 }
+.import-examples {
+  grid-column: 1 / -1;
+  columns: 2 230px;
+  column-gap: 28px;
+  font-size: var(--text-small);
+}
+.import-examples h3 {
+  column-span: all;
+  margin-bottom: 8px;
+  font-family: var(--body);
+  font-size: var(--text-small);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.import-examples > div {
+  break-inside: avoid;
+  padding-bottom: 12px;
+}
+.import-examples p {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+.import-examples dl {
+  margin: 0;
+}
+.import-examples dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+.import-examples dt {
+  color: var(--muted);
+}
+.import-examples dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+}
 .import-file {
   justify-self: start;
 }

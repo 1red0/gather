@@ -6,6 +6,7 @@ import { Options } from "@/shared/ui/Options";
 
 import type { GuestImport } from "../../hooks/useGuestImport";
 import { textOf } from "../../model/import/cells";
+import { ImportExamples } from "./ImportExamples";
 
 const EXAMPLE = "Ana Popescu\nMihai și Ioana Dinu\nElena Radu, 0722 334 455";
 
@@ -94,6 +95,7 @@ export function PasteStep({ list }: { list: GuestImport }) {
         </small>
       </label>
       <FromFile onRead={list.setText} />
+      <ImportExamples />
       <ForEveryone {...list} />
     </div>
   );

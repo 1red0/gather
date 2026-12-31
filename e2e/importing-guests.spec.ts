@@ -23,6 +23,7 @@ test("a pasted list is shown, then added at once and taken back", async ({ page,
   ];
   await addGuest(request, known);
   const dialog = await openImport(page);
+  await expect(dialog.getByRole("region", { name: ro("What else you can write") })).toContainText("Ana Pop + 2 copii");
   await dialog.getByLabel(ro("The list")).fill(`1. ${first} - 0722 334 455\n2. ${second}\n\n3. ${known}`);
   await dialog.getByLabel(ro("Side")).selectOption("groom");
   await dialog.getByRole("button", { name: ro("See the guests") }).click();
