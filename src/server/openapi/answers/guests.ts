@@ -39,6 +39,7 @@ export const guest = z.strictObject({
   rsvp_token: text.describe("The last part of their RSVP link, once they have one."),
   rsvp_responded_at: millis.nullable(),
   rsvp_by_link: z.boolean().describe("They answered through their RSVP link; false when the couple set the answer."),
+  rsvp_sent: z.boolean().describe("The couple sent, copied or shared their invitation."),
   attends_church: z.boolean().describe("Invited to the church ceremony."),
   attends_city_hall: z.boolean().describe("Invited to the civil ceremony."),
   church_answer: ceremonyAnswer,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
@@ -23,7 +24,9 @@ export function PaidButton({ toPay, onSaved }: { toPay: ToPay; onSaved: () => vo
       >
         {t("I paid")}
       </button>
-      {open && <PaidDialog toPay={toPay} onSaved={onSaved} onClose={() => setOpen(false)} />}
+      {/* In the page's body, or the row it stands in would style the window too. */}
+      {open &&
+        createPortal(<PaidDialog toPay={toPay} onSaved={onSaved} onClose={() => setOpen(false)} />, document.body)}
     </>
   );
 }

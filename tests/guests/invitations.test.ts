@@ -59,16 +59,21 @@ describe("the WhatsApp chat", () => {
 it("everyone who gets a link is listed once, by how far their invitation is", () => {
   const guests = [
     aGuest({ id: 1, name: "Ana" }),
-    aGuest({ id: 2, name: "Dan", partner_id: 3, rsvp_token: "abc" }),
+    aGuest({ id: 2, name: "Dan", partner_id: 3, rsvp_token: "abc", rsvp_sent: true }),
     aGuest({ id: 3, name: "Eva" }),
     aGuest({ id: 4, name: "Ion", rsvp_status: "no" }),
     aGuest({ id: 5, name: "Nașa", guest_type: "godparent" }),
     aGuest({ id: 6, name: "Mia", rsvp_token: "abd", rsvp_responded_at: "1" as never }),
+    // Their link was opened to look at, and never sent.
+    aGuest({ id: 7, name: "Teo", rsvp_token: "abe" }),
+    aGuest({ id: 8, name: "Zoe", rsvp_group_id: 2 }),
   ];
   expect(invitedOf(guests).map(({ guest, partner, step }) => [guest.name, partner?.name, step])).toEqual([
     ["Ana", undefined, "to_send"],
     ["Dan", "Eva", "sent"],
     ["Ion", undefined, "answered"],
     ["Mia", undefined, "answered"],
+    ["Teo", undefined, "to_send"],
+    ["Zoe", undefined, "sent"],
   ]);
 });

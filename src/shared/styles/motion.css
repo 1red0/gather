@@ -140,7 +140,7 @@
 }
 
 /* Things you can open lift a little under the pointer. */
-.upcoming-list :is(a, button),
+.upcoming-list :is(a, button):not(.paid-button),
 .quick-links a,
 .panel-heading > a,
 .item-link,

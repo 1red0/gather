@@ -36,6 +36,8 @@ export interface Guest {
   rsvp_responded_at: number | null;
   /** The answer came through the link; false for one the couple set. */
   rsvp_by_link: boolean;
+  /** The couple sent them their link, or copied it to send it. */
+  rsvp_sent: boolean;
   /** Invited to the church ceremony; everyone comes to the restaurant. */
   attends_church: boolean;
   /** Invited to the civil ceremony at City Hall. */
@@ -92,6 +94,7 @@ export function toGuest(row: GuestRow): Guest {
     rsvp_token: row.rsvp_token ?? null,
     rsvp_responded_at: row.rsvp_responded_at == null ? null : Number(row.rsvp_responded_at),
     rsvp_by_link: Boolean(row.rsvp_by_link),
+    rsvp_sent: Boolean(row.rsvp_sent),
     attends_church: Boolean(row.attends_church),
     attends_city_hall: Boolean(row.attends_city_hall),
     church_answer: row.church_answer ?? null,

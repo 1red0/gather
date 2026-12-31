@@ -82,11 +82,16 @@ test("the invitation page says who still has to be sent theirs", async ({ page, 
   await expect(step("To send")).toBeChecked();
   if (await showAll.isVisible()) await showAll.click();
   await row.getByRole("button").click();
-  await expect(dialogFor(page, name)).toBeVisible();
-  await dialogFor(page, name)
-    .getByRole("button", { name: ro("Close dialog") })
-    .click();
+  const dialog = dialogFor(page, name);
+  const close = dialog.getByRole("button", { name: ro("Close dialog") });
+  await expect(dialog).toBeVisible();
+  await close.click();
+  // Only looked at, so it still has to be sent.
+  await expect(row).toBeVisible();
+  await row.getByRole("button").click();
+  await dialog.getByRole("button", { name: ro("Copy message") }).click();
   await expect(row).toHaveCount(0);
+  await close.click();
   await step("Sent").click();
   if (await showAll.isVisible()) await showAll.click();
   await expect(row).toBeVisible();
