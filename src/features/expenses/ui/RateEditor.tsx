@@ -9,7 +9,6 @@ import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { DateInput } from "@/shared/ui/DateInput";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
-import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
 import type { RateDraft } from "../model/rate-drafts";
 
@@ -53,7 +52,6 @@ export function RateEditor({
   /** Offers the item's own rate too: for what is left to pay. */
   canFollowItem?: boolean;
 }) {
-  const viewOnly = useViewOnly();
   const { exchangeRate } = usePlanner();
   const today = todayIso();
   const day = pastDay(rate, today);
@@ -67,7 +65,6 @@ export function RateEditor({
         <select
           name={`${name}_mode`}
           aria-label={label}
-          disabled={viewOnly}
           value={rate.mode}
           onChange={(event) => onChange({ mode: event.target.value as RateDraft["mode"], day: rate.day || today })}
         >
@@ -81,7 +78,6 @@ export function RateEditor({
             aria-label={t("{label}: day", { label })}
             required
             max={today}
-            {...lockProps(viewOnly, viewOnly)}
             value={rate.day}
             onChange={(day) => onChange({ mode: "day", day })}
           />

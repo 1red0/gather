@@ -7,7 +7,7 @@ import { listAll } from "@/shared/client/api";
 import { undoChange } from "@/shared/client/undo";
 import { HttpError } from "@/shared/errors";
 import { useToastAction } from "@/shared/hooks/useAction";
-import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { doNothing } from "@/shared/nothing";
 import { useToast } from "@/shared/ui/Toast";
@@ -31,8 +31,8 @@ function changeInTheWay(failure: unknown): number | null {
 export function useHistory(guest: string) {
   const showToast = useToast();
   const filter = useHistoryFilter(guest);
-  const { data: entries, error, reload } = useLoaded<Entry[]>(filter.path, t("Could not load the history."));
-  const { data: listed } = useLoaded(loadListed, t("Could not load the history."));
+  const { data: entries, error, reload } = useFreshLoaded<Entry[]>(filter.path, t("Could not load the history."));
+  const { data: listed } = useFreshLoaded(loadListed, t("Could not load the history."));
   // The details wait for them: until then an id would read as something deleted.
   const names = useMemo(() => listed && namesFor(entries ?? [], listed), [entries, listed]);
   const { run } = useToastAction();

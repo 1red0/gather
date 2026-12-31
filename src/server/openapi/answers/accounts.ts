@@ -59,6 +59,7 @@ export const me = z.strictObject({
     .nullable()
     .describe("The one that is open; null when they are in none."),
   weddings: z.int().describe("How many weddings they can open."),
+  ask: text.optional().describe("For a viewer: the admin who can let them change the wedding."),
   master: z.literal(true).optional().describe("Present for the master account only."),
 }) satisfies z.ZodType<PublicUser>;
 

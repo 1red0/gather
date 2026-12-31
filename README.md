@@ -63,7 +63,9 @@ It needs the internet. Without it, a small service worker (`/sw.js`, from
 `src/features/planner/server/service-worker.ts`) shows a page that says so and opens the planner again when
 the connection is back. It saves no pages, no data and no old version of the app on the
 device, and leaves RSVP links, invite links and the API alone. The installed app loads
-again when it is opened after more than 30 minutes, unless something is being typed.
+again when it is opened after more than 30 minutes, unless something typed isn't saved yet.
+In every browser, coming back to an open page brings its data up to date by itself; with a
+form open, or something not saved, once that is done.
 
 In the iPhone's Home Screen app, PDFs, CSVs and receipts open through the share sheet:
 iOS gives no way back to the app from a file opened there.
@@ -431,7 +433,7 @@ wedding. There are three roles, and an admin can give any of them:
 | --- | --- |
 | Admin | Everything, including the members, the budget and all receipts |
 | Editor | See and change the whole plan |
-| Viewer | See the plan and download its exports, change nothing (for the godparents) |
+| Viewer | See the plan and download its exports, change nothing (for the godparents). Records open as a card to read, the dashboard starts with finding someone's table, and a line above every page says who to ask for more |
 
 Editors and viewers can also be allowed to see receipts, and editors to add and
 remove them; both are off until an admin turns them on.
@@ -848,7 +850,7 @@ they answer 401. `POST /api/auth/sign-up` (the same fields and `email`; 409 when
 the username or the email has an account) makes an account,
 in no wedding yet, and signs it in. For Google, see [below](#google). `POST /api/auth/logout` ends the session and
 `GET /api/auth/me` returns the signed-in user, with their `email` (null until they add one), the `wedding` they have open
-(`{ id, name }`, null when they are in none), how many `weddings` they can open, `master` (true, only for the master account), and
+(`{ id, name }`, null when they are in none), how many `weddings` they can open, `master` (true, only for the master account), `ask` (only for a viewer: the admin who can let them change the wedding, or null), and
 their `role` and `receipts` (`none`, `see` or `manage`: what they may do with the
 files of expenses) and `budget` (`none` or `see`: whether they see prices, payments, the budget and gifts) in the open one.
 To a member whose `budget` is `none`, every answer comes without its amounts (null, or an empty list), and a change that holds one is refused (403).

@@ -10,14 +10,13 @@ import type { Guest } from "@/shared/domain/records";
 import { useAction } from "@/shared/hooks/useAction";
 import { t, tn } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
-import { PlaceIcon } from "@/shared/ui/PlaceIcon";
-import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { useToast } from "@/shared/ui/Toast";
 
 import { useCeremonyPicks } from "../hooks/useCeremonyPicks";
 import { answerOf, countAnswers, inListOrder, isInGroup, isTicked } from "../model/ceremony-guests";
 import { CeremonyGuestRow } from "./CeremonyGuestRow";
 import { CeremonyGuestTools, type Shown } from "./CeremonyGuestTools";
+import { CeremonyPanel } from "./CeremonyPanel";
 
 const texts = (ceremony: Ceremony) =>
   ceremony === "church"
@@ -49,7 +48,6 @@ export function CeremonyGuests({
 }) {
   const showToast = useToast();
   const { busy: saving, error, run } = useAction();
-  const canEdit = useCanEdit();
   const { picked, changed, toggle, tickAll } = useCeremonyPicks(guests, ceremony);
   const [shown, setShown] = useState<Shown>({ search: "", group: "", onlyTicked: false });
   const sorted = useMemo(() => inListOrder(guests), [guests]);
@@ -71,39 +69,36 @@ export function CeremonyGuests({
   const free = matching.filter(({ guest_type }) => !isSpecialGuest(guest_type));
   const ticked = guests.filter((guest) => isTicked(guest, picked)).length;
   return (
-    <section className={`insight-panel ceremony-guests is-${ceremony}`} aria-label={title}>
-      <div className="ceremony-guests-heading">
-        <div>
-          <h2>
-            <PlaceIcon kind={ceremony} />
-            {title}
-          </h2>
-          <p className="field-hint">
-            {tn(ticked, "{n} guest ticked", "{n} guests ticked")} ·{" "}
-            {t("{yes} confirmed, {no} not coming", countAnswers(guests, ceremony))}
-            <br />
-            {t("A plus-one comes along with their guest.")}
-            <ForNewGuests guests={guests} ceremony={ceremony} />
-          </p>
-        </div>
-        {canEdit && (
-          <button
-            className="button button-primary"
-            type="button"
-            disabled={!changed || saving}
-            aria-busy={saving}
-            onClick={save}
-          >
-            {saving ? t("Saving...") : t("Save list")}
-          </button>
-        )}
-      </div>
+    <CeremonyPanel
+      ceremony={ceremony}
+      title={title}
+      note={
+        <>
+          {tn(ticked, "{n} guest ticked", "{n} guests ticked")} ·{" "}
+          {t("{yes} confirmed, {no} not coming", countAnswers(guests, ceremony))}
+          <br />
+          {t("A plus-one comes along with their guest.")}
+          <ForNewGuests guests={guests} ceremony={ceremony} />
+        </>
+      }
+      action={
+        <button
+          className="button button-primary"
+          type="button"
+          disabled={!changed || saving}
+          aria-busy={saving}
+          onClick={save}
+        >
+          {saving ? t("Saving...") : t("Save list")}
+        </button>
+      }
+    >
       <CeremonyGuestTools
         shown={shown}
         onChange={setShown}
         count={free.length}
         allTicked={free.every(({ id }) => picked.has(id))}
-        onTickAll={canEdit && !saving ? (ticked) => tickAll(free, ticked) : undefined}
+        onTickAll={!saving ? (ticked) => tickAll(free, ticked) : undefined}
       />
       {guests.length === 0 ? (
         <p className="panel-empty">{t("No guests yet")}</p>
@@ -115,7 +110,7 @@ export function CeremonyGuests({
               guest={guest}
               ticked={isTicked(guest, picked)}
               answer={answerOf(guest, ceremony)}
-              disabled={!canEdit || saving}
+              disabled={saving}
               onToggle={() => toggle(guest)}
             />
           ))}
@@ -124,6 +119,6 @@ export function CeremonyGuests({
       )}
       {changed && <p className="field-hint">{t("Not saved yet.")}</p>}
       <ErrorMessage error={error} />
-    </section>
+    </CeremonyPanel>
   );
 }

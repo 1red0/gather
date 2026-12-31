@@ -4,8 +4,6 @@ import { useId } from "react";
 
 import { t } from "@/shared/i18n";
 
-import { useViewOnly } from "./ViewOnly";
-
 export type MenuKind = "standard" | "vegetarian" | "child";
 
 /**
@@ -57,7 +55,7 @@ export function MenuChoice<Kind extends MenuKind>({
   disabled = false,
 }: {
   required?: boolean | undefined;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** The radio group's form name (made unique on the page, so two pickers never share one group). */
   name: string;
   /** Read out for the whole group (the guest's or child's name). */
@@ -67,15 +65,13 @@ export function MenuChoice<Kind extends MenuKind>({
   options: ReadonlyArray<readonly [Kind, string]>;
   onChange: (value: Kind) => void;
 }) {
-  const viewOnly = useViewOnly();
-  const locked = disabled || viewOnly;
   const group = `${name}-${useId()}`;
   return (
     <div className="menu-choice" role="radiogroup" aria-label={label}>
       {options.map(([kind, text]) => (
         <label
           key={kind}
-          className={[value === kind && "is-checked", locked && "is-disabled"].filter(Boolean).join(" ") || undefined}
+          className={[value === kind && "is-checked", disabled && "is-disabled"].filter(Boolean).join(" ") || undefined}
         >
           <input
             type="radio"
@@ -83,7 +79,7 @@ export function MenuChoice<Kind extends MenuKind>({
             value={kind}
             checked={value === kind}
             required={required}
-            disabled={locked}
+            disabled={disabled}
             onChange={() => onChange(kind)}
           />
           <MenuIcon kind={kind} />

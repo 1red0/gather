@@ -16,9 +16,6 @@
   width: 36px;
   height: 36px;
 }
-.fee-row.is-locked {
-  grid-template-columns: minmax(0, 1fr) 140px;
-}
 .fee-actions {
   display: flex;
   flex-wrap: wrap;
@@ -34,9 +31,6 @@
   .fee-row {
     grid-template-columns: minmax(0, 1fr) 110px 36px;
   }
-  .fee-row.is-locked {
-    grid-template-columns: minmax(0, 1fr) 110px;
-  }
 }
 /* Payments: date, amount, currency and note in one row; on phones the note goes under them. */
 .payment-rows {
@@ -51,9 +45,6 @@
   grid-template-columns: 150px minmax(0, 1fr) 88px minmax(0, 1.4fr) 36px;
   align-items: center;
   gap: 8px;
-}
-.payment-row.is-locked {
-  grid-template-columns: 150px minmax(0, 1fr) 88px minmax(0, 1.4fr);
 }
 .payment-row > * {
   min-width: 0;
@@ -93,9 +84,6 @@
 .payment-row.is-planned {
   grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.4fr) auto 36px;
 }
-.payment-row.is-planned.is-locked {
-  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.4fr);
-}
 .payment-paid,
 .paid-button {
   min-height: 36px;
@@ -124,8 +112,7 @@
   .payment-rows {
     gap: 12px;
   }
-  .payment-row,
-  .payment-row.is-locked {
+  .payment-row {
     grid-template-columns: minmax(0, 1fr) 88px 36px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--line);
@@ -155,9 +142,6 @@
   .is-planned .payment-paid {
     grid-column: 2 / 4;
     grid-row: 2;
-  }
-  .payment-row.is-planned.is-locked {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* An item's exchange rate: today's or a chosen day's, with the day beside the choice. */

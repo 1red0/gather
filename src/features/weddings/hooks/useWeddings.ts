@@ -4,7 +4,7 @@ import { api } from "@/shared/client/api";
 import { leaveFor } from "@/shared/client/leave";
 import type { WeddingOffer } from "@/shared/domain/schemas/weddings";
 import type { NextOwner, Wedding } from "@/shared/domain/weddings";
-import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { useUndoToast } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
@@ -43,7 +43,7 @@ export function useWeddings(onGone: () => void) {
   const showToast = useToast();
   const sayUndo = useUndoToast();
   const { isMaster, wedding: open, reloadAccount } = usePlanner();
-  const { data: weddings, setData: setWeddings, error, reload } = useLoaded<Wedding[]>(PATH);
+  const { data: weddings, setData: setWeddings, error, reload } = useFreshLoaded<Wedding[]>(PATH);
 
   const replace = (id: number, change: (wedding: Wedding) => Wedding) =>
     setWeddings((current) => current?.map((other) => (other.id === id ? change(other) : other)) ?? null);

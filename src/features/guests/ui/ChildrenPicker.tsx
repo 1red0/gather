@@ -6,7 +6,6 @@ import { MAX_CHILDREN, childMenusFor, type ChildMenu } from "@/shared/domain/enu
 import { t } from "@/shared/i18n";
 
 import { MenuChoice } from "@/shared/ui/MenuIcon";
-import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
 const MENU_LABEL: Record<ChildMenu, string> = {
   child: "Children's standard menu",
@@ -57,7 +56,6 @@ function Stepper({
   max: number;
   onChange: (count: number) => void;
 }) {
-  const viewOnly = useViewOnly();
   // What is being typed, which may be empty for a moment; otherwise the count.
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -68,12 +66,12 @@ function Stepper({
   };
 
   return (
-    <div className={`stepper${viewOnly ? " is-locked" : ""}`} role="group" aria-label={label}>
+    <div className="stepper" role="group" aria-label={label}>
       <button
         type="button"
         className="stepper-button"
         aria-label={t("One child less")}
-        disabled={viewOnly || count <= min}
+        disabled={count <= min}
         onClick={() => step(-1)}
       >
         −
@@ -86,7 +84,6 @@ function Stepper({
         pattern="[0-9]*"
         maxLength={2}
         autoComplete="off"
-        {...lockProps(viewOnly)}
         value={draft ?? String(count)}
         onChange={(event) => {
           const digits = event.target.value.replace(/\D/g, "").slice(0, 2);
@@ -99,7 +96,7 @@ function Stepper({
         type="button"
         className="stepper-button"
         aria-label={t("One child more")}
-        disabled={viewOnly || count >= max}
+        disabled={count >= max}
         onClick={() => step(1)}
       >
         +

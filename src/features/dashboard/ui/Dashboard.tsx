@@ -23,6 +23,7 @@ import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { guestTotals } from "../model/guest-totals";
 import { upcomingItems } from "../model/upcoming";
+import { AtAGlance } from "./AtAGlance";
 import { ChildrenPanel } from "./ChildrenPanel";
 import { ComingUp } from "./ComingUp";
 import { CostOverview } from "./CostOverview";
@@ -60,6 +61,7 @@ function DashboardPanels({ data, event, reload }: { data: PlannerData; event: We
   return (
     <>
       <WeddingHeader event={event} guests={guests} upcoming={upcoming} />
+      <AtAGlance data={data} event={event} totals={totals} leftToPay={payments.totalRemaining} />
       <FirstSteps />
       {hasGuests && <GuestMetrics totals={totals} tables={tables} />}
       {restaurant && <CapacityWarning venue={restaurant} guests={guests} withLink />}

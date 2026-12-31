@@ -5,7 +5,7 @@ import type { Account, AccountPassword } from "@/shared/domain/accounts";
 import type { SettledWeddings } from "@/shared/domain/own-account";
 import type { UsualWeddingLimit } from "@/shared/domain/wedding-limit";
 import { useToastAction } from "@/shared/hooks/useAction";
-import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useFreshLoaded, useLoaded } from "@/shared/hooks/useLoaded";
 import { useUndoToast } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
@@ -23,7 +23,7 @@ export function useAccounts() {
   const sayUndo = useUndoToast();
   const { run } = useToastAction();
   const { isMaster, reloadAccount } = usePlanner();
-  const { data: accounts, setData: setAccounts, error, reload } = useLoaded<Account[]>(isMaster ? PATH : null);
+  const { data: accounts, setData: setAccounts, error, reload } = useFreshLoaded<Account[]>(isMaster ? PATH : null);
 
   const put = (account: Account) =>
     setAccounts((current) => [...(current ?? []).filter((other) => other.id !== account.id), account].sort(byName));
