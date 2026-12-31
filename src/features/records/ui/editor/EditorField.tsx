@@ -22,6 +22,7 @@ import { withAmounts } from "../../model/editor/values";
 import type { FieldConfig } from "../../model/resource-config";
 import { PhoneActions } from "../ContactLinks";
 import { Control } from "./Control";
+import { CurrencyChange } from "./CurrencyChange";
 import { NewPlusOne } from "./NewPlusOne";
 
 export interface EditorFieldProps extends RecordForm {
@@ -42,6 +43,14 @@ const PlainField = ({ field, form, rules, setValue }: EditorFieldProps) => (
     currency={field.money ? currencyOf(form.values) : "RON"}
     emptyLabel={field.name === "table_id" ? t("No table assigned") : undefined}
   />
+);
+
+/** The item's currency, and what to do about amounts typed in the other one. */
+const CurrencyField = (props: EditorFieldProps) => (
+  <>
+    <PlainField {...props} />
+    <CurrencyChange {...props} />
+  </>
 );
 
 /** A phone number, with a way to call or write to it. */
@@ -159,6 +168,7 @@ const OWN_EDITORS: Partial<Record<string, (props: EditorFieldProps) => React.Rea
   attends_city_hall: () => null,
   plus_one: NewPlusOne,
   children_count: Children,
+  currency: CurrencyField,
   phone: Phone,
   contact_phone: Phone,
   payments: Payments,
