@@ -221,8 +221,9 @@ you drag guests onto tables, or tap a guest and then a table on a phone.
 The search finds guests who have a table too and shows it on the plan; a guest's
 table in the guest list opens it as well. In a table's panel on the plan you seat
 someone there, or pick a guest to move elsewhere. Two families can swap seats, also
-between full tables: drop one on the other, or use "Swap seats". If the wedding party
-table was deleted, a line says so and brings it back.
+between full tables: drop one on the other, or use "Swap seats". "Pick more guests",
+or Ctrl or Shift and a click, picks several, who then go to a table together, as one
+change. If the wedding party table was deleted, a line says so and brings it back.
 Plus-ones and children move with their guest, and full tables refuse them,
 also when someone else gave away the last chair a moment ago. A guest who said no
 takes no chair. An RSVP answer is always accepted, even when it brings more people
