@@ -23,6 +23,7 @@ test("a pasted list is shown, then added at once and taken back", async ({ page,
   ];
   await addGuest(request, known);
   const dialog = await openImport(page);
+  await expect(dialog.getByRole("region", { name: ro("What else you can write") })).toContainText("Ana Pop + 2 copii");
   await dialog.getByLabel(ro("The list")).fill(`1. ${first} - 0722 334 455\n2. ${second}\n\n3. ${known}`);
   await dialog.getByLabel(ro("Side")).selectOption("groom");
   await dialog.getByRole("button", { name: ro("See the guests") }).click();
@@ -50,4 +51,17 @@ test("a column that was read wrong can be corrected", async ({ page }) => {
   await expect(dialog.getByRole("listitem").filter({ hasText: "Iustina Moga" })).toContainText("Iusti");
   await dialog.getByRole("button", { name: ro("Back to the list") }).click();
   await expect(dialog.getByLabel(ro("The list"))).toHaveValue(/Iustina Moga/);
+});
+
+test("the example file can be brought back as a list", async ({ page }) => {
+  const dialog = await openImport(page);
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: ro("See an example") }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("exemplu-lista-invitati.csv");
+  await expect(dialog.getByRole("status")).toContainText("exemplu-lista-invitati.csv");
+  await dialog.locator('input[type="file"]').setInputFiles(await file.path());
+  await expect(dialog.getByLabel(ro("The list"))).toHaveValue(/Ana Exemplu/);
+  await dialog.getByRole("button", { name: ro("See the guests") }).click();
+  await expect(dialog.getByRole("checkbox", { name: "Ana Exemplu" })).toBeChecked();
 });

@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798714459-b2f9` |
+| Artifact version | `1798718792-03f0` |
 | Synced on | 2026-12-31 |
-| Direction | repo → artifact (view-only cards, weddings handed over, the message after a download, shorter phone pages) |
-| App code it describes | branch `feature/download-everything`, from `main@902e8c9` |
+| Direction | repo → artifact (examples and an example file in the import dialog) |
+| App code it describes | branch `feature/import-examples`, from `main@b12d838d` |
 
 Update this table every time you sync, in either direction.
 

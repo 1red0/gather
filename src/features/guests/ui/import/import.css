@@ -25,8 +25,65 @@
 .form-field textarea.import-text {
   min-height: 210px;
 }
-.import-file {
-  justify-self: start;
+.import-examples {
+  grid-column: 1 / -1;
+  columns: 2 230px;
+  column-gap: 28px;
+  font-size: var(--text-small);
+}
+.import-examples h3 {
+  column-span: all;
+  margin-bottom: 8px;
+  font-family: var(--body);
+  font-size: var(--text-small);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+.import-examples > div {
+  break-inside: avoid;
+  padding-bottom: 12px;
+}
+.import-examples p {
+  margin: 0 0 4px;
+  color: var(--muted);
+}
+.import-examples dl {
+  margin: 0;
+}
+.import-examples dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+.import-examples dt {
+  color: var(--muted);
+}
+.import-examples dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  text-align: right;
+}
+.import-files {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.import-saved {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--tint-green-ink);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.import-saved:empty {
+  margin-top: -10px;
 }
 .import-file.import-file input[type="file"] {
   position: absolute;
@@ -77,5 +134,8 @@
 @media (max-width: 640px) {
   .form-field textarea.import-text {
     min-height: 150px;
+  }
+  .import-files > .button {
+    flex: 1 1 auto;
   }
 }
