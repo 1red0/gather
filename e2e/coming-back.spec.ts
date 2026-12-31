@@ -21,7 +21,8 @@ test("what the other one added shows on return, and a form that is open isn't to
   await openDialog(page.getByRole("button", { name: ro("Add guest") }), form);
   await form.getByLabel(ro("Full name")).fill("Pe jumătate scris");
   const asked: string[] = [];
-  page.on("request", (sent) => asked.push(sent.url()));
+  // The menu's links fetch their pages ahead whenever there is time: only the wedding's data counts.
+  page.on("request", (sent) => sent.url().includes("/api/v1/") && asked.push(sent.url()));
   await comeBack(page);
   await page.waitForTimeout(500);
   expect(asked).toEqual([]);
