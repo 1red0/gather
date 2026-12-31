@@ -4,6 +4,7 @@ import { ROOM_FEATURE_KINDS } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 
+import type { Group } from "../../hooks/useGroup";
 import type { RoomChanges } from "../../hooks/useRoomChanges";
 import { kindName } from "../../model/room/features";
 import type { PlanFeature, Room } from "../../model/room/types";
@@ -43,6 +44,7 @@ export function RoomToolbar({
   hasTables,
   onArrange,
   changes,
+  group,
   onAdded,
   isFull,
   toggleFull,
@@ -54,6 +56,7 @@ export function RoomToolbar({
     hasTables: boolean;
     onArrange: () => void;
     changes: RoomChanges;
+    group: Group;
     onAdded: (feature: PlanFeature) => void;
   }) {
   const { saving, addFeature, resizeRoom } = changes;
@@ -93,6 +96,16 @@ export function RoomToolbar({
             >
               {t("Preset layouts")}
             </button>
+            {hasTables && (
+              <button
+                className="button button-secondary"
+                type="button"
+                aria-pressed={group.isPicking}
+                onClick={group.togglePicking}
+              >
+                {t("Pick several")}
+              </button>
+            )}
           </div>
         )}
         {canEdit && <UndoButtons {...changes} />}

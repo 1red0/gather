@@ -85,6 +85,7 @@ describe("someone who may not see the budget", () => {
     expect(await call("attire", "PATCH", at(made.suit.id, { payments: [] }))).toEqual(refused);
     expect(await call("venue", "PATCH", at(made.church.id, { fees: [] }))).toEqual(refused);
     expect(await call("guest", "PATCH", at(made.guest.id, { gift_amount: null }))).toEqual(refused);
+    expect(await call("guest", "PATCH", at(made.guest.id, { gift_amount_eur: null }))).toEqual(refused);
   });
 
   it("changes the rest, and the amounts stay as they were", async () => {

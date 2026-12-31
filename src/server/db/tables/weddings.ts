@@ -99,6 +99,8 @@ export interface EventDetailsTable {
   previous_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** When it was changed: whoever answered later has seen the new one. */
   date_changed_at: ColumnType<number | string | null, number | null | undefined, number | null>;
+  /** The couple put the dashboard's list of first steps away. Written as 0/1, like every DbBoolean. */
+  first_steps_hidden: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
 }
 
 export interface TasksTable {
@@ -106,6 +108,8 @@ export interface TasksTable {
   title: string;
   /** ISO date (YYYY-MM-DD). */
   due_date: string | null;
+  /** Who takes care of it, as typed: "Ana, Mihai". */
+  assignee: string | null;
   done: DbBoolean;
   notes: string | null;
 }

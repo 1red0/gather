@@ -1,3 +1,4 @@
+import { isUnlabelled } from "../room/features";
 import { placePoint } from "../room/geometry";
 import { featureFootprint } from "../room/overlaps";
 import { spaceBetween, type Shape } from "../room/shapes";
@@ -21,7 +22,8 @@ export type IsOutside = (at: Point) => boolean;
 /** What takes a place on the floor, as the tables see it. */
 function obstacleOf(feature: PlanFeature): Obstacle[] {
   if (feature.kind === "entrance") return [{ shape: featureFootprint(feature, DOOR_ZONE), gap: 0 }];
-  if (feature.kind === "wall" || feature.kind === "other") return [{ shape: featureFootprint(feature), gap: BESIDE }];
+  if (isUnlabelled(feature.kind) || feature.kind === "other")
+    return [{ shape: featureFootprint(feature), gap: BESIDE }];
   const itself = { shape: featureFootprint(feature), gap: 0.5 };
   return feature.kind === "stage" ? [itself, { shape: featureFootprint(feature, STAGE_ZONE), gap: 0 }] : [itself];
 }

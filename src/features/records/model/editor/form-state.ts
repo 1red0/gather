@@ -2,7 +2,7 @@ import { feeDrafts, type FeeDraft } from "@/features/expenses/model/fee-drafts";
 import { paymentDrafts, type PaymentDraft } from "@/features/expenses/model/payment-drafts";
 import { plannedDrafts, type PlannedDraft } from "@/features/expenses/model/planned-drafts";
 import { rateDraft, type RateDraft } from "@/features/expenses/model/rate-drafts";
-import { findPartner, isCouple, pairingCandidates } from "@/features/guests/model/pairs";
+import { everyoneComes, findPartner, isCouple, pairingCandidates } from "@/features/guests/model/pairs";
 import type { ApiRecord } from "@/shared/client/api";
 import { childMenusFor, type ChildMenu } from "@/shared/domain/enums";
 import type { Currency } from "@/shared/domain/currency";
@@ -30,6 +30,8 @@ export interface FormState {
   planned: PlannedDraft[];
   rate: RateDraft;
   restRate: RateDraft;
+  /** The currency the amounts were typed in, while it isn't the one picked now. */
+  typedIn: Currency | null;
   /** A new guest's plus-one, or the other half of a new couple. */
   plusOne: PersonValues;
   /** A guest without a plus-one gets someone from the list, or someone new. */
@@ -81,15 +83,25 @@ function recordState(subject: Subject) {
     planned: plannedDrafts(stored.planned_payments),
     rate: rateDraft(stored.rate_on, "today"),
     restRate: rateDraft(stored.rest_rate_on, "same"),
+    typedIn: null,
   };
 }
+
+/** A new guest comes to the ceremonies that everybody else comes to. */
+const ceremoniesOfNew = (guests: Guest[]): Values => ({
+  attends_church: everyoneComes(guests, "attends_church"),
+  attends_city_hall: everyoneComes(guests, "attends_city_hall"),
+});
 
 export function initialState(subject: Subject): FormState {
   const guest = guestOf(subject);
   const guests = guestsOf(subject);
   const partner = guest ? findPartner(guest, guests) : undefined;
+  const state = recordState(subject);
+  const isNewGuest = subject.config.key === "guests" && !guest;
   return {
-    ...recordState(subject),
+    ...state,
+    values: isNewGuest ? { ...state.values, ...ceremoniesOfNew(guests) } : state.values,
     plusOne: NOBODY,
     partnerMode: guest && !partner && pairingCandidates(guest, guests).length > 0 ? "existing" : "new",
     partnerGuestId: "",

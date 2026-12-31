@@ -56,8 +56,11 @@
 @import "../shared/styles/page.css";
 @import "../features/dashboard/ui/dashboard.css";
 @import "../features/dashboard/ui/wedding-header.css";
+@import "../features/dashboard/ui/first-steps.css";
+@import "../features/tasks/ui/usual-tasks.css";
 @import "../features/records/ui/list/list.css";
 @import "../features/rsvp/ui/invitation-preview.css";
+@import "../shared/styles/action-bar.css";
 @import "../features/seating/ui/room/room-plan.css";
 @import "../features/seating/ui/room/room-tools.css";
 @import "../features/seating/ui/room/arrange/arrange.css";
@@ -68,6 +71,7 @@
 @import "../features/seating/ui/tables/finding-guests.css";
 @import "../features/seating/ui/tables/table-cards.css";
 @import "../features/seating/ui/room/plan-screen.css";
+@import "../features/seating/ui/room/placing.css";
 @import "../features/settings/ui/settings.css";
 @import "../features/weddings/ui/members.css";
 @import "../features/weddings/ui/weddings.css";
@@ -77,5 +81,7 @@
 @import "../shared/styles/motion.css";
 @import "../features/records/ui/editor/editor.css";
 @import "../features/guests/ui/import/import.css";
+@import "../features/records/ui/editor/sections.css";
+@import "../features/guests/ui/picked/picked.css";
 @import "../shared/styles/overrides.css";
 @import "../shared/styles/little-room.css";

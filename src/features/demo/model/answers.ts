@@ -8,13 +8,17 @@ import { dayFromNow } from "./dates";
 import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
 import { importGuests } from "./guest-import";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, swapSeats, unpairGuests } from "./guests";
-import { deleteRow, saveRow } from "./plain-rows";
+import { listActors, listHistory } from "./history-list";
+import { changePicked, deletePicked } from "./picked-guests";
+import { addTasks, deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
 import {
   appearance,
   budget,
   choice,
   event,
+  firstSteps,
+  hideFirstSteps,
   invitation,
   moveEvent,
   saveBudget,
@@ -22,8 +26,8 @@ import {
   saveEvent,
   saveInvitation,
 } from "./settings";
-import { get, readableHistory, undo, type DemoStore, type Values } from "./store";
-import { addTables, allTables, deleteTable, saveTable } from "./tables";
+import { get, undo, type DemoStore, type Values } from "./store";
+import { addTables, allTables, copyTable, deleteTable, saveTable } from "./tables";
 
 /** The address without /api/v1, split: /guests/12/partner is list "guests", key "12", part "partner". */
 interface Request {
@@ -54,13 +58,15 @@ const saveRoomOrTables: Answer = (store, { key, body }) =>
 const PAGES: Record<string, Answer> = {
   "GET overview": overview,
   "GET exchange-rate": () => ({ rate: DEMO_RATE, date: dayFromNow(0), source: "Demo" }) satisfies ExchangeRate,
-  "GET history": readableHistory,
+  "GET history": (store, { key, query }) => (key === "people" ? listActors(store) : listHistory(store, query)),
   "POST history": (store, { key }) => undo(store, Number(key)),
   "GET appearance": appearance,
   "GET event": event,
   "POST event": (store, { body }) => moveEvent(store, body),
   "PATCH event": saveEventOrCeremony,
   "PUT event": saveEventOrCeremony,
+  "GET first-steps": firstSteps,
+  "PUT first-steps": (store, { body }) => hideFirstSteps(store, body),
   "GET budget": budget,
   "PUT budget": (store, { body }) => saveBudget(store, body),
   "GET invitation": invitation,
@@ -81,6 +87,22 @@ const GUEST_PARTS: Record<string, Answer> = {
   "rsvp-link": () => {
     throw new Error(t("The demo has no links to send. In a wedding of your own, each guest gets one."));
   },
+};
+
+/** And about one table: /tables/3/copy. */
+const TABLE_PARTS: Record<string, Answer> = {
+  copy: (store, { key, body }) => copyTable(store, Number(key), body),
+};
+
+const PARTS: Partial<Record<string, Record<string, Answer>>> = { guests: GUEST_PARTS, tables: TABLE_PARTS };
+
+/** What is done to several guests, tasks or tables at once. */
+const SEVERAL: Partial<Record<string, Answer>> = {
+  "POST guests/import": (store, { body }) => importGuests(store, body),
+  "PATCH guests/picked": (store, { body }) => changePicked(store, body),
+  "DELETE guests/picked": (store, { body }) => deletePicked(store, body),
+  "POST tasks/many": (store, { body }) => addTasks(store, body),
+  "POST tables/several": (store, { body }) => addTables(store, body),
 };
 
 interface ListActions {
@@ -112,18 +134,13 @@ function answerList(store: DemoStore, list: DemoList, { method, list: name, key,
 const answerChoice: Answer = (store, { method, list, body }) =>
   method === "GET" ? choice(store, list) : saveChoice(store, list, body);
 
-/** Many added in one go. */
-const AT_ONCE: Partial<Record<string, Answer>> = {
-  "guests/import": (store, { body }) => importGuests(store, body),
-  "tables/several": (store, { body }) => addTables(store, body),
-};
-
 function answerFor({ method, list, key, part }: Request): Answer | undefined {
   const page = `${method} ${list}`;
   if (page in PAGES) return PAGES[page];
   if (list in CHOICES) return answerChoice;
-  if (`${list}/${key}` in AT_ONCE) return AT_ONCE[`${list}/${key}`];
-  if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
+  const several = SEVERAL[`${method} ${list}/${key}`];
+  if (several) return several;
+  if (part) return PARTS[list]?.[part];
   const plain = listNamed(list);
   return plain && ((store, request) => answerList(store, plain, request));
 }

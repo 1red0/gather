@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
-import type { ShownGuest } from "@/shared/domain/records";
+import { AssigneeFilter } from "@/features/tasks/ui/AssigneeFilter";
+import type { ApiRecord } from "@/shared/client/api";
+import type { ShownGuest, Task } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 import { Options } from "@/shared/ui/Options";
@@ -43,10 +45,13 @@ export function ListToolbar({
   config,
   view,
   records,
+  children,
 }: {
   config: ResourceConfig;
   view: ListView;
-  records: ShownGuest[];
+  records: ApiRecord[];
+  /** What else can be done to the list. */
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const { choice, change, filters, activeFilters } = view;
@@ -60,6 +65,13 @@ export function ListToolbar({
           onChange={(search) => change({ search })}
         />
         <CategorySelect config={config} view={view} />
+        {config.key === "tasks" && (
+          <AssigneeFilter
+            tasks={records as Task[]}
+            value={choice.filters.assignee ?? ""}
+            onChange={(whose) => view.setFilter("assignee", whose)}
+          />
+        )}
         <PhoneSort columns={config.columns} sort={choice.sort} onChange={(sort) => change({ sort })} />
         {filters.length > 0 && <FiltersButton active={activeFilters} open={open} onToggle={() => setOpen(!open)} />}
         {activeFilters > 0 && (
@@ -67,14 +79,15 @@ export function ListToolbar({
             {t("Clear filters")}
           </button>
         )}
+        {children}
         <span className="record-count" aria-live="polite">
           {config.key === "guests"
-            ? tn(view.total, "{n} guest", "{n} guests")
-            : tn(view.total, "{n} record", "{n} records")}
+            ? tn(view.fitting, "{n} guest", "{n} guests")
+            : tn(view.fitting, "{n} record", "{n} records")}
         </span>
       </div>
-      {filters.length > 0 && open && <FilterPanel view={view} records={records} />}
-      {activeFilters > 0 && !open && <FilterChips view={view} records={records} />}
+      {filters.length > 0 && open && <FilterPanel view={view} records={records as ShownGuest[]} />}
+      {activeFilters > 0 && !open && <FilterChips view={view} records={records as ShownGuest[]} />}
     </>
   );
 }

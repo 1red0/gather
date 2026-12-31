@@ -1,5 +1,5 @@
 /** What people write along with a name: "3. Ana și Dan Pop (naveta) + 2 copii, 0722 334 455". */
-import { foldText } from "../guest-search";
+import { foldText } from "@/shared/domain/search";
 import { isPhone } from "./columns";
 
 export interface NameCell {

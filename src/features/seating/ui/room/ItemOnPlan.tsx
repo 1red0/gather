@@ -9,6 +9,8 @@ import { PlanText } from "./PlanText";
 /** What everything drawn on the plan answers to. */
 export interface PlanControls {
   selected: Item | null;
+  /** Whether it is one of several that are picked together. */
+  isPicked?: (item: Item) => boolean;
   moving: Moving | null;
   /** What the Tab key goes to: the plan is one stop. */
   stop: Item | null;
@@ -70,7 +72,7 @@ export function ItemOnPlan({
   title,
   shape,
   alertSize,
-  controls: { selected, moving, stop, onPress, onClick, onKey, onFocus, onBlur },
+  controls: { selected, isPicked, moving, stop, onPress, onClick, onKey, onFocus, onBlur },
   dropProps,
   children,
 }: {
@@ -88,7 +90,8 @@ export function ItemOnPlan({
   dropProps?: ReturnType<GuestDrop["dropProps"]>;
   children: ReactNode;
 }) {
-  const state = classes({ "is-selected": isSame(selected, item), "is-dragging": isSame(moving, item) });
+  const isChosen = isSame(selected, item) || Boolean(isPicked?.(item));
+  const state = classes({ "is-selected": isChosen, "is-dragging": isSame(moving, item) });
   return (
     <g
       id={`plan-${itemKey(item)}`}
@@ -97,7 +100,7 @@ export function ItemOnPlan({
       transform={`translate(${at.x} ${at.y})`}
       tabIndex={isSame(stop, item) ? 0 : -1}
       role="button"
-      aria-pressed={isSame(selected, item)}
+      aria-pressed={isChosen}
       aria-label={label}
       onPointerDown={(event) => onPress(event, item, at)}
       onClick={(event) => onClick(event, item)}

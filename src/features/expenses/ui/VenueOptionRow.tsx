@@ -1,8 +1,9 @@
 "use client";
 
-import { t } from "@/shared/i18n";
+import { t, tn } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
+import { pricePerPerson } from "../model/restaurant-prices";
 import type { VenueOption } from "../model/venue-choice";
 import type { BudgetComparison } from "../model/wedding-budget";
 import { budgetText } from "./BudgetLine";
@@ -46,6 +47,30 @@ function TotalWithIt({
   );
 }
 
+/** How many people it holds, and that they don't all have a place. */
+function Room({ option: { venue, fits } }: { option: VenueOption }) {
+  if (venue.capacity === null) return <span className="cell-muted">{t("Not set")}</span>;
+  return (
+    <span className="venue-option-total">
+      {tn(venue.capacity, "{n} guest", "{n} guests")}
+      {fits === false && <small className="is-over">{t("Not everyone fits")}</small>}
+    </span>
+  );
+}
+
+/** A guest's standard menu and drinks. */
+function PerPerson({ option: { venue } }: { option: VenueOption }) {
+  const { formatMoney } = usePlanner();
+  const price = pricePerPerson(venue);
+  if (!price) return <span className="cell-muted">{t("Not set")}</span>;
+  return (
+    <span className="venue-option-total">
+      {formatMoney(price.total)}
+      <small>{price.hasDrinks ? t("menu and drinks") : t("only the menu, no price for drinks")}</small>
+    </span>
+  );
+}
+
 /** One of the venues to choose between. */
 export function VenueOptionRow({
   option,
@@ -79,8 +104,19 @@ export function VenueOptionRow({
           )}
         </span>
       </td>
+      <td data-label={t("Holds")}>
+        <Room option={option} />
+      </td>
+      {option.venue.venue_type === "restaurant" && (
+        <td data-label={t("Per person")}>
+          <PerPerson option={option} />
+        </td>
+      )}
       <td data-label={t("Its cost")}>
         <Money amount={option.cost} />
+      </td>
+      <td data-label={t("Already paid")}>
+        <Money amount={option.paid} />
       </td>
       <td data-label={t("Wedding total with it")}>
         <TotalWithIt option={option} counted={counted} against={against} />

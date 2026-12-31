@@ -17,12 +17,14 @@ export function capitalize(value: string): string {
   return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : value;
 }
 
-/** Today's date as YYYY-MM-DD in the browser's time zone. */
-export function todayIso(): string {
-  const now = new Date();
+/** A moment's date as YYYY-MM-DD in the browser's time zone. */
+export function isoDay(moment: Date): string {
   const pad = (value: number) => String(value).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `${moment.getFullYear()}-${pad(moment.getMonth() + 1)}-${pad(moment.getDate())}`;
 }
+
+/** Today's date as YYYY-MM-DD in the browser's time zone. */
+export const todayIso = (): string => isoDay(new Date());
 
 /** A day before today; not one whose year is still being typed. */
 export const isPast = (day: string): boolean => day >= FIRST_DAY && day < todayIso();
@@ -51,6 +53,10 @@ export function formatPostmark(iso: string): [day: string, year: string] {
   return [`${day} ${name.replace(".", "").toUpperCase()}`, String(year)];
 }
 
+/** "Octombrie 2027" for "2027-10". */
+export const formatMonth = (month: string): string =>
+  capitalize(new Date(`${month}-01T12:00:00`).toLocaleDateString(locale(), { month: "long", year: "numeric" }));
+
 /** Whole days from today until a YYYY-MM-DD date (negative when past). */
 export function daysUntil(iso: string): number {
   const [year, month, day] = dateParts(iso);
@@ -66,6 +72,24 @@ export function dueLabel(iso: string): string {
   if (days > 1) return tn(days, "In {n} day", "In {n} days");
   return tn(-days, "{n} day overdue", "{n} days overdue");
 }
+
+/** The heading over what happened on a day: "Today", "Yesterday", "Monday, 28 December 2026". */
+export function dayHeading(iso: string): string {
+  const days = daysUntil(iso);
+  if (days === 0) return t("Today");
+  if (days === -1) return t("Yesterday");
+  const [year, month, day] = dateParts(iso);
+  const written = new Date(year, month - 1, day).toLocaleDateString(locale(), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  return capitalize(written);
+}
+
+export const formatTime = (millis: number): string =>
+  new Date(millis).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
 
 export function formatDateTime(millis: number): string {
   return new Date(millis).toLocaleString(locale(), {

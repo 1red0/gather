@@ -24,13 +24,14 @@ export function RoomStatus({
   );
 }
 
-/** How to use the plan, while nothing is selected. */
-export const RoomHint = ({ canEdit }: { canEdit: boolean }) => (
-  <p className="room-hint no-print">
+/** How to use the plan, while nothing is selected. Its place stays, so the page doesn't jump under the mouse. */
+export const RoomHint = ({ canEdit, isQuiet }: { canEdit: boolean; isQuiet: boolean }) => (
+  <p className={`room-hint no-print${isQuiet ? " is-quiet" : ""}`}>
     {canEdit ? (
       <>
         <span className="hint-pointer">
-          {t("Drag tables and room items to move them. Drop guests from the list onto a table to seat them.")}
+          {t("Drag tables and room items to move them. Drop guests from the list onto a table to seat them.")}{" "}
+          {t("Draw a box with Shift to pick several tables, and move them together.")}
         </span>
         <span className="hint-touch">
           {t(
@@ -53,7 +54,7 @@ export const RoomVoice = ({ canEdit, saying }: { canEdit: boolean; saying: strin
     <p id={KEYS_HINT} className="visually-hidden">
       {canEdit
         ? t(
-            "The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it. Space picks it up: the arrows move it, a metre at a time with Shift, Space puts it down and Escape puts it back. Delete removes a room item.",
+            "The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it. Space picks it up: the arrows move it, a metre at a time with Shift, Space puts it down and Escape puts it back. Shift and Enter pick several tables, which move together. Delete removes a room item.",
           )
         : t("The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it.")}
     </p>

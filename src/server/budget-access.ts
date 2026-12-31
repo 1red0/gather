@@ -28,7 +28,7 @@ export function requireBudget(): void {
 
 const LISTS = new Set(["payments", "fees", "planned_payments"]);
 const isAmount = (field: string) =>
-  field === "price" || field.startsWith("price_") || field === "gift_amount" || field === "budget_amount";
+  field === "price" || field.startsWith("price_") || field.startsWith("gift_amount") || field === "budget_amount";
 
 /** Fields that only say something about money, besides the amounts. */
 const ABOUT_MONEY = new Set([...LISTS, "currency", "rate_on", "rest_rate_on", "drinks_price_mode"]);

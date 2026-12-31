@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { optionalDate, optionalNotes, requiredText, updateShape } from "./fields";
+import { optionalDate, optionalName, optionalNotes, requiredText, updateShape } from "./fields";
 
 // ---------------------------------------------------------------------------
 // Tasks
@@ -9,6 +9,7 @@ import { optionalDate, optionalNotes, requiredText, updateShape } from "./fields
 const taskShape = {
   title: requiredText,
   due_date: optionalDate,
+  assignee: optionalName,
   done: z.boolean().transform((value) => (value ? 1 : 0)),
   notes: optionalNotes,
 };
@@ -22,3 +23,10 @@ export const taskCreateSchema = z.strictObject({
 });
 
 export const taskUpdateSchema = z.strictObject(updateShape(taskShape));
+
+/** More than anyone picks from a list at once. */
+const MOST_AT_ONCE = 100;
+
+export const tasksCreateSchema = z.strictObject({ tasks: z.array(taskCreateSchema).min(1).max(MOST_AT_ONCE) });
+
+export type NewTask = z.infer<typeof taskCreateSchema>;

@@ -34,7 +34,8 @@ export const guest = z.strictObject({
   rsvp_status: z.enum(RSVP_STATUSES),
   table_id: count,
   menu_type: z.enum(MENU_TYPES),
-  gift_amount: number.describe("In RON."),
+  gift_amount: number.describe("The lei they gave."),
+  gift_amount_eur: number.describe("The euros they gave, besides the lei."),
   rsvp_token: text.describe("The last part of their RSVP link, once they have one."),
   rsvp_responded_at: millis.nullable(),
   rsvp_by_link: z.boolean().describe("They answered through their RSVP link; false when the couple set the answer."),
@@ -51,6 +52,11 @@ export const guest = z.strictObject({
     "The guest whose RSVP link this one answers on, after one of the pair came and the other didn't.",
   ),
 }) satisfies z.ZodType<Guest>;
+
+export const changedGuests = z.strictObject({
+  changed: z.int().describe("How many people it was about, plus-ones included."),
+  change_id: changeId,
+});
 
 export const importedGuests = z.strictObject({
   added: z.int().describe("How many people joined the list, plus-ones included."),

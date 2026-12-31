@@ -17,6 +17,8 @@ export const isLocked = ({ plan_locked }: Pick<PlanTable, "plan_locked">): boole
 /** An item on its way, and where it is now (saved when let go). */
 export type Moving = Item & {
   at: Point;
+  /** The other tables of its group, and where they are now. */
+  others?: Array<Point & { id: number }> | undefined;
   /** A finger hides what it drags. */
   byFinger?: boolean;
 };
