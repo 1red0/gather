@@ -30,7 +30,6 @@ export const tasks = {
   "Write the whole guest list, with phone numbers": "Scrie toată lista de invitați, cu numere de telefon",
   "Book hair and make-up": "Programează coafura și machiajul",
   "Order the rings": "Comandă verighetele",
-  "Send the invitations": "Trimite invitațiile",
   "Taste the menu and settle it with the restaurant": "Degustă meniul și stabilește-l cu restaurantul",
   "Order the cake and the candy bar": "Comandă tortul și candy barul",
   "Ask City Hall which papers it needs and when to bring them": "Întreabă la Primărie ce acte cer și când trebuie duse",

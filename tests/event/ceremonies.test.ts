@@ -27,9 +27,9 @@ describe("event ceremonies", () => {
       city_hall_date: "2027-09-04",
       city_hall_time: "11:30",
     };
-    // Each slot takes only its own venue type.
+    // A church is only for the religious ceremony, a City Hall only for the civil one.
     expect((await call("event", "PUT", { body: { ...details, venue_id: church.id } })).status).toBe(422);
-    expect((await call("event", "PUT", { body: { ...details, church_venue_id: restaurant.id } })).status).toBe(422);
+    expect((await call("event", "PUT", { body: { ...details, church_venue_id: hall.id } })).status).toBe(422);
     expect((await call("event", "PUT", { body: { ...details, city_hall_venue_id: church.id } })).status).toBe(422);
     expect((await call("event", "PUT", { body: { ...details, church_venue_id: 9999 } })).status).toBe(422);
     expect((await call("event", "PUT", { body: { ...details, church_time: "2pm" } })).status).toBe(422);

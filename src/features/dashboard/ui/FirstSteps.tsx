@@ -16,7 +16,11 @@ const stepTexts = (step: FirstStep): { href: string; title: string; hint: string
     restaurant: { href: "/venues", title: t("The restaurant"), hint: t("Add the ones you like and compare them.") },
     guests: { href: "/guests", title: t("The guests"), hint: t("A first list is enough. It can change any time.") },
     partner: { href: "/members", title: t("Your partner"), hint: t("Send them a link, so you plan together.") },
-    invitation: { href: "/guests", title: t("The invitation"), hint: t("What guests see when they open their link.") },
+    invitation: {
+      href: "/invitation",
+      title: t("The invitation"),
+      hint: t("What guests see when they open their link."),
+    },
     tasks: { href: "/tasks", title: t("The to-dos"), hint: t("Start from the usual list, with its dates.") },
   })[step];
 

@@ -1,0 +1,56 @@
+/* Sending the invitations: who gets one, and the message it goes with. */
+.sending {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: 20px 0;
+}
+.sending-list {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sending-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+}
+.sending-list li + li {
+  border-top: 1px solid var(--line);
+}
+.sending-list li > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sending-list strong {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.sending-list small {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.sending-list .action-button {
+  flex: none;
+}
+.send-invitation {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-top: 16px;
+}
+.send-invitation .form-field,
+.send-invitation .link-dialog-actions {
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .sending-list .action-button {
+    min-height: 44px;
+  }
+}
