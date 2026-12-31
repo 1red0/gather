@@ -3324,7 +3324,8 @@
                     "ownerStaysAdmin",
                     "ownerOnlyHandOver",
                     "handOverToOther",
-                    "theyChoosePassword",
+                    "cannotOwn",
+                    "offerGone",
                     "noBudgetAccess",
                     "noBudgetUndo",
                     "viewerSeesReceipts",
@@ -6095,6 +6096,33 @@
             "type": "string"
           }
         }
+      },
+      "nextOwner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "editor",
+              "viewer"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "role"
+        ],
+        "additionalProperties": false
       },
       "ok": {
         "type": "object",
@@ -13066,6 +13094,16 @@
           },
           "can_delete": {
             "type": "boolean"
+          },
+          "offered_to": {
+            "description": "Who was offered to own it and hasn't answered; only for those who may hand it over.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offered_to_me": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -13077,7 +13115,9 @@
           "mine",
           "member",
           "owner",
-          "can_delete"
+          "can_delete",
+          "offered_to",
+          "offered_to_me"
         ],
         "additionalProperties": false
       },
@@ -13184,6 +13224,26 @@
           }
         },
         "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "weddingOfferSchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "user_id",
           "name"
         ],
         "additionalProperties": false
@@ -18544,93 +18604,6 @@
         }
       }
     },
-    "/api/v1/members/{id}/owner": {
-      "post": {
-        "operationId": "handOverWedding",
-        "summary": "Hand the wedding over to a member",
-        "description": "",
-        "tags": [
-          "Members"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
-            "example": 123
-          },
-          {
-            "in": "header",
-            "name": "X-Wedding",
-            "required": false,
-            "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
-            "example": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Done.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/member"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          },
-          "403": {
-            "description": "Only for the wedding's owner.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such member.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "They own as many weddings as they may; or still have a temporary password; or it is yourself.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "422": {
-            "$ref": "#/components/responses/422"
-          }
-        }
-      }
-    },
     "/api/v1/members/{id}/password": {
       "post": {
         "operationId": "resetMemberPassword",
@@ -23743,6 +23716,270 @@
           },
           "403": {
             "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/weddings/{id}/owner": {
+      "get": {
+        "operationId": "listNextOwners",
+        "summary": "List who could take over a wedding",
+        "description": "Its members who use a password of their own and aren't blocked.",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/nextOwner"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "post": {
+        "operationId": "offerWedding",
+        "summary": "Offer a wedding to one of its members",
+        "description": "They own it once they take it. From the master account it is theirs at once. The body repeats the wedding's name.",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/weddingOfferSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "They own as many weddings as they may; or can't own one; or it is yourself.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "put": {
+        "operationId": "takeOfferedWedding",
+        "summary": "Take a wedding that was offered to you",
+        "description": "",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It is no longer offered to you; or you own as many weddings as you may.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "endWeddingOffer",
+        "summary": "Take back or turn down the offer of a wedding",
+        "description": "",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner and who it was offered to.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           },
           "404": {
             "description": "No such wedding.",
