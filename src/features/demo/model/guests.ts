@@ -121,6 +121,7 @@ export function deleteGuest(store: DemoStore, id: number, query: URLSearchParams
   const partner = partnerOf(store, guest);
   if (partner && query.get("keep_plus_one") === "true") {
     partner.gift_amount ??= guest.gift_amount;
+    partner.gift_amount_eur ??= guest.gift_amount_eur;
     unpairGuests(store, id);
   }
   const gone = new Set(pair(store, guest).map(([, guestId]) => guestId));

@@ -4,6 +4,8 @@ import { plannedPayload } from "@/features/expenses/model/planned-drafts";
 import { ratePayload } from "@/features/expenses/model/rate-drafts";
 import { childrenOf } from "@/features/seating/model/seating";
 
+import { GIFT_FIELDS } from "@/shared/domain/gifts";
+
 import { valueOf } from "./form-rules";
 import { fieldsOf, type FormRules, type FormState, type Subject } from "./form-state";
 import { guestFacts, newPairing } from "./pairing";
@@ -14,6 +16,8 @@ type Payload = Record<string, unknown>;
 /** Fields with an editor and state of their own. */
 const OWN_EDITOR_FIELDS = ["fees", "payments", "planned_payments", "rate_on", "rest_rate_on", "children_count"];
 
+const isGift = (name: string) => GIFT_FIELDS.some((field) => field === name);
+
 /** What to save for the record itself. */
 export function payloadOf(subject: Subject, form: FormState, rules: FormRules): Payload {
   const fields = fieldsOf(subject).filter((field) => !rules.hidden.includes(field.name));
@@ -23,7 +27,7 @@ export function payloadOf(subject: Subject, form: FormState, rules: FormRules): 
     ...Object.fromEntries(
       fields
         // The plus-one's gift is the pair's, kept on their guest.
-        .filter(({ name }) => !OWN_EDITOR_FIELDS.includes(name) && !(giftHolder && name === "gift_amount"))
+        .filter(({ name }) => !OWN_EDITOR_FIELDS.includes(name) && !(giftHolder && isGift(name)))
         .map((field) => [field.name, toPayloadValue(field, valueOf(rules, form.values, field.name))]),
     ),
     ...(has("fees") && { fees: feePayload(form.fees) }),
@@ -64,10 +68,10 @@ export const onlyChanged = (now: Payload, before: Payload): Payload =>
 export function beforePairing(subject: Subject, form: FormState, payload: Payload): Payload | null {
   const { guest } = guestFacts(subject, form);
   if (!guest || !isPairingNow(subject, form)) return null;
-  const gift = payload.gift_amount ?? null;
+  const gifts = GIFT_FIELDS.map((field) => [field, payload[field] ?? null] as const);
   const isMoving = payload.table_id !== guest.table_id && payload.guest_type === guest.guest_type;
   const first = {
-    ...(gift !== guest.gift_amount && { gift_amount: gift }),
+    ...Object.fromEntries(gifts.filter(([field, amount]) => amount !== (guest[field] ?? null))),
     ...(isMoving && { table_id: payload.table_id }),
     ...(form.childMenus.length < childrenOf(guest) && { children_menus: form.childMenus }),
   };

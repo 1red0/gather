@@ -10,6 +10,7 @@ import { ImportGuestsButton } from "@/features/guests/ui/import/ImportGuestsButt
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
 import { SendInvitationDialog } from "@/features/guests/ui/invitations/SendInvitationDialog";
 import { PickedBar, PickGuestsButton } from "@/features/guests/ui/picked/PickedBar";
+import { UsualTasksButton } from "@/features/tasks/ui/UsualTasks";
 import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
@@ -63,6 +64,9 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
       </div>
       <div className="heading-actions">
         {isGuests && <GuestDownloads list={list} />}
+        {canEdit && config.key === "tasks" && !list.loading && (
+          <UsualTasksButton tasks={list.records} onAdded={list.reload} />
+        )}
         {isGuests && canEdit && <ImportGuestsButton guests={list.records as Guest[]} onChanged={list.reloadAll} />}
         {isGuests && (
           <PlannerLink className="button button-secondary" href="/invitation">

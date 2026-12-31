@@ -9,13 +9,15 @@ import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
 import { importGuests } from "./guest-import";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, swapSeats, unpairGuests } from "./guests";
 import { changePicked, deletePicked } from "./picked-guests";
-import { deleteRow, saveRow } from "./plain-rows";
+import { addTasks, deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
 import {
   appearance,
   budget,
   choice,
   event,
+  firstSteps,
+  hideFirstSteps,
   invitation,
   moveEvent,
   saveBudget,
@@ -62,6 +64,8 @@ const PAGES: Record<string, Answer> = {
   "POST event": (store, { body }) => moveEvent(store, body),
   "PATCH event": saveEventOrCeremony,
   "PUT event": saveEventOrCeremony,
+  "GET first-steps": firstSteps,
+  "PUT first-steps": (store, { body }) => hideFirstSteps(store, body),
   "GET budget": budget,
   "PUT budget": (store, { body }) => saveBudget(store, body),
   "GET invitation": invitation,
@@ -91,11 +95,12 @@ const TABLE_PARTS: Record<string, Answer> = {
 
 const PARTS: Partial<Record<string, Record<string, Answer>>> = { guests: GUEST_PARTS, tables: TABLE_PARTS };
 
-/** What is done to several guests or tables at once. */
+/** What is done to several guests, tasks or tables at once. */
 const SEVERAL: Partial<Record<string, Answer>> = {
   "POST guests/import": (store, { body }) => importGuests(store, body),
   "PATCH guests/picked": (store, { body }) => changePicked(store, body),
   "DELETE guests/picked": (store, { body }) => deletePicked(store, body),
+  "POST tasks/many": (store, { body }) => addTasks(store, body),
   "POST tables/several": (store, { body }) => addTables(store, body),
 };
 

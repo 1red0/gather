@@ -1,5 +1,6 @@
 import { findPartner, isCouple } from "@/features/guests/model/pairs";
 import { rsvpLinkState } from "@/features/guests/model/rsvp-link-state";
+import { hasGift } from "@/shared/domain/gifts";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
@@ -36,8 +37,8 @@ function fieldFilter(key: keyof Guest, label: string, allLabel: string, list: ()
 function presenceFilter(
   key: keyof Guest,
   { label, allLabel, yes, no }: { label: string; allLabel: string; yes: string; no: string },
+  has: (record: ShownGuest) => boolean,
 ): ListFilter {
-  const has = (record: ShownGuest) => record[key] != null && record[key] !== "" && record[key] !== 0;
   return {
     key,
     label,
@@ -149,18 +150,26 @@ export function guestFilters(): ListFilter[] {
     ceremonyFilter(),
     companyFilter(),
     childrenFilter(),
-    presenceFilter("phone", {
-      label: t("Phone"),
-      allLabel: t("With or without a phone"),
-      yes: t("Has a phone number"),
-      no: t("No phone number"),
-    }),
-    presenceFilter("gift_amount", {
-      label: t("Gift"),
-      allLabel: t("With or without a gift"),
-      yes: t("Gift recorded"),
-      no: t("No gift recorded"),
-    }),
+    presenceFilter(
+      "phone",
+      {
+        label: t("Phone"),
+        allLabel: t("With or without a phone"),
+        yes: t("Has a phone number"),
+        no: t("No phone number"),
+      },
+      ({ phone }) => Boolean(phone),
+    ),
+    presenceFilter(
+      "gift_amount",
+      {
+        label: t("Gift"),
+        allLabel: t("With or without a gift"),
+        yes: t("Gift recorded"),
+        no: t("No gift recorded"),
+      },
+      hasGift,
+    ),
     rsvpLinkFilter(),
   ];
 }
