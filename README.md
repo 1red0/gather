@@ -100,7 +100,9 @@ each family with their children and menus, and exports to PDF or CSV.
   standard or vegetarian). A guest and their plus-one bring at most 10 together;
   two guests with more between them can't be linked until the number is lowered.
 - **Gifts**: a couple gives one gift, recorded on the guest who brings the
-  plus-one. The bride and groom have none.
+  plus-one, in lei, in euros or both. The bride and groom have none. "Write down
+  gifts" on the Budget page takes the envelopes one after another: a name, an
+  amount, and on to the next.
 - The list shows 25 guests at a time: the bride, the groom and the godparents
   first, then everyone else. A button under the list shows them all at once.
 - Search plus filters by type, side, RSVP, menu, table, plus-one, children,

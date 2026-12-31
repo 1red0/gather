@@ -36,6 +36,19 @@ describe("one gift per couple", () => {
     expect(await getGuest(ioanaId)).toMatchObject({ gift_amount: null });
   });
 
+  it("keeps lei and euros apart, and adds each on its own", async () => {
+    const dan = await addGuest({ name: "Dan Ion", gift_amount: 300 });
+    const ioana = await addGuest({ name: "Ioana Ion", gift_amount: 200, gift_amount_eur: 100 });
+    await pair(dan.id, ioana.id);
+    expect(await getGuest(dan.id)).toMatchObject({ gift_amount: 500, gift_amount_eur: 100 });
+    expect(await getGuest(ioana.id)).toMatchObject({ gift_amount: null, gift_amount_eur: null });
+    expect((await patchGuest(ioana.id, { gift_amount_eur: 50 })).status).toBe(422);
+    expect((await patchGuest(dan.id, { gift_amount_eur: 150 })).body).toMatchObject({
+      gift_amount: 500,
+      gift_amount_eur: 150,
+    });
+  });
+
   it("adds the plus-one's amount to their guest's when they are linked, and frees it once unlinked", async () => {
     const dan = await addGuest({ name: "Dan Ion", gift_amount: 300 });
     const ioana = await addGuest({ name: "Ioana Ion", gift_amount: 200 });

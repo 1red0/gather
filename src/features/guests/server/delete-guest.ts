@@ -21,6 +21,7 @@ async function leavePlusOne(trx: Executor, guest: Guest): Promise<void> {
     await setOnGuests(trx, [linked.id], {
       rsvp_token: linked.rsvp_token ?? guest.rsvp_token,
       gift_amount: linked.gift_amount ?? guest.gift_amount,
+      gift_amount_eur: linked.gift_amount_eur ?? guest.gift_amount_eur,
     });
   });
 }

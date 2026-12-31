@@ -45,7 +45,7 @@ describe("the form of a guest", () => {
     const form = filled(subject, { values, plusOne: { name: " Dan ", menu_type: "standard", phone: "" } });
     const rules = rulesOf(subject, form, money);
     expect(rules.locked).toEqual(expect.arrayContaining(["guest_side", "plus_one", "table_id", "attends_church"]));
-    expect(rules.hidden).toEqual(["gift_amount", "rsvp_status"]);
+    expect(rules.hidden).toEqual(["gift_amount", "gift_amount_eur", "rsvp_status"]);
     const payload = save(subject, form);
     expect(payload).toMatchObject({ guest_side: "none", plus_one: true, table_id: 7, attends_church: true });
     expect(payload).toMatchObject({ partner: { name: "Dan", menu_type: "standard", phone: null } });

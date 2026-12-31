@@ -1,6 +1,7 @@
 /** Who comes with whom in the demo, and what always holds for a guest. */
 import { refuse } from "@/shared/errors";
 import { isCoupleType, MAX_CHILDREN, requiresConfirmedRsvp } from "@/shared/domain/enums";
+import { bothGifts, NO_GIFT } from "@/shared/domain/gifts";
 
 import type { DemoGuest } from "./blank-rows";
 import { find, put, type DemoStore, type Ref } from "./store";
@@ -65,9 +66,8 @@ export function link(store: DemoStore, guest: DemoGuest, partner: DemoGuest, kep
   if (find(store, "guests", partner.id)) shareFrom(guest, partner, kept);
   else put(store, ["guests", partner.id], partner);
   if (partner.guest_type === "godparent") guest.guest_type = "godparent";
-  if (partner.gift_amount != null)
-    Object.assign(guest, { gift_amount: (guest.gift_amount ?? 0) + partner.gift_amount });
-  Object.assign(partner, { gift_amount: null, plus_one: false, partner_id: null });
+  Object.assign(guest, bothGifts(guest, partner));
+  Object.assign(partner, { ...NO_GIFT, plus_one: false, partner_id: null });
   Object.assign(guest, { plus_one: true, partner_id: partner.id });
   settle(store, guest);
 }

@@ -38,6 +38,8 @@ export const recordLists = {
   Side: "Din partea cui",
   Phone: "Telefon",
   "Gift received (RON)": "Dar primit (RON)",
+  "Gift received (EUR)": "Dar primit (EUR)",
+  "For euros in the envelope.": "Pentru euro din plic.",
   "Bringing a plus-one": "Vine cu însoțitor",
   "Add table": "Adaugă masă",
   "Table added.": "Masă adăugată.",
