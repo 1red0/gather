@@ -27,6 +27,7 @@ These rules are for every agent and every task. The guides hold the rest: **read
 | look for where something is | [README.md, Project structure](README.md#project-structure) |
 | write any code | [code-style.md](docs/guides/code-style.md) |
 | add, move or split a file | [structure.md](docs/guides/structure.md) |
+| change anything people see, one word or pixel included | [design.md](docs/guides/design.md) |
 | work on a screen or its styles | [screens.md](docs/guides/screens.md) |
 | write a text people read | [translations.md](docs/guides/translations.md) |
 | add or change an API route or a refusal | [api.md](docs/guides/api.md) |
@@ -46,6 +47,7 @@ These rules are for every agent and every task. The guides hold the rest: **read
 - **Imports go one way:** `src/app` → `src/features` → `src/shared`, and `src/server` only from a feature's `server` folder.
 - **Every wedding is on its own.** Never read or change planning data without its wedding, and record every write in the history.
 - **The repository is public.** No secrets, no real people's names or data, and no word about an unfixed security problem in code, tests, commits, PRs, issues or logs.
+- **Look at what you changed.** Open it, on a phone first, before you say that it's done: tests find a button by its name even when nobody can read it.
 - **The guides stay true.** When a change makes one wrong, correct it in the same PR; CI checks that every file they name exists.
 
 ## Design system
