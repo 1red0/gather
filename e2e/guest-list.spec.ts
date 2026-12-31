@@ -1,6 +1,16 @@
 /** The guest list: its pages, renaming and deleting, and its downloads. */
 import { expect, test } from "@playwright/test";
-import { addGuest, openDialog, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import {
+  addGuest,
+  openDialog,
+  expectDownload,
+  expectNoHorizontalScroll,
+  ro,
+  uniqueName,
+  openMore,
+  searchFor,
+  unfold,
+} from "./helpers";
 
 test("the guest list shows the mock guests", async ({ page }) => {
   await page.goto("/guests");
@@ -100,6 +110,7 @@ test("the couple renames a guest and then deletes them", async ({ page, request 
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
   const row = page.getByRole("row").filter({ hasText: name });
+  await unfold(row);
   await row.getByRole("button", { name: ro("Edit") }).click();
   const dialog = page.getByRole("dialog");
   const renamed = `${name} Pop`;
@@ -138,10 +149,9 @@ test("deleting one of a pair asks whether the plus-one goes too", async ({ page,
   await page.getByRole("searchbox").fill(name);
   const question = page.getByRole("dialog", { name: ro("Delete {name}?", { name }) });
   await openDialog(
-    page
-      .getByRole("row")
-      .filter({ has: page.getByText(name, { exact: true }) })
-      .getByRole("button", { name: ro("Delete") }),
+    (await unfold(page.getByRole("row").filter({ has: page.getByText(name, { exact: true }) }))).getByRole("button", {
+      name: ro("Delete"),
+    }),
     question,
   );
   await expect(question).toContainText(partnerName);
@@ -156,11 +166,30 @@ test("deleting one of a pair asks whether the plus-one goes too", async ({ page,
 
 test("the guest list downloads as a CSV", async ({ page }) => {
   await page.goto("/guests");
+  await openMore(page);
   const csv = await expectDownload(page, () => page.getByRole("button", { name: ro("Download CSV") }).click(), "csv");
   expect(csv.toString("utf8")).toContain("Ioana Exemplu");
 });
 
-test("the guest list downloads as a PDF", async ({ page }) => {
+test("the guest list downloads as a PDF: with tables, or whom the page shows with answers and phones", async ({
+  page,
+}) => {
   await page.goto("/guests");
-  await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+  await openMore(page);
+  const open = page.getByRole("button", { name: ro("Export PDF") });
+  const dialog = page.getByRole("dialog");
+  await openDialog(open, dialog);
+  await expect(dialog.getByRole("radio")).toHaveCount(2);
+  await expectDownload(page, () => dialog.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+  await expect(page.getByRole("status").filter({ hasText: "lista-invitati-" })).toBeVisible();
+
+  await searchFor(page, "Ioana Exemplu");
+  await openMore(page);
+  await openDialog(open, dialog);
+  await expect(
+    dialog.getByRole("radio", { name: ro("Only the guest I see now, with answer and phone") }),
+  ).toBeChecked();
+  await expectNoHorizontalScroll(page);
+  await expectDownload(page, () => dialog.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+  await expect(page.getByRole("status").filter({ hasText: "raspunsuri-si-telefoane-" })).toBeVisible();
 });

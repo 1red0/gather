@@ -131,6 +131,16 @@ test("tasks are ticked off and back", async ({ page, request }, testInfo) => {
   await expect(done).not.toBeChecked();
 });
 
+test("long names and notes stay within the page", async ({ page, request }, testInfo) => {
+  const name = `${uniqueName(testInfo, "Lung")} ${"lung".repeat(15)}`;
+  const data = { name, category: "other", notes: "O notiță lungă, pe un singur rând. ".repeat(4) };
+  const made = await request.post("/api/v1/other-expenses", { data });
+  expect(made.ok(), await made.text()).toBeTruthy();
+  await page.goto("/other-expenses");
+  await expect(rowWith(page, name)).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});
+
 test("a list sorts by one column at a time", async ({ page, request }, testInfo) => {
   const marker = uniqueName(testInfo, "Sortare");
   for (const [name, price] of [

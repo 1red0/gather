@@ -4,7 +4,6 @@ import { CEREMONIES, type Ceremony } from "@/shared/domain/enums";
 import type { Guest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
-import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { useEventForm } from "../hooks/useEventForm";
@@ -36,36 +35,28 @@ export function EventEditor({
   onReloaded: (fresh: EventData) => void;
   onGuestsSaved: (ceremony: Ceremony, saved: Guest[]) => void;
 }) {
-  const canEdit = useCanEdit();
   const { form, change, changed, busy, error, save, moving } = useEventForm(event, onReloaded);
   return (
     <>
       <div className="event-layout">
         <form className="insight-panel event-form" onSubmit={save}>
-          {/* View-only accounts see the settings, disabled. */}
-          <fieldset className="view-only-fields" disabled={!canEdit}>
-            {(["restaurant", "church", "city_hall"] as const).map((slot) => (
-              <EventSlotFields
-                key={slot}
-                slot={slot}
-                form={form[slot]}
-                venues={venues}
-                guests={guests}
-                afterParty={isAfterParty(slot, form)}
-                onChange={(values) => change(slot, values)}
-              />
-            ))}
-          </fieldset>
-          {canEdit && (
-            <>
-              <small className="field-hint">
-                {t("The address and map link come from the venue.")}{" "}
-                <PlannerLink href="/venues">{t("Edit them on the Venues page.")}</PlannerLink>
-              </small>
-              <ErrorMessage error={error} />
-              <SaveBar changed={changed} busy={busy} />
-            </>
-          )}
+          {(["restaurant", "church", "city_hall"] as const).map((slot) => (
+            <EventSlotFields
+              key={slot}
+              slot={slot}
+              form={form[slot]}
+              venues={venues}
+              guests={guests}
+              afterParty={isAfterParty(slot, form)}
+              onChange={(values) => change(slot, values)}
+            />
+          ))}
+          <small className="field-hint">
+            {t("The address and map link come from the venue.")}{" "}
+            <PlannerLink href="/venues">{t("Edit them on the Venues page.")}</PlannerLink>
+          </small>
+          <ErrorMessage error={error} />
+          <SaveBar changed={changed} busy={busy} />
         </form>
         <EventPreview places={invitationPreview(form, venues)} changed={changed} />
       </div>

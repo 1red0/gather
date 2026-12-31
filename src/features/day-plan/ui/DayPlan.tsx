@@ -7,13 +7,13 @@ import { useResourceList, type ResourceList } from "@/features/records/hooks/use
 import { useRowActions } from "@/features/records/hooks/useRowActions";
 import { RecordEditor } from "@/features/records/ui/RecordEditor";
 import { longDate, type WeddingDates } from "@/shared/client/event-details";
-import { capitalize, todayIso } from "@/shared/client/format";
+import { capitalize } from "@/shared/client/format";
 import type { DayMoment } from "@/shared/domain/records";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
-import { PdfButton } from "@/shared/ui/PdfButton";
+import { MakePdfButton, type MakePdf } from "@/shared/ui/PdfButton";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { useToast } from "@/shared/ui/Toast";
@@ -83,13 +83,13 @@ export function DayPlan() {
   const { deleteRecord } = useRowActions(config, list);
   const [editing, setEditing] = useState<{ record: DayMoment | null } | null>(null);
 
-  async function make() {
+  const make: MakePdf = async (about) => {
     if (!event.data) return;
     // Loaded on demand: the PDF library is only needed for this button.
     const { downloadDayPlanPdf } = await import("../pdf/day-plan-pdf");
     const lines = dayLines(list.records as DayMoment[], event.data);
-    await downloadDayPlanPdf({ lines, date: event.data.event_date, generatedOn: todayIso() });
-  }
+    await downloadDayPlanPdf({ ...about, lines });
+  };
 
   return (
     <section className="page-content" aria-labelledby="day-plan-title">
@@ -100,7 +100,11 @@ export function DayPlan() {
           <p className="page-description">{config.description}</p>
         </div>
         <div className="heading-actions">
-          <PdfButton hasData={list.loading ? null : list.records.length > 0} ready={event.data !== null} make={make} />
+          <MakePdfButton
+            hasData={list.loading ? null : list.records.length > 0}
+            ready={event.data !== null}
+            make={make}
+          />
           {canEdit && (
             <button className="button button-primary" type="button" onClick={() => setEditing({ record: null })}>
               <span aria-hidden="true">+</span> {config.phrases.add}

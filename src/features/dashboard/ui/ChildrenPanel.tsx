@@ -7,13 +7,12 @@ import {
   type ChildrenReport,
 } from "@/features/guests/model/children-report";
 import { describeChildMenus, tableTitleById } from "@/features/seating/model/seating";
-import { todayIso } from "@/shared/client/format";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { DownloadCsvButton } from "@/shared/ui/DownloadCsvButton";
 import { MenuIcon } from "@/shared/ui/MenuIcon";
 import { PanelHeading } from "@/shared/ui/Panel";
-import { PdfButton, pdfEventLine } from "@/shared/ui/PdfButton";
+import { MakePdfButton, type MakePdf } from "@/shared/ui/PdfButton";
 import { itemAt } from "@/shared/item-at";
 
 import { MixRow } from "./MixRow";
@@ -70,15 +69,12 @@ function ExportChildrenButton({
   tables: SeatingTable[];
   hasData: boolean;
 }) {
-  async function make() {
+  const make: MakePdf = async (about) => {
     // Loaded on demand: the PDF library is only needed for this button.
-    const [{ downloadChildrenPdf }, line] = await Promise.all([
-      import("@/features/guests/pdf/children-pdf"),
-      pdfEventLine(),
-    ]);
-    await downloadChildrenPdf({ guests, tables, eventLine: line, generatedOn: todayIso() });
-  }
-  return <PdfButton hasData={hasData} make={make} />;
+    const { downloadChildrenPdf } = await import("@/features/guests/pdf/children-pdf");
+    await downloadChildrenPdf({ ...about, guests, tables });
+  };
+  return <MakePdfButton hasData={hasData} make={make} />;
 }
 
 /** Children and their parents: counts, menus and one row per family, with the report downloads. */

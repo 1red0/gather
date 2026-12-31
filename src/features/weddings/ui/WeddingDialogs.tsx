@@ -1,6 +1,7 @@
 "use client";
 
 import { StorageLimitDialog, StorageTotalDialog } from "@/features/attachments/ui/StorageDialogs";
+import { DownloadDialog, DownloadEverything } from "@/features/records/ui/DownloadEverything";
 import type { OwnWeddingLimit } from "@/shared/domain/wedding-limit";
 import type { Wedding } from "@/shared/domain/weddings";
 import { t } from "@/shared/i18n";
@@ -16,7 +17,7 @@ import { LimitReachedDialog, NewWeddingDialog } from "./NewWedding";
 /** What is asked before something is done to the weddings, or to one of them. */
 export type WeddingQuestion =
   | { about: "new" | "total" }
-  | { about: "rename" | "storage" | "cancel" | "handOver" | "leave" | "delete"; wedding: Wedding };
+  | { about: "rename" | "download" | "storage" | "cancel" | "handOver" | "leave" | "delete"; wedding: Wedding };
 
 function LeaveDialog({
   wedding,
@@ -121,6 +122,7 @@ function AboutOne({
     );
   if (about === "leave")
     return <LeaveDialog wedding={wedding} onLeave={() => actions.leave(wedding).then(onClose)} onClose={onClose} />;
+  if (about === "download") return <DownloadDialog wedding={wedding} onClose={onClose} />;
   if (about === "delete")
     return (
       <NameDialog
@@ -133,7 +135,10 @@ function AboutOne({
         deleting
         onSave={(name) => actions.remove(wedding, name).then(onClose)}
         onClose={onClose}
-      />
+      >
+        <p className="page-description">{t("Save a copy first, if you may need anything from it later.")}</p>
+        <DownloadEverything wedding={wedding} />
+      </NameDialog>
     );
   if (!limits.storage) return null;
   return (

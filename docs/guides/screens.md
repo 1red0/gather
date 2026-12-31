@@ -32,6 +32,7 @@ Many people use the app on an iPhone, in Safari or in Chrome. Check every change
 - Copy with `CopyButton` or `copyText()`, never with `navigator.clipboard` directly: Chrome on iPhone holds that call back until the tap has passed.
 - A file picker's real input lies unseen over its button (`.file-button`). A hidden input opened with `.click()` loses taps.
 - Popups are a native `<dialog>` with `useModalDialog()`; the page behind doesn't scroll then, and Back closes the popup (`src/shared/client/back-button.ts`). A page with a form of its own warns with `useUnsavedWarning(changed)`.
+- A list starts in the upper third of the screen: a heading's buttons go in `MoreActions`, but for the one that adds (`button-add`), and long details in a `FoldingPanel`. `useCards()` says when lists are cards.
 - Bars fixed at the bottom stay above the tab bar: `bottom: calc(var(--tab-bar) + …)`. Inputs are 16 px on phones, or iPhones zoom in.
 - An animation that ends with a `transform` breaks fixed bars inside it: use `animation-fill-mode: backwards`.
 - Text in an SVG smaller than one unit is drawn badly by Safari: the room plan writes through `PlanText`. A drag on an SVG needs a `touchstart` listener with `passive: false`.

@@ -8,51 +8,46 @@ import { statusOf } from "../model/children-report";
 import { countPeople, describePeople } from "@/features/seating/model/seating";
 import type { Guest } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
-import { eventTitleLine, finish, paragraph, titleBlock, type TitleLine } from "@/shared/pdf/blocks";
-import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
+import { finish, paragraph } from "@/shared/pdf/blocks";
+import { downloadPdf } from "@/shared/pdf/files";
 import { createPdf, type PdfAssets } from "@/shared/pdf/pdf";
+import { type AboutWedding, titleBlock, titleWithWedding } from "@/shared/pdf/wedding";
 
 import { buildGuestList } from "../model/guest-list";
 import { drawNames } from "./name-columns";
 
-export interface GuestListPdfInput {
+export interface GuestListPdfInput extends AboutWedding {
   /** Every guest, with their table's number as `table_number`. */
   guests: Guest[];
-  /** "Saturday, 12 September 2027 at 17:00 · Restaurant", when known. */
-  eventLine?: string | null;
-  /** YYYY-MM-DD. */
-  generatedOn: string;
 }
 
 /** "120 people · 8 guests have not replied yet"; nothing for an empty list. */
-function countLine(listed: Guest[]): TitleLine[] {
+function countLine(listed: Guest[]): string[] {
   if (!listed.length) return [];
   const awaiting = listed.filter((guest) => statusOf(guest) === "pending").length;
   const parts = [
     describePeople(countPeople(listed)),
-    awaiting ? tn(awaiting, "{n} guest has not replied yet", "{n} guests have not replied yet") : null,
+    awaiting ? tn(awaiting, "{n} guest has not replied yet", "{n} guests have not replied yet") + " (*)" : null,
   ];
-  return [{ text: parts.filter(Boolean).join(" · ") }];
+  return [parts.filter(Boolean).join(" · ")];
 }
 
 /** The PDF file's bytes. */
 export async function buildGuestListPdf(input: GuestListPdfInput, assets: PdfAssets): Promise<Uint8Array> {
   const title = t("Guest list");
-  const pdf = await createPdf(title, assets);
+  const pdf = await createPdf(titleWithWedding(title, input), assets);
   const { listed, weddingParty, others } = buildGuestList(input.guests);
 
-  titleBlock(pdf, title, input.generatedOn, [...eventTitleLine(input.eventLine), ...countLine(listed)]);
+  titleBlock(pdf, title, input, countLine(listed));
   if (!listed.length) paragraph(pdf, t("No guests yet"));
   if (weddingParty.length) {
     drawNames(pdf, t("The couple and the godparents"), weddingParty);
     pdf.y -= 22;
   }
   if (others.length) drawNames(pdf, t("Guests A to Z"), others);
-  return finish(pdf, title);
+  return finish(pdf, titleWithWedding(title, input));
 }
 
 /** Builds the PDF and saves it through the browser's download. */
-export async function downloadGuestListPdf(input: GuestListPdfInput): Promise<void> {
-  const bytes = await buildGuestListPdf(input, await loadPdfAssets(input));
-  await downloadPdfFile(bytes, t("guest-list-{date}.pdf", { date: input.generatedOn }));
-}
+export const downloadGuestListPdf = (input: GuestListPdfInput): Promise<void> =>
+  downloadPdf(t("guest-list"), input, buildGuestListPdf);

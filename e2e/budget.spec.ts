@@ -1,11 +1,37 @@
 /** The Budget page's totals, and a venue's real price. */
-import { expect, test } from "@playwright/test";
-import { addGuest, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { expect, type Page, test } from "@playwright/test";
+import { addGuest, expectDownload, expectNoHorizontalScroll, openDialog, openMore, ro, uniqueName } from "./helpers";
 import { MOCK_VENUES } from "./mock-data";
 import { itemAt } from "../src/shared/item-at";
 
+/** Opens a panel that phones keep folded. */
+async function showDetails(page: Page, title: string) {
+  const heading = page.getByRole("heading", { name: ro(title) });
+  await expect(heading).toBeVisible();
+  const show = page.getByRole("button", { name: ro("Show: {title}", { title: ro(title) }) });
+  if (await show.isVisible()) await show.click();
+}
+
+test("budget: a payment opens at the vendor's payments, and on phones the details are folded", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/demo/expenses");
+  await expect(page.getByText(ro("Next payment"))).toBeInViewport();
+  const paid = page.getByRole("button", { name: /^Arată și \d+ (de )?cheltuieli plătite$/ });
+  await expect(paid).toHaveCount(isMobile ? 1 : 0);
+
+  const dialog = page.getByRole("dialog");
+  await openDialog(page.getByRole("button", { name: /Formația, 5 ore/ }).first(), dialog);
+  await expect(dialog.getByRole("group", { name: ro("Payments made") })).toBeInViewport();
+  await dialog.getByRole("button", { name: ro("Cancel") }).click();
+  await expect(dialog).toBeHidden();
+  await expectNoHorizontalScroll(page);
+});
+
 test("budget: totals include the venues, and download as a PDF", async ({ page }) => {
   await page.goto("/expenses");
+  await showDetails(page, "Cost details");
   // The church and City Hall fees are in the cost details.
   for (const fee of [itemAt(MOCK_VENUES.church.fees, 0).name, itemAt(MOCK_VENUES.cityHall.fees, 0).name]) {
     await expect(page.getByText(fee).first()).toBeVisible();
@@ -13,6 +39,7 @@ test("budget: totals include the venues, and download as a PDF", async ({ page }
   const total = page.getByText(/RON$/).first();
   await expect(total).not.toHaveText(/^0,00 RON$/);
   await expectNoHorizontalScroll(page);
+  await openMore(page);
   await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
 
   // The dress costs 4000, 1000 of it paid: its own page says what is left.

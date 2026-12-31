@@ -23,6 +23,7 @@ import { BehindThePages } from "./BehindThePages";
 import { MobileBar } from "./MobileBar";
 import { Sidebar } from "./Sidebar";
 import { TabBar } from "./TabBar";
+import { ViewOnlyNote } from "./ViewOnlyNote";
 
 const shellClass = (menuOpen: boolean, demo: boolean) =>
   ["app-shell", menuOpen && "menu-open", demo && "is-demo"].filter(Boolean).join(" ");
@@ -70,6 +71,7 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
           <main className="main-content" id="main-content" tabIndex={-1} key={pathname}>
             <PageDecor />
             {demo && <DemoNotice />}
+            <ViewOnlyNote account={account} />
             <CancelledNotice cancelledAt={account.cancelledAt} />
             <PageIconContext value={current?.icon}>{children}</PageIconContext>
           </main>

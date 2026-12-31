@@ -11,10 +11,11 @@ import type { RoomPlanData } from "../model/room/types";
 import { countPeople, describePeople, menuCounts, type MenuCounts } from "../model/seating";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
-import { eventTitleLine, finish, numberBoxes, paragraph, section, sectionHere, titleBlock } from "@/shared/pdf/blocks";
+import { finish, numberBoxes, paragraph, section, sectionHere } from "@/shared/pdf/blocks";
 import { COLORS } from "@/shared/pdf/colors";
-import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
+import { downloadPdf } from "@/shared/pdf/files";
 import { createPdf, type Pdf, type PdfAssets } from "@/shared/pdf/pdf";
+import { type AboutWedding, titleBlock, titleWithWedding } from "@/shared/pdf/wedding";
 import { clean } from "@/shared/pdf/words";
 
 import { isPending, nameWithChildren, seatingSummary, type SeatedTable } from "../model/seated";
@@ -25,13 +26,9 @@ import { drawRoomSetup } from "./room-setup";
 import { drawTableCards } from "./table-cards";
 import { drawTableTiles } from "./table-tiles";
 
-export interface SeatingPdfInput {
+export interface SeatingPdfInput extends AboutWedding {
   tables: SeatingTable[];
   guests: Guest[];
-  /** "Saturday, 12 September 2027 at 17:00 · Restaurant, Street 1", when known. */
-  eventLine?: string | null;
-  /** YYYY-MM-DD. */
-  generatedOn: string;
   /** The room plan; left out, the PDF has no plan page. */
   room?: RoomPlanData | null;
 }
@@ -130,11 +127,11 @@ function drawTables(pdf: Pdf, { tables, seated, pending }: Seating): void {
 export async function buildSeatingPdf(input: SeatingPdfInput, assets: PdfAssets): Promise<Uint8Array> {
   const { tables, guests, room } = input;
   const title = t("Seating plan");
-  const pdf = await createPdf(title, assets);
+  const pdf = await createPdf(titleWithWedding(title, input), assets);
   const seating = seatingOf(tables, guests);
 
   // The first page: the summary, the menus, every table at a glance and who still has no table.
-  titleBlock(pdf, title, input.generatedOn, eventTitleLine(input.eventLine));
+  titleBlock(pdf, title, input);
   drawNumbers(pdf, seating);
   drawDiets(pdf, seating);
   if (tables.length) {
@@ -153,11 +150,9 @@ export async function buildSeatingPdf(input: SeatingPdfInput, assets: PdfAssets)
     section(pdf, t("FIND A SEAT"), t("Guests A to Z"));
     drawGuestIndex(pdf, seating.seated);
   }
-  return finish(pdf, title);
+  return finish(pdf, titleWithWedding(title, input));
 }
 
 /** Builds the PDF and saves it through the browser's download. */
-export async function downloadSeatingPdf(input: SeatingPdfInput): Promise<void> {
-  const bytes = await buildSeatingPdf(input, await loadPdfAssets(input));
-  await downloadPdfFile(bytes, t("seating-plan-{date}.pdf", { date: input.generatedOn }));
-}
+export const downloadSeatingPdf = (input: SeatingPdfInput): Promise<void> =>
+  downloadPdf(t("seating-plan"), input, buildSeatingPdf);

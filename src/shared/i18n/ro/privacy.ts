@@ -59,8 +59,8 @@ export const privacy = {
   "The legal basis is the legitimate interest in a safe app that works well (GDPR, article 6(1)(f)).":
     "Temeiul legal este interesul legitim de a avea o aplicație sigură, care funcționează bine (GDPR, articolul 6 alineatul (1) litera (f)).",
   "Who can see the data": "Cine poate vedea datele",
-  "The members of a wedding see its plan, its guests included. Receipts are seen only by those the couple allows. Members can download lists and give a supplier what it needs, such as the number of menus, or who has an allergy or a diet.":
-    "Membrii unei nunți îi văd planul, inclusiv invitații. Bonurile le văd doar cei cărora mirii le permit. Membrii pot descărca liste și pot da unui furnizor ce îi trebuie, de exemplu numărul de meniuri sau cine are o alergie ori o dietă.",
+  "The members of a wedding see its plan, its guests included. Receipts are seen only by those the couple allows. Members can download the lists, or the whole plan at once with the receipts they may see, and give a supplier what it needs, such as the number of menus, or who has an allergy or a diet.":
+    "Membrii unei nunți îi văd planul, inclusiv invitații. Bonurile le văd doar cei cărora mirii le permit. Membrii pot descărca listele, sau tot planul deodată, cu bonurile pe care au voie să le vadă, și pot da unui furnizor ce îi trebuie, de exemplu numărul de meniuri sau cine are o alergie ori o dietă.",
   "Whoever runs the app can open any wedding and account, for example to help or to fix a problem. Nobody can read passwords.":
     "Administratorul aplicației poate deschide orice nuntă și orice cont, de exemplu ca să ajute sau să rezolve o problemă. Parolele nu le poate citi nimeni.",
   "Whoever has an invitation link sees the names and answers on that invitation, the couple's names, and what the couple wrote for their guests, so don't pass yours on.":

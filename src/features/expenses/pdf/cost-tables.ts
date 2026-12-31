@@ -88,8 +88,8 @@ export const paymentsTable = (input: ExpensesPdfInput): MoneyTable => ({
   eyebrow: t("WHAT IS OWED"),
   title: t("Payments"),
   columns: [
-    { header: t("Item"), width: 0.25 },
-    { header: t("Category"), width: 0.13 },
+    { header: t("Item"), width: 0.23 },
+    { header: t("Category"), width: 0.15 },
     { header: t("Next due"), width: 0.14 },
     { header: t("Cost"), width: 0.16, align: "right" },
     { header: t("Paid"), width: 0.16, align: "right" },

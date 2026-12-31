@@ -3,7 +3,7 @@
 import { choiceLabel } from "@/features/records/model/choices";
 import type { PlannerData } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
-import { PanelHeading } from "@/shared/ui/Panel";
+import { FoldingPanel } from "@/shared/ui/FoldingPanel";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { itemAt } from "@/shared/item-at";
@@ -40,9 +40,7 @@ function TypeComparison({
         <PlaceIcon kind={type} />
         {choiceLabel("venue_type", type)}
       </h3>
-      {!isPicked && (
-        <p className="venue-comparison-note">{t("None is picked yet, so the first one added counts for now.")}</p>
-      )}
+      {!isPicked && <p className="panel-note">{t("None is picked yet, so the first one added counts for now.")}</p>}
       <div className="table-scroll">
         <table className="records-table expense-table">
           <thead>
@@ -96,9 +94,13 @@ export function VenueComparisonPanel({
   const comparisons = compareVenues(data, guests.count);
   if (!comparisons.length) return null;
   return (
-    <section className="insight-panel expense-lines venue-comparison">
-      <PanelHeading eyebrow={t("BEFORE YOU DECIDE")} icon="venues" title={t("Compare venues")} />
-      <p className="venue-comparison-note">
+    <FoldingPanel
+      className="expense-lines venue-comparison"
+      eyebrow={t("BEFORE YOU DECIDE")}
+      icon="venues"
+      title={t("Compare venues")}
+    >
+      <p className="panel-note">
         {t(
           "Only one venue of each type is in the total: the one picked here or on the Event page, which is also the one guests see on their RSVP links.",
         )}{" "}
@@ -133,6 +135,6 @@ export function VenueComparisonPanel({
           onPick={pick}
         />
       ))}
-    </section>
+    </FoldingPanel>
   );
 }

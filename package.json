@@ -38,6 +38,7 @@
     "@vercel/blob": "^3.0.1",
     "@vercel/functions": "^4.0.8",
     "@vercel/speed-insights": "^2.1.1",
+    "fflate": "^0.8.4",
     "heic-to": "^1.6.7",
     "kysely": "^0.29.10",
     "next": "16.5.3",

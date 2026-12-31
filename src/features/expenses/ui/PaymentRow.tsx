@@ -7,7 +7,6 @@ import { CURRENCIES, type Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 import { AmountInput, AmountRead } from "@/shared/ui/AmountInput";
 import { DateInput } from "@/shared/ui/DateInput";
-import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
 import { isLongAgo, type PaymentDraft } from "../model/payment-drafts";
 
@@ -38,15 +37,13 @@ function PaymentWorth({ payment: { paid_on, saved }, counted }: Pick<PaymentRowP
 
 /** One payment: when, how much, in which currency, a note and its receipts. */
 export function PaymentRow({ payment, n, today, counted, files, onChange, onRemove }: PaymentRowProps) {
-  const viewOnly = useViewOnly();
   return (
-    <li className={`payment-row${viewOnly ? " is-locked" : ""}`}>
+    <li className="payment-row">
       <DateInput
         className="payment-date"
         aria-label={t("Payment {n}: date", { n })}
         required
         max={today}
-        {...lockProps(viewOnly, viewOnly)}
         value={payment.paid_on}
         onChange={(paid_on) => onChange({ paid_on })}
       />
@@ -56,14 +53,12 @@ export function PaymentRow({ payment, n, today, counted, files, onChange, onRemo
         placeholder={t("Amount")}
         required
         aboveZero
-        {...lockProps(viewOnly)}
         value={payment.amount}
         onChange={(amount) => onChange({ amount })}
       />
       <select
         className="payment-currency"
         aria-label={t("Payment {n}: currency", { n })}
-        disabled={viewOnly}
         value={payment.currency}
         onChange={(event) => onChange({ currency: event.target.value as Currency })}
       >
@@ -79,22 +74,19 @@ export function PaymentRow({ payment, n, today, counted, files, onChange, onRemo
         aria-label={t("Payment {n}: note", { n })}
         placeholder={t("Note, e.g. deposit")}
         maxLength={200}
-        {...lockProps(viewOnly)}
         value={payment.note}
         onChange={(event) => onChange({ note: event.target.value })}
       />
-      {!viewOnly && (
-        <button
-          type="button"
-          className="icon-button payment-remove"
-          aria-label={t("Remove payment {n}", { n })}
-          onClick={onRemove}
-        >
-          ×
-        </button>
-      )}
-      {!viewOnly && <AmountRead typed={payment.amount} currency={payment.currency} aboveZero />}
-      {!viewOnly && isLongAgo(payment.paid_on, today) && (
+      <button
+        type="button"
+        className="icon-button payment-remove"
+        aria-label={t("Remove payment {n}", { n })}
+        onClick={onRemove}
+      >
+        ×
+      </button>
+      <AmountRead typed={payment.amount} currency={payment.currency} aboveZero />
+      {isLongAgo(payment.paid_on, today) && (
         <small className="payment-worth is-doubtful">{t("That is years ago. Is the date right?")}</small>
       )}
       {payment.currency !== counted.currency && (

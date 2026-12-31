@@ -121,3 +121,22 @@ textarea.link-dialog-url {
     height: 42px;
   }
 }
+/* A record's lines to read: what it is, then its value. */
+.record-lines {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.record-details .record-lines {
+  margin: 16px 0;
+}
+.record-lines dt {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.record-lines dd {
+  margin: 2px 0 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

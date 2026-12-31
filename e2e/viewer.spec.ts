@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectDownload, expectNoHorizontalScroll, ro, showPlan } from "./helpers";
+import { expectDownload, expectNoHorizontalScroll, openMore, ro, showPlan, unfold } from "./helpers";
 import { MOCK_GUESTS } from "./mock-data";
 import { E2E_VIEWER } from "./user";
 
@@ -23,6 +23,15 @@ async function viewOnly(page: Page) {
   await expect(page.locator(".user-role")).toHaveText(ro("View only"));
 }
 
+test("dashboard: says that nothing can be changed, and finds someone's table", async ({ page }) => {
+  await viewOnly(page);
+  await expect(page.getByRole("note")).toContainText(ro("You can look at the plan, but not change it."));
+  const panel = page.getByRole("region", { name: ro("Find someone") });
+  await panel.getByRole("searchbox").fill(MOCK_GUESTS[0].name);
+  await expect(panel.getByRole("listitem").first()).toContainText(MOCK_GUESTS[0].name);
+  await expectNoHorizontalScroll(page);
+});
+
 test("guests: the list and each guest's details show, but nothing can be changed", async ({ page }) => {
   const guest = MOCK_GUESTS[0].name;
   await page.goto("/guests");
@@ -34,29 +43,22 @@ test("guests: the list and each guest's details show, but nothing can be changed
   await expect(page.locator(".rsvp-link-action")).toHaveCount(0);
   await expect(page.locator("select.rsvp-select")).toHaveCount(0);
 
-  await page
-    .locator("tr")
-    .filter({ hasText: guest })
+  await (
+    await unfold(page.locator("tr").filter({ hasText: guest }))
+  )
     .getByRole("button", { name: ro("Details") })
     .click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: guest })).toBeVisible();
-  await expect(dialog.locator('input[name="name"]')).toHaveValue(guest);
-  // Text stays selectable (to copy it) but can't be changed; choices are disabled.
-  await expect(dialog.locator('input[name="name"]')).toBeEnabled();
-  await expect(dialog.locator('input[name="name"]')).not.toBeEditable();
-  await expect(
-    dialog
-      .getByRole("radiogroup", { name: ro("Menu") })
-      .first()
-      .getByRole("radio")
-      .first(),
-  ).toBeDisabled();
+  // A card to read, not a form.
+  await expect(dialog.getByRole("term").filter({ hasText: ro("Table") })).toBeVisible();
+  await expect(dialog.locator("input, select, textarea")).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: ro("Save changes") })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await dialog.getByRole("button", { name: ro("Close"), exact: true }).click();
   await expect(dialog).toHaveCount(0);
 
+  await openMore(page);
   const csv = await expectDownload(page, () => page.getByRole("button", { name: ro("Download CSV") }).click(), "csv");
   expect(csv.toString("utf8")).toContain(guest);
 });
@@ -86,7 +88,14 @@ test("seating: the room plan shows, without tools to change it", async ({ page }
 test("event: the dates and places show, but can't be edited", async ({ page }) => {
   await page.goto("/event");
   await viewOnly(page);
-  await expect(page.locator('.event-form input[type="date"]').first()).toBeDisabled();
+  await expect(
+    page
+      .getByRole("region", { name: ro("When and where") })
+      .getByText("2027")
+      .first(),
+  ).toBeVisible();
+  await expect(page.getByRole("region", { name: ro("Coming to the church") }).getByRole("listitem")).not.toHaveCount(0);
+  await expect(page.locator("main").locator("input, select")).toHaveCount(0);
   await expect(page.getByRole("button", { name: ro("Save changes") })).toHaveCount(0);
   await expect(page.getByRole("button", { name: ro("Save list") })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
@@ -107,7 +116,7 @@ test("expenses: nothing tells that there are receipts", async ({ page }) => {
     .getByRole("button", { name: ro("Details") })
     .click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByLabel(ro("Payment {n}: amount", { n: 1 }))).toBeVisible();
+  await expect(dialog.getByRole("term").filter({ hasText: ro("Payments") })).toBeVisible();
   await expect(dialog.getByRole("group", { name: ro("Files"), exact: true })).toHaveCount(0);
   expect((await page.request.get("/api/v1/attachments")).status()).toBe(403);
 });

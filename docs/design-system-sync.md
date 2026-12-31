@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798711969-a511` |
+| Artifact version | `1798714459-b2f9` |
 | Synced on | 2026-12-31 |
-| Direction | repo → artifact (first steps, the day plan, guests' add to calendar, cancelled weddings, the calendar link) |
-| App code it describes | branch `feature/calendar-link`, from `main@6f1e2e1` |
+| Direction | repo → artifact (view-only cards, weddings handed over, the message after a download, shorter phone pages) |
+| App code it describes | branch `feature/download-everything`, from `main@902e8c9` |
 
 Update this table every time you sync, in either direction.
 

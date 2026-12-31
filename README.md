@@ -27,7 +27,9 @@ the ceremonies and the reception, seating, vendors, budget and PDF exports.
 It is built with Next.js 16 and React 19, has a JSON API under `/api/v1`, and
 runs on **SQLite** locally or **PostgreSQL** in production.
 
-Every page works on a phone and has a light and a dark theme.
+Every page works on a phone and has a light and a dark theme. There a guest is one
+short row that a tap unfolds, the add button floats in reach of a thumb, and
+downloads are behind the ⋯ button.
 The interface is in Romanian by default, with an RO/EN switch in the sidebar, on
 the sign-in page and on RSVP links (remembered in a cookie).
 
@@ -121,9 +123,21 @@ each family with their children and menus, and exports to PDF or CSV.
   the search box goes after the `#`, which browsers don't send to the server.
 - A guest whose answer changes stays in place, faded, until another filter is
   picked; the message names them and offers Undo.
-- **PDF** export of the whole list from A to Z with everyone's table: the
+- **PDF** export, after asking which list: everyone from A to Z with their table (the
   groom, the bride and the godparents first, in a small part of their own, then
-  everyone else. Guests who declined are left out.
+  everyone else; who hasn't answered has a `*`, who declined is left out), everyone
+  with their answer and phone, or only the guests the page shows now, in its order,
+  with the same.
+- Here and on the other pages, a file says whose wedding it is and when, in its name
+  (`lista-invitati-ilinca-matei-28-mai-2027.pdf`) and, in a PDF, under the title and at
+  the foot of each page. After a download a message names the file; on a phone it has a
+  button that opens it or sends it on.
+- **Descarcă tot** (Download everything), in Settings, in a wedding's menu on the Weddings
+  page and in the question before a wedding is deleted, makes one ZIP in the browser: the
+  guests, the seating, the children, the tables, the suppliers, the payments (made and
+  planned), the to-do list and the day plan as CSV files, and every receipt, contract and photo in a
+  folder named after what it is for. Prices, payments and files are in it only for who may
+  see them.
 - Here and on the other pages, the CSV and PDF buttons are off while their file
   would have nothing in it.
 
@@ -332,6 +346,11 @@ With a ceremony held at a restaurant, no church (or City Hall) counts, and the
 restaurant's menus count only if the party is there too. Money already paid to a venue that isn't picked still
 counts as spent.
 
+The Budget page starts with what is paid, what is left and the next payment. An
+item opens its payments right there. On phones a payment takes two lines, and
+what is paid, the comparison and the calculations stay folded until asked for.
+A list longer than 25 comes in pages.
+
 A **total budget** can be set for the whole wedding, in RON or EUR. The page
 then shows it next to the two figures, with what the estimate leaves of it or by
 how much it is over; the dashboard and the PDF say it too. A budget in EUR
@@ -459,7 +478,7 @@ wedding. There are three roles, and an admin can give any of them:
 | --- | --- |
 | Admin | Everything, including the members, the budget and all receipts |
 | Editor | See and change the whole plan |
-| Viewer | See the plan and download its exports, change nothing (for the godparents) |
+| Viewer | See the plan and download its exports, change nothing (for the godparents). Records open as a card to read, the dashboard starts with finding someone's table, and a line above every page says who to ask for more |
 
 Editors and viewers can also be allowed to see receipts, and editors to add and
 remove them; both are off until an admin turns them on.
@@ -529,7 +548,7 @@ the role to another account; it can't be left with nobody.
 ### Settings
 
 In groups: the wedding's own (colours, the app's look,
-lettering and material and, for admins, its storage) for those who can edit, then what each person sets for
+lettering and material, for admins its storage, and a copy of the whole plan) for those who can edit, then what each person sets for
 themselves, view-only accounts included, and last what only the master account sets:
 
 - **Appearance:** System (the default, follows the phone's or computer's light or
@@ -876,7 +895,7 @@ they answer 401. `POST /api/auth/sign-up` (the same fields and `email`; 409 when
 the username or the email has an account) makes an account,
 in no wedding yet, and signs it in. For Google, see [below](#google). `POST /api/auth/logout` ends the session and
 `GET /api/auth/me` returns the signed-in user, with their `email` (null until they add one), the `wedding` they have open
-(`{ id, name }`, null when they are in none), how many `weddings` they can open, `master` (true, only for the master account), and
+(`{ id, name }`, null when they are in none), how many `weddings` they can open, `master` (true, only for the master account), `ask` (only for a viewer: the admin who can let them change the wedding, or null), and
 their `role` and `receipts` (`none`, `see` or `manage`: what they may do with the
 files of expenses) and `budget` (`none` or `see`: whether they see prices, payments, the budget and gifts) in the open one.
 To a member whose `budget` is `none`, every answer comes without its amounts (null, or an empty list), and a change that holds one is refused (403).
@@ -1039,7 +1058,7 @@ The features:
 
 | Feature | What it does |
 | --- | --- |
-| `records` | **The lists**: Guests, Venues, Attire, Decor, Entertainment, Photo + video, Other expenses and To-do are all one screen, `ResourcePage`. Each list is described by a file in `model/resources/` (its columns, fields and filters). It also has the form that edits a record, the server's create, read, update and delete for the lists without rules of their own, the CSV files, and the overview that loads all lists at once |
+| `records` | **The lists**: Guests, Venues, Attire, Decor, Entertainment, Photo + video, Other expenses and To-do are all one screen, `ResourcePage`. Each list is described by a file in `model/resources/` (its columns, fields and filters). It also has the form that edits a record, the server's create, read, update and delete for the lists without rules of their own, the CSV files, the ZIP with the whole plan (`model/everything.ts`), and the overview that loads all lists at once |
 | `guests` | What is special about guests: couples and plus-ones, children, who comes to which ceremony, the guest list and children PDFs. The server's side of RSVP links is here too, in `server/rsvp/` |
 | `rsvp` | What a guest sees on their link: the animated invitation (`ui/invitation/`, drawn with `ui/art/`) and the form (`ui/form/`) |
 | `seating` | Tables, who sits where, the plan of the room (`model/room/`, `ui/room/`) and the seating PDF |

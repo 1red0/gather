@@ -171,8 +171,8 @@ test("members: someone who may not see the budget finds no amount anywhere", asy
   await expect(theirs.getByRole("columnheader", { name: ro("Price") })).toHaveCount(0);
   await row.getByRole("button", { name: ro("Details") }).click();
   const dialog = theirs.getByRole("dialog");
-  await expect(dialog.locator('input[name="name"]')).toHaveValue(item);
-  await expect(dialog.locator('input[name="price"]')).toHaveCount(0);
+  await expect(dialog.getByRole("heading", { name: item })).toBeVisible();
+  await expect(dialog.getByRole("term").filter({ hasText: ro("Price") })).toHaveCount(0);
   await theirs.goto("/dashboard");
   await expect(theirs.getByRole("heading", { name: ro("Coming up") })).toBeVisible();
   await expect(theirs.locator('a[href="/expenses"]')).toHaveCount(0);

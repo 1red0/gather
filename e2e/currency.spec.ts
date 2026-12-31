@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ro } from "./helpers";
+import { menuButton } from "./helpers";
 
 /** The switch is in the menu, which slides in on a phone. */
 async function pick(page: Page, currency: "RON" | "EUR") {
   const option = page.getByRole("radio", { name: currency, exact: true });
   await expect(async () => {
-    if (!(await option.isVisible())) await page.getByRole("button", { name: ro("Open menu") }).click();
+    if (!(await option.isVisible())) await menuButton(page).click();
     await option.click({ timeout: 2_000 });
     await expect(option).toBeChecked({ timeout: 500 });
   }).toPass();
