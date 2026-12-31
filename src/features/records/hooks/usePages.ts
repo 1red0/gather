@@ -46,6 +46,8 @@ export function usePages(found: ApiRecord[], view: string, inPages: boolean) {
     /** Whether the list is long enough to be shown in pages. */
     hasPages: inPages && found.length > GUESTS_PER_PAGE,
     goToPage,
+    /** Shows a page of a view without moving to it, as when the page's address asks for it. */
+    openPage: (inView: string, page: number) => setChosen({ view: inView, page }),
     toggleShowAll: () => {
       setShowAll(!showAll);
       goToPage(1);

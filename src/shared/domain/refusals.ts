@@ -105,6 +105,7 @@ export const REFUSALS = {
     "That makes {total} children, and a guest and their plus-one can bring at most {most} together. Lower the number of children first.",
   alwaysComes: "Bride, groom, and godparent RSVP is always yes",
   guestFieldsNeeded: "Guest fields cannot be null",
+  partyOneByOne: "The bride, the groom and the godparents are changed one by one",
   guestsNotFound: "Some of the selected guests do not exist",
 
   // RSVP links
