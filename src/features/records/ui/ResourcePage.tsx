@@ -7,7 +7,7 @@ import { EraseGuestDialog } from "@/features/guests/ui/EraseGuestDialog";
 import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPdfButton";
 import { ImportGuestsButton } from "@/features/guests/ui/import/ImportGuestsButton";
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
-import { RsvpLinkDialog } from "@/features/guests/ui/RsvpLinkDialog";
+import { SendInvitationDialog } from "@/features/guests/ui/invitations/SendInvitationDialog";
 import { UsualTasksButton } from "@/features/tasks/ui/UsualTasks";
 import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
@@ -18,6 +18,7 @@ import { ListPages } from "@/shared/ui/ListPages";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { usePlanner } from "@/shared/ui/PlannerContext";
+import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 import { useToast } from "@/shared/ui/Toast";
 
@@ -26,6 +27,7 @@ import { GUESTS_PER_PAGE } from "../hooks/usePages";
 import { useResource } from "../hooks/useResource";
 import { useResourceList, type ResourceList } from "../hooks/useResourceList";
 import { useRowActions } from "../hooks/useRowActions";
+import { useWeddingVenue } from "../hooks/useWeddingVenue";
 import type { ResourceConfig, ResourceKey } from "../model/resource-config";
 import { NothingFound, NothingYet } from "./list/EmptyList";
 import { ListToolbar } from "./list/ListToolbar";
@@ -63,6 +65,11 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
           <UsualTasksButton tasks={list.records} onAdded={list.reload} />
         )}
         {isGuests && canEdit && <ImportGuestsButton onChanged={list.reloadAll} />}
+        {isGuests && (
+          <PlannerLink className="button button-secondary" href="/invitation">
+            {t("The invitation")}
+          </PlannerLink>
+        )}
         {canEdit && (
           <button className="button button-primary" id="add-button" type="button" onClick={onAdd}>
             <span aria-hidden="true">+</span> {config.phrases.add}
@@ -133,6 +140,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const { frame, view } = useListView(resourceKey, list.listed);
   const actions = useRowActions(config, list);
   const links = useRsvpLinks(records as Guest[], reload);
+  const venue = useWeddingVenue(list);
   const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
   /** What was asked to be deleted, while the page asks whether to. */
   const [erasing, setErasing] = useState<ApiRecord | null>(null);
@@ -167,6 +175,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           links={links}
           // As stored, not with its amounts in RON.
           onOpen={({ id }) => setEditing({ record: records.find((record) => record.id === id) ?? null })}
+          onPick={venue.pick}
           onDelete={(record) =>
             isGuests || list.isPicked(record.id) ? setErasing(record) : void actions.deleteRecord(record.id)
           }
@@ -204,11 +213,12 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
             setEditing(null);
             reloadAll();
             if (isGuests && added) return sayAdded(added);
+            if (resourceKey === "venues" && added && venue.offer(added)) return;
             showToast(message, isError);
           }}
         />
       )}
-      {links.shown && <RsvpLinkDialog {...links.shown} onClose={links.hideShown} />}
+      {links.shown && <SendInvitationDialog {...links} {...links.shown} onClose={links.close} />}
       {actions.asking && (
         <GuestMessageDialog
           writers={actions.asking.writers}
