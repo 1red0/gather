@@ -23,6 +23,14 @@ export const accountUpdateSchema = z.union([
   z.strictObject({ blocked: z.boolean() }),
 ]);
 
+/** Weddings that would have nobody to manage them, each with the member who takes it over. */
+export const leaveWeddingsSchema = z
+  .array(z.strictObject({ id: z.int().positive(), user_id: z.int().positive() }))
+  .max(10_000);
+
+/** What goes with deleting somebody's account. */
+export const accountRemovalSchema = z.strictObject({ leave_weddings: leaveWeddingsSchema });
+
 /** How much all the weddings' receipts may take together. */
 export const storageTotalSchema = z.strictObject({ total_mb: z.int().min(1).max(MAX_STORAGE_MB) });
 

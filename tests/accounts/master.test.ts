@@ -163,8 +163,8 @@ describe("every account", () => {
     expect(await signInAs("irina", password)).toMatchObject({ must_change_password: true });
 
     await enterAsMaster();
-    await ok("account", "DELETE", at(irina));
-    expect((await call("account", "DELETE", at(irina))).status).toBe(404);
+    await ok("account", "DELETE", at(irina, { leave_weddings: [] }));
+    expect((await call("account", "DELETE", at(irina, { leave_weddings: [] }))).status).toBe(404);
     // The wedding outlives its owner.
     expect(await ok("weddings", "GET")).toMatchObject([{ id: TEST_EVENT_ID }, { id: other, owner: null }]);
   });
@@ -258,10 +258,28 @@ describe("every account", () => {
     expect(await signInAs("ana")).toMatchObject({ username: "ana" });
   });
 
+  it("says who takes over a wedding that a deleted account leaves without an admin", async () => {
+    const db = await getDb();
+    const other = await addWedding("Nunta Irinei", "irina");
+    await createUser(db, "dan", TEST_USER.password, { role: "editor", eventId: other });
+    await createUser(db, "ana", TEST_USER.password, { role: "viewer" });
+    await enterAsMaster();
+    const irina = await idOf("irina");
+    const remove = async (leave_weddings: Array<{ id: number; user_id: number }>) =>
+      call("account", "DELETE", at(irina, { leave_weddings }));
+    expect(await remove([])).toMatchObject({ status: 409, body: refusedWith("needsNewAdmin") });
+    // Not to someone who isn't in it.
+    expect((await remove([{ id: other, user_id: await idOf("ana") }])).status).toBe(409);
+    expect((await remove([{ id: other, user_id: await idOf("dan") }])).status).toBe(200);
+    expect(await ok("weddings", "GET")).toContainEqual(expect.objectContaining({ id: other, owner: "dan" }));
+    await signInAs("dan");
+    expect(await ok("weddings", "GET")).toMatchObject([{ id: other, role: "admin", mine: true }]);
+  });
+
   it("but its own stays: it can't delete it, block it or replace its password there", async () => {
     await enterAsMaster();
     const own = await idOf(TEST_USER.username);
-    expect((await call("account", "DELETE", at(own))).status).toBe(409);
+    expect((await call("account", "DELETE", at(own, { leave_weddings: [] }))).status).toBe(409);
     expect((await call("accountPassword", "POST", at(own))).status).toBe(409);
     expect((await call("account", "PATCH", at(own, { blocked: true }))).status).toBe(409);
   });
@@ -275,7 +293,7 @@ describe("everybody else", () => {
       await call("accounts", "GET"),
       await call("accounts", "POST", { body: { username: "friend" } }),
       await call("accountPassword", "POST", at(irina)),
-      await call("account", "DELETE", at(irina)),
+      await call("account", "DELETE", at(irina, { leave_weddings: [] })),
       await call("account", "PATCH", at(irina, { blocked: true })),
     ];
     expect(refused.map(({ status }) => status)).toEqual([403, 403, 403, 403, 403]);
