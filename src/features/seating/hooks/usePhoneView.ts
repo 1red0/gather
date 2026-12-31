@@ -14,10 +14,12 @@ export function usePhoneView(
   picked: Party | null,
 ) {
   // A table that it opens with comes into view by itself.
-  const opensWith = useRef(shown);
+  const cameFor = useRef<ShownOnPlan["shown"]>(null);
   useEffect(() => {
-    if (isPhone() && !opensWith.current) plan.current?.scrollIntoView({ block: "start" });
-  }, [plan]);
+    if (tab !== "tables" || !isPhone()) return;
+    if (cameFor.current === shown) plan.current?.scrollIntoView({ block: "start" });
+    cameFor.current = shown;
+  }, [plan, tab, shown]);
 
   const pickedKey = tab === "tables" ? picked?.key : undefined;
   useEffect(() => {

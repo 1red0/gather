@@ -216,8 +216,10 @@ and a list by last name to find a seat) or as CSV.
 
 The **room plan** shows the tables in the room, seen from above, drawn to scale
 from their seats (round by default, the wedding party at a long table facing
-the room). Drag tables to move them (on a phone, hold one until it lifts; two
-fingers zoom), or use the keyboard: the arrows go from table to table, Space
+the room). It moves like a map: drag the empty floor to look around, zoom with two
+fingers or with Ctrl and the mouse wheel, and give it the whole screen with one
+button (a phone turned on its side does so by itself). It opens where you left it.
+Drag tables to move them (on a phone, hold one until it lifts), or use the keyboard: the arrows go from table to table, Space
 picks one up and puts it down. Turn long tables,
 switch a table between round and long, and drop guests from the list onto a
 table. Set the room's size and add the dance floor, stage, DJ, bar, buffet, cake
