@@ -34,6 +34,7 @@ export const REFUSALS = {
   ownPasswordInSettings: "Change your own password in Settings",
   ownAccountStays: "You can't remove your own account",
   weddingsChanged: "Your weddings have changed meanwhile. Close this and try again.",
+  needsNewAdmin: "A wedding would have no admin left: choose who takes it over",
 
   // Signing in with Google
   googleOff: "Signing in with Google isn't set up on this server",
