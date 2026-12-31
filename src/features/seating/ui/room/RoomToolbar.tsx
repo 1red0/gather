@@ -56,7 +56,8 @@ export function RoomToolbar({
     onAdded: (feature: PlanFeature) => void;
   }) {
   const [sizing, setSizing] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
+  // Without tables the room itself comes first.
+  const [isEditing, setIsEditing] = useState(!hasTables);
   return (
     <>
       <div className="room-toolbar no-print">

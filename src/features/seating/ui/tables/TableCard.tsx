@@ -149,6 +149,7 @@ export function TableCard({
   const state = `${taken > capacity ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`;
   return (
     <article
+      data-table={id}
       className={`seat-table type-${table.table_type}${open ? " is-open" : ""}${drop.over === place ? " is-drop-target" : ""}${state}`}
       {...drop.dropProps(place, id)}
     >

@@ -81,6 +81,7 @@ const FIXED = new Set([
   "rsvp-link",
   "seating",
   "settings",
+  "several",
   "sign-up",
   "storage",
   "sw.js",

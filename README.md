@@ -186,7 +186,10 @@ wedding party table, which you can change or delete; adding or editing the coupl
 or a godparent makes it again if it is missing. The wedding party table is
 always listed first and the parents table second, whenever they were added.
 Each table has a number: the wedding party table is always table 1, and the
-others get the lowest free number or one you choose (no two tables share one). On the seating plan
+others get the lowest free number or one you choose (no two tables share one).
+"Several tables" adds up to 50 that are all alike in one go ("12 tables of 10"),
+and one Undo takes them back. The room can be drawn before there is any table or
+guest: its size, the dance floor, the stage and the doors. On the seating plan
 you drag guests onto tables, or tap a guest and then a table on a phone.
 The search finds guests who have a table too and shows it on the plan; a guest's
 table in the guest list opens it as well. In a table's panel on the plan you seat
@@ -811,7 +814,7 @@ otherwise. Errors look like
 | Resource | Endpoints |
 | --- | --- |
 | Guests | `GET/POST /guests`, `GET/PATCH/DELETE /guests/{id}` (deletes the plus-one too, unless `?keep_plus_one=true` separates them first), `PATCH/DELETE /guests/{id}/partner`, `PATCH /guests/{id}/rsvp` (`status`, and `keep_message`: false deletes the message the guest left with the old answer), `GET /guests/by-name/{text}`, `/by-exact-name/{name}`, `/by-type/{type}`, `/by-side/{side}`, `/by-menu-type/{menu}` |
-| Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
+| Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `POST /tables/several` (`count` 1-50, `capacity`; one change), `/tables/occupancy/{id}`, `/tables/guests/{id}` |
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left; `unplaced` and `room` are only written where nothing is saved yet; answers with every table named, as it stands now, and the saved `room`), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Each takes `booking_status` (`asked`, `offer`, `booked` or `declined`; `booked` when left out): only `booked` counts in the budget. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it) and `planned_payments`: `[{ due_on, amount, note? }]`, the instalments still to pay, in the item's currency (`due_date` is for what they don't cover). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. Other expenses also take `link` (http or https), and need a `name` in the category `other`. |
