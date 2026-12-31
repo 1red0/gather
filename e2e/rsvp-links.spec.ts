@@ -1,6 +1,6 @@
 /** Sending guests their private RSVP links. */
 import { expect, type Page, test } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, popupsClosed, ro, rsvpLink, uniqueName } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 
 /** The row of a guest, found by their name. */
@@ -121,12 +121,14 @@ test("changing an answer by hand asks what happens to the guest's message", asyn
   await dialog.getByRole("button", { name: ro("Cancel") }).click();
   await expect(dialog).toBeHidden();
   await expect(answer).toHaveValue("yes");
+  await popupsClosed(page);
 
   await answer.selectOption("no");
   await dialog.getByRole("button", { name: ro("Keep the message") }).click();
   await expect(dialog).toBeHidden();
   await expect(answer).toHaveValue("no");
   expect(await saved()).toMatchObject({ rsvp_status: "no", rsvp_message: message });
+  await popupsClosed(page);
 
   await answer.selectOption("pending");
   await dialog.getByRole("button", { name: ro("Delete the message") }).click();
