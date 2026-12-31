@@ -2,18 +2,13 @@
 
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { api, weddingOfPage } from "@/shared/client/api";
+import { api } from "@/shared/client/api";
 import { leaveFor } from "@/shared/client/leave";
 import { askToSignInWith } from "@/shared/client/session-end";
-import { doNothing } from "@/shared/nothing";
 
-/** Opens the page's wedding in the new session too; a page of anyone else's account starts over. */
-async function goOnAs(username: string, signedIn: { username: string }): Promise<void> {
-  if (signedIn.username !== username) return leaveFor("/dashboard");
-  const wedding = weddingOfPage();
-  // No longer theirs? Then the request that goes on says so.
-  if (wedding !== null)
-    await api(`/api/v1/weddings/${wedding}/open`, { method: "POST", redirectOn401: false }).catch(doNothing);
+/** The page is only for the one who opened it: with anyone else's account it starts over. */
+async function onlyFor(username: string, signedIn: { username: string }): Promise<void> {
+  if (signedIn.username !== username) await leaveFor("/dashboard");
 }
 
 /** Signing in again on the page where the session ended, and letting its requests go on. */
@@ -38,7 +33,7 @@ export function useSignInAgain(username: string) {
   /** Goes on when they signed in on another tab, with Google say. */
   const lookAgain = useEffectEvent(async () => {
     try {
-      await goOnAs(username, await api<{ username: string }>("/api/auth/me", { redirectOn401: false }));
+      await onlyFor(username, await api<{ username: string }>("/api/auth/me", { redirectOn401: false }));
       settle(true);
     } catch {
       // Not yet.
@@ -59,7 +54,7 @@ export function useSignInAgain(username: string) {
       redirectOn401: false,
     });
     if (signedIn.must_change_password) await leaveFor("/new-password");
-    await goOnAs(username, signedIn);
+    await onlyFor(username, signedIn);
     settle(true);
   }
 

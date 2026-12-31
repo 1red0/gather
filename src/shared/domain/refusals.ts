@@ -50,7 +50,7 @@ export const REFUSALS = {
 
   // Weddings, members and invitations
   noWedding: "This account isn't part of any wedding",
-  otherWeddingOpen: "Another wedding was opened in this browser. Reload the page to continue",
+  noLongerMember: "You no longer have access to this wedding",
   viewOnly: "This account can only view the plan",
   weddingNotFound: "Wedding not found",
   weddingLimit: "Your account has reached its limit of weddings ({limit})",

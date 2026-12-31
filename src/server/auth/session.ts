@@ -1,11 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 import type { Actor } from "../actor";
 import { getDb, type DB } from "../db";
 import type { BudgetAccess, ReceiptAccess, UserRole } from "@/shared/domain/enums";
 import { budgetOf, receiptsOf } from "@/shared/domain/members";
+import { WEDDING_HEADER } from "@/shared/domain/weddings";
 import { refuse } from "@/shared/errors";
 
 import { SECURE_COOKIES, SESSION_COOKIE } from "./cookie";
@@ -77,8 +78,8 @@ export interface SessionUser extends PublicUser {
   master?: true;
 }
 
-/** A session with its account, and the wedding it has open or, when there is none (any more), the first one they joined. */
-const findSession = (db: DB, token: string) =>
+/** A session with its account, and the wedding `asked` for. Without one of theirs there, it is the one the session has open or, when there is none (any more), the first one they joined. */
+const findSession = (db: DB, token: string, asked: number | null) =>
   db
     .selectFrom("sessions")
     .innerJoin("users", "users.id", "sessions.user_id")
@@ -96,7 +97,16 @@ const findSession = (db: DB, token: string) =>
       "event_members.receipts as eventReceipts",
     ])
     .where("sessions.id", "=", hashToken(token))
-    .orderBy((eb) => eb.case().when("event_members.event_id", "=", eb.ref("sessions.event_id")).then(0).else(1).end())
+    .orderBy((eb) =>
+      eb
+        .case()
+        .when("event_members.event_id", "=", asked ?? 0)
+        .then(0)
+        .when("event_members.event_id", "=", eb.ref("sessions.event_id"))
+        .then(1)
+        .else(2)
+        .end(),
+    )
     .orderBy("event_members.id")
     .limit(1)
     .executeTakeFirst();
@@ -138,17 +148,18 @@ function memberEvent({
   };
 }
 
-/** The user for a session token, or null if the session is unknown or expired, or the account is blocked. */
+/** The user for a session token, in the wedding `asked` for when they may open it; null if the session is unknown or expired, or the account is blocked. */
 export async function getSessionUser(
   db: DB,
   token: string,
+  asked: number | null = null,
 ): Promise<(SessionUser & { expiresAt: number; renewed: boolean }) | null> {
-  const row = await findSession(db, token);
+  const row = await findSession(db, token, asked);
   // Blocking ends the sessions there are; one that was just starting then opens nothing either.
   if (!row || row.blocked_at != null) return null;
   const lasting = await keepAlive(db, row);
   if (!lasting) return null;
-  const event = row.master ? await masterEvent(db, row.openId ?? row.event_id, row.event_id) : memberEvent(row);
+  const event = row.master ? await masterEvent(db, [asked, row.openId, row.event_id], row.event_id) : memberEvent(row);
   return {
     id: row.id,
     username: row.username,
@@ -160,12 +171,14 @@ export async function getSessionUser(
   };
 }
 
-/** The wedding the master account has open: any there is, as its admin. `memberOf` is that wedding too when it is a member. */
-async function masterEvent(db: DB, eventId: number | null, memberOf: number | null): Promise<OpenEvent | null> {
-  if (eventId === null) return null;
-  const event = await db.selectFrom("events").select(["id", "name"]).where("id", "=", eventId).executeTakeFirst();
+/** The wedding the master account has open, as its admin: the first of these that is still there. `memberOf` is that wedding too when it is a member. */
+async function masterEvent(db: DB, wanted: Array<number | null>, memberOf: number | null): Promise<OpenEvent | null> {
+  const ids = wanted.filter((id) => id !== null);
+  if (!ids.length) return null;
+  const events = await db.selectFrom("events").select(["id", "name"]).where("id", "in", ids).execute();
+  const event = ids.map((id) => events.find((found) => found.id === id)).find(Boolean);
   return event
-    ? { ...event, role: "admin", receipts: "manage", budget: "see", ...(eventId !== memberOf && { visiting: true }) }
+    ? { ...event, role: "admin", receipts: "manage", budget: "see", ...(event.id !== memberOf && { visiting: true }) }
     : null;
 }
 
@@ -195,10 +208,17 @@ export async function readSessionToken(): Promise<string | undefined> {
   return (await cookies()).get(SESSION_COOKIE)?.value || undefined;
 }
 
-/** The signed-in user; throws 401 when there is no valid session. */
-export async function requireUser(): Promise<SessionUser> {
+/** The wedding the request names (see WEDDING_HEADER), or `named` in its address; null when it names none, and 0, which is none, for what can't be an id. */
+export async function askedWedding(named: string | null = null): Promise<number | null> {
+  const asked = (await headers()).get(WEDDING_HEADER) ?? named;
+  if (asked === null) return null;
+  return /^\d{1,9}$/.test(asked) ? Number(asked) : 0;
+}
+
+/** The signed-in user, in the wedding `asked` for when they may open it; throws 401 when there is no valid session. */
+export async function requireUser(asked: number | null = null): Promise<SessionUser> {
   const token = await readSessionToken();
-  const user = token ? await getSessionUser(await getDb(), token) : null;
+  const user = token ? await getSessionUser(await getDb(), token, asked) : null;
   if (!user) throw refuse(401, "signInFirst");
   if (token && user.renewed) await setSessionCookie(token, user.expiresAt);
   const { id, username, email, event, master } = user;
