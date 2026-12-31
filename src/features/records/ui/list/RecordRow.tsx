@@ -115,9 +115,11 @@ function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFir
   const Own = OWN_CELLS[field];
   if (Own) return <Own {...row} />;
   if (config.key === "guests" && field === "name") return <GuestName guest={record as ShownGuest} />;
-  // Nothing more to say about it than what kind of thing it is.
-  if (isFirst && isEmpty(record[field])) return recordName(record, config.columns);
-  if (config.key !== "venues") return <Cell record={record} field={field} />;
+  if (config.key !== "venues") {
+    // Nothing more to say about it than what kind of thing it is.
+    const isNameless = isFirst && isEmpty(record[field]);
+    return isNameless ? recordName(record, config.columns) : <Cell record={record} field={field} />;
+  }
   return (
     <VenueCell
       venue={record as VenueChoice}
