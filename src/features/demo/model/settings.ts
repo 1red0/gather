@@ -3,6 +3,7 @@ import type { ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
 import { daysBetween } from "@/shared/domain/dates";
 import { PAID_TABLES } from "@/shared/domain/enums";
+import { FIRST_STEPS, type FirstSteps } from "@/shared/domain/first-steps";
 import { datesAhead, isAskedAgain, movedDates } from "@/shared/domain/moving";
 import { itemAt } from "@/shared/item-at";
 
@@ -87,6 +88,17 @@ export function moveEvent(store: DemoStore, { move_due_dates, ask_again, ...body
   return { event: event(store), change_id };
 }
 
+/** Everything a new wedding starts with is done in the demo's. */
+export const firstSteps = (store: DemoStore): FirstSteps => ({
+  done: [...FIRST_STEPS],
+  hidden: Boolean(settings(store).first_steps_hidden),
+});
+
+export function hideFirstSteps(store: DemoStore, { hidden }: Values) {
+  const summary = hidden ? "Hid the first steps" : "Showed the first steps";
+  return { hidden, change_id: setSettings(store, summary, { first_steps_hidden: hidden }) };
+}
+
 export const budget = (store: DemoStore) => ({
   amount: settings(store).budget_amount,
   currency: settings(store).budget_currency ?? "RON",
@@ -111,6 +123,7 @@ export function invitation(store: DemoStore) {
     design: saved.invitation_design,
     names: saved.invitation_names,
     message: saved.invitation_message,
+    phone: saved.questions_phone,
     suggested_names: null,
     event_date: saved.event_date,
   };
@@ -122,6 +135,11 @@ export function saveInvitation(store: DemoStore, body: Values) {
     invitation_names: body.names,
     invitation_message: body.message,
   });
+  return { ...body, change_id };
+}
+
+export function saveQuestionsPhone(store: DemoStore, body: Values) {
+  const change_id = setSettings(store, "Changed the phone for guests' questions", { questions_phone: body.phone });
   return { ...body, change_id };
 }
 

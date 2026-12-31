@@ -1,0 +1,36 @@
+/* Several tables picked together, and the lines and distances while something moves. */
+.room-toolbar [aria-pressed="true"] {
+  border-color: var(--forest-ink);
+  background: var(--lime);
+  color: var(--forest);
+}
+.room-guide {
+  stroke: var(--coral);
+  stroke-width: 1.5;
+}
+.room-gap {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+.room-gap-size {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 28;
+  paint-order: stroke;
+  font-family: var(--body);
+  font-weight: 700;
+}
+.room-placing {
+  pointer-events: none;
+}
+.room-pick-box {
+  fill: color-mix(in srgb, var(--lime) 25%, transparent);
+  stroke: var(--forest-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+.room-hint.is-quiet {
+  visibility: hidden;
+}

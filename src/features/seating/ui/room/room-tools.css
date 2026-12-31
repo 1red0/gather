@@ -56,6 +56,7 @@
   display: inline-flex;
   gap: 6px;
 }
+.room-panel button[aria-disabled="true"],
 .room-toolbar button[aria-disabled="true"],
 .room-toolbar button[aria-disabled="true"] .nav-icon {
   color: var(--faint);

@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { CeremonyDetails, EventDetails } from "../../../features/event/server/event";
 import { CURRENCIES } from "../../../shared/domain/currency";
 import { INVITATION_DESIGNS } from "../../../shared/domain/enums";
+import { FIRST_STEPS, type FirstSteps } from "../../../shared/domain/first-steps";
 import type { WeddingBudget } from "../../../shared/domain/schemas/event";
 import { changeId, count, day, lettering, look, material, palette, text, time } from "./fields";
 
@@ -65,8 +66,19 @@ const invitationShape = {
 
 export const invitationSettings = z.strictObject({
   ...invitationShape,
+  phone: text.describe("Whom guests call with questions, on every RSVP link."),
   suggested_names: text.describe("The bride's and groom's, from the guest list."),
   event_date: day.nullable(),
 });
 
 export const savedInvitation = z.strictObject({ ...invitationShape, change_id: changeId });
+
+const hidden = z.boolean().describe("The couple put the list away.");
+
+export const firstSteps = z.strictObject({
+  done: z.array(z.enum(FIRST_STEPS)),
+  hidden,
+}) satisfies z.ZodType<FirstSteps>;
+
+export const savedFirstSteps = z.strictObject({ hidden, change_id: changeId });
+export const savedQuestionsPhone = z.strictObject({ phone: text, change_id: changeId });

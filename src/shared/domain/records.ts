@@ -14,6 +14,7 @@ export type Entertainment = z.infer<typeof expenses.entertainment>;
 export type PhotoVideo = z.infer<typeof expenses.photoVideo>;
 export type OtherExpense = z.infer<typeof expenses.otherExpense>;
 export type Task = z.infer<typeof expenses.task>;
+export type DayMoment = z.infer<typeof expenses.dayMoment>;
 
 /** The records of each list, by its place in the API's addresses. */
 export interface RecordsByKey {
@@ -26,6 +27,7 @@ export interface RecordsByKey {
   "photo-videos": PhotoVideo;
   "other-expenses": OtherExpense;
   tasks: Task;
+  "day-moments": DayMoment;
 }
 
 /** Something to pay for: it has a currency and payments. */

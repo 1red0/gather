@@ -1,5 +1,5 @@
 import type { Guest, SeatingTable, ShownGuest } from "@/shared/domain/records";
-import { matchesSearch } from "@/features/guests/model/guest-search";
+import { matchesSearch } from "@/shared/domain/search";
 import { isSpecialGuest } from "@/features/guests/model/pairs";
 import { t, tn } from "@/shared/i18n";
 
@@ -24,8 +24,11 @@ export const tableTitleById = (
   return table ? tableTitle(table, name ? name(table) : undefined) : t("Table {id}", { id: String(id) });
 };
 
+/** What a menu is counted by. */
+export type Eater = Pick<Guest, "menu_type" | "children_count" | "children_menus">;
+
 /** Children coming with a guest: not on the list, but each takes a seat. */
-export const childrenOf = (guest: Guest): number => guest.children_count;
+export const childrenOf = (guest: Pick<Guest, "children_count">): number => guest.children_count;
 /** Seats a guest takes: themselves and their children, and none once they said no. */
 export const seatsOf = (guest: Guest): number => (guest.rsvp_status === "no" ? 0 : 1 + childrenOf(guest));
 /** Seats a group of guests takes. */
@@ -39,7 +42,7 @@ export const freeSeats = (guests: Guest[], { id, capacity }: SeatingTable): numb
 /** A child's menu: the children's standard ("child") or vegetarian menu. */
 export type ChildMenu = "child" | "vegetarian";
 /** Each child's menu (the children's menu when none was chosen). */
-export const childMenusOf = (guest: Guest): ChildMenu[] =>
+export const childMenusOf = (guest: Eater): ChildMenu[] =>
   Array.from({ length: childrenOf(guest) }, (_, index) =>
     guest.children_menus[index] === "vegetarian" ? "vegetarian" : "child",
   );
@@ -55,7 +58,7 @@ export interface MenuCounts {
 }
 
 /** The menus a group of guests needs, their children's included. */
-export function menuCounts(guests: Guest[]): MenuCounts {
+export function menuCounts(guests: Eater[]): MenuCounts {
   const counts: MenuCounts = { standard: 0, vegetarian: 0, child: 0, childVegetarian: 0 };
   for (const guest of guests) {
     if (guest.menu_type === "vegetarian") counts.vegetarian++;

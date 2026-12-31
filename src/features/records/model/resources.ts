@@ -4,6 +4,7 @@ import { t } from "@/shared/i18n";
 import { translateChoices } from "./choices";
 import type { FieldConfig, ResourceConfig, ResourceKey, ResourcePhrases } from "./resource-config";
 import { attires } from "./resources/attires";
+import { dayMoments } from "./resources/day-moments";
 import { decorations } from "./resources/decorations";
 import { entertainments } from "./resources/entertainments";
 import { guests } from "./resources/guests";
@@ -23,6 +24,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
   "photo-videos": photoVideos,
   "other-expenses": otherExpenses,
   tasks,
+  "day-moments": dayMoments,
 };
 
 export const resourceKeys = Object.keys(definitions) as ResourceKey[];
@@ -40,6 +42,7 @@ const MONEY_FIELDS = new Set([
   "venue_pricing",
   "payment_status",
   "gift_amount",
+  "gift_amount_eur",
   "currency",
   "drinks_price_mode",
   "fees",

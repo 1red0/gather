@@ -2,6 +2,7 @@
 import { LISTS } from "./demo-lists";
 import { pair, partnerOf } from "./pairs";
 import { change, get, type DemoStore } from "./store";
+import { RSVP_ACTOR } from "@/shared/domain/history";
 import { itemAt } from "@/shared/item-at";
 
 const HOUR = 3_600_000;
@@ -33,7 +34,7 @@ function guestAnswered(store: DemoStore): void {
     summary: `${guest.name} replied through their RSVP link: will attend`,
     refs: [["guests", guest.id]],
     work: () => Object.assign(guest, { rsvp_status: "yes" }),
-    by: hoursAgo(27, "RSVP link"),
+    by: hoursAgo(27, RSVP_ACTOR),
   });
 }
 

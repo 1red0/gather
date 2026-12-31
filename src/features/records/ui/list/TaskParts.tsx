@@ -5,12 +5,12 @@ import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 import type { ListView } from "../../hooks/useListView";
 import { useResource } from "../../hooks/useResource";
-import { searched } from "../../model/list-view";
+import { searched, tasksOf } from "../../model/list-view";
 import { taskParts } from "../../model/task-list";
 
 /** Over the to-do list: what is still to do, what is late and what is finished, each with how many. */
 export function TaskParts({ tasks, view: { choice, change } }: { tasks: ApiRecord[]; view: ListView }) {
-  const found = searched(tasks, useResource("tasks"), choice.search);
+  const found = tasksOf(searched(tasks, useResource("tasks"), choice.search), choice.filters);
   if (tasks.length === 0) return null;
   return (
     <RadioGroup

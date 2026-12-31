@@ -1,7 +1,7 @@
 import type { DB } from "@/server/db";
 import { inDayOrder } from "@/shared/domain/day-order";
 import { type Ceremony, type InvitationDesign, MAX_COUPLE_NAMES } from "@/shared/domain/enums";
-import type { InvitationInput } from "@/shared/domain/schemas/appearance";
+import type { InvitationInput, QuestionsPhone } from "@/shared/domain/schemas/appearance";
 
 import type { EventDetails, Place } from "./event";
 import { changeRow, type Executor, findRow } from "./event-row";
@@ -34,12 +34,13 @@ async function suggestedNames(db: Executor): Promise<string | null> {
 /** The invitation as set up; `design` is null while links open the form directly. */
 export async function getInvitationSettings(
   db: Executor,
-): Promise<InvitationInput & { suggested_names: string | null; event_date: string | null }> {
+): Promise<InvitationInput & QuestionsPhone & { suggested_names: string | null; event_date: string | null }> {
   const row = await findRow(db);
   return {
     design: row?.invitation_design ?? null,
     names: row?.invitation_names ?? null,
     message: row?.invitation_message ?? null,
+    phone: await questionsPhone(db),
     suggested_names: await suggestedNames(db),
     event_date: row?.event_date ?? null,
   };
@@ -59,6 +60,21 @@ export async function saveInvitationSettings(
   const values = { invitation_design: input.design, invitation_names: input.names, invitation_message: input.message };
   const change_id = await db.transaction().execute((trx) => changeRow(trx, values, "Changed the guests' invitation"));
   return { ...input, change_id };
+}
+
+/** The phone on every link, for questions; null when the couple wrote none. */
+export const questionsPhone = async (db: Executor): Promise<string | null> =>
+  (await findRow(db))?.questions_phone ?? null;
+
+export async function saveQuestionsPhone(
+  db: DB,
+  { phone }: QuestionsPhone,
+): Promise<QuestionsPhone & { change_id: number | null }> {
+  const values = { questions_phone: phone };
+  const change_id = await db
+    .transaction()
+    .execute((trx) => changeRow(trx, values, "Changed the phone for guests' questions"));
+  return { phone, change_id };
 }
 
 /** What a guest sees of one place on their invitation. */

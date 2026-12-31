@@ -7,6 +7,33 @@
   grid-template-columns: minmax(0, 1fr) 96px;
   gap: 10px;
 }
+/* The envelopes written down so far, under the form. */
+.envelopes p {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.envelopes ul {
+  max-height: 168px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.envelopes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.envelopes strong {
+  font-variant-numeric: tabular-nums;
+}
 /* Money figures are long: scale them with the screen so four fit in a row. */
 .money-grid .metric-card {
   min-width: 0;
@@ -165,6 +192,10 @@
   font-size: 0.875rem;
   line-height: 1.5;
 }
+.venue-comparison-guests {
+  max-width: 360px;
+  margin: 0 22px 12px;
+}
 .venue-comparison-type h3 {
   margin: 0;
   padding: 10px 22px;
@@ -184,7 +215,7 @@
   text-align: right;
 }
 .venue-comparison th:first-child {
-  width: 36%;
+  width: 22%;
 }
 .venue-option-name {
   display: flex;
@@ -216,7 +247,8 @@
     padding-right: 16px;
     padding-left: 16px;
   }
-  .expense-lines .phone-sort {
+  .expense-lines .phone-sort,
+  .venue-comparison-guests {
     margin: 0 16px 12px;
   }
   .records-table .amount-cell {

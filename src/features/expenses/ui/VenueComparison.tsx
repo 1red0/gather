@@ -1,14 +1,16 @@
 "use client";
 
 import { choiceLabel } from "@/features/records/model/choices";
-import { t } from "@/shared/i18n";
+import type { PlannerData } from "@/shared/domain/records";
+import { t, tn } from "@/shared/i18n";
 import { FoldingPanel } from "@/shared/ui/FoldingPanel";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { itemAt } from "@/shared/item-at";
 
+import { useGuestCount } from "../hooks/useGuestCount";
 import { useVenuePick } from "../hooks/useVenuePick";
-import type { PickedVenues, VenueComparison } from "../model/venue-choice";
+import { compareVenues, type PickedVenues, type VenueComparison } from "../model/venue-choice";
 import type { BudgetComparison } from "../model/wedding-budget";
 import { VenueOptionRow } from "./VenueOptionRow";
 
@@ -44,7 +46,10 @@ function TypeComparison({
           <thead>
             <tr>
               <th scope="col">{t("Venue")}</th>
+              <th scope="col">{t("Holds")}</th>
+              {type === "restaurant" && <th scope="col">{t("Per person")}</th>}
               <th scope="col">{t("Its cost")}</th>
+              <th scope="col">{t("Already paid")}</th>
               <th scope="col">{t("Wedding total with it")}</th>
               {canEdit && <th scope="col">{t("Actions")}</th>}
             </tr>
@@ -70,17 +75,23 @@ function TypeComparison({
 
 /** The budget page's panel for weddings with several venues of a type: what each would cost, and which one counts. */
 export function VenueComparisonPanel({
-  comparisons,
+  data,
+  expected,
   picked,
   compare,
   onPicked,
 }: {
-  comparisons: VenueComparison[];
+  /** With its amounts in RON. */
+  data: PlannerData;
+  /** How many come if everyone who hasn't answered comes too. */
+  expected: number;
   picked: PickedVenues;
   compare: CompareTotal;
   onPicked: () => void;
 }) {
   const { busy, pick } = useVenuePick(picked, onPicked);
+  const guests = useGuestCount();
+  const comparisons = compareVenues(data, guests.count);
   if (!comparisons.length) return null;
   return (
     <FoldingPanel
@@ -93,8 +104,27 @@ export function VenueComparisonPanel({
         {t(
           "Only one venue of each type is in the total: the one picked here or on the Event page, which is also the one guests see on their RSVP links.",
         )}{" "}
-        {t("The costs here are the estimate: guests who haven't answered are counted too.")}
+        {guests.count === null
+          ? t("The costs here are the estimate: guests who haven't answered are counted too.")
+          : tn(
+              guests.count,
+              "The costs here are for {n} guest with a standard menu, whoever is on the list.",
+              "The costs here are for {n} guests with a standard menu, whoever is on the list.",
+            )}
       </p>
+      <label className="form-field venue-comparison-guests">
+        <span>{t("Compare for how many guests?")}</span>
+        <input
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder={String(expected)}
+          value={guests.typed}
+          onChange={(event) => guests.type(event.target.value)}
+        />
+        <small className="field-hint">
+          {tn(expected, "Empty: the {n} guest who may still come.", "Empty: the {n} guests who may still come.")}
+        </small>
+      </label>
       {comparisons.map((comparison) => (
         <TypeComparison
           key={comparison.type}

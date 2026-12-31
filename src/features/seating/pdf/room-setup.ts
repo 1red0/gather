@@ -8,7 +8,7 @@ import type { Pdf } from "@/shared/pdf/pdf";
 import { clean, shortened } from "@/shared/pdf/words";
 
 import { featureName } from "../model/room/features";
-import { metres } from "../model/room/sizes";
+import { metres, sizeText } from "../model/room/sizes";
 import { turnText } from "../model/room/spoken";
 import { tableShape, tableSize } from "../model/room/table-size";
 import type { PlanFeature, Point } from "../model/room/types";
@@ -53,7 +53,7 @@ function tableRow({ table, at }: PlacedTable): Row {
 }
 
 function itemRow(feature: PlanFeature): Row {
-  const size = `${metres(feature.width)} × ${metres(feature.length)} m`;
+  const size = clean(sizeText(feature));
   return {
     title: clean(featureName(feature)),
     details: [size, ...turnText(feature.rotation)].join(" · "),

@@ -51,6 +51,12 @@
   align-items: center;
   gap: 8px;
 }
+@media (min-width: 861px) {
+  /* Its buttons fill the toolbar's rows along with the others. */
+  .room-tools {
+    display: contents;
+  }
+}
 .room-tools > * {
   min-width: 0;
   max-width: 100%;
@@ -159,6 +165,11 @@ body:has(.room-plan.is-full) :is(.seat-action-bar, .next-guests) {
 }
 
 @media (max-width: 860px) {
+  .room-toolbar button,
+  .room-toolbar select {
+    /* Out from under the bar and the tabs when the keyboard comes to it. */
+    scroll-margin-top: 130px;
+  }
   .seating-side {
     position: static;
     max-height: none;

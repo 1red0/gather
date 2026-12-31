@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { useOnLeave } from "@/shared/hooks/useOnLeave";
 
-import { clampToRoom } from "../model/room/geometry";
 import { isSame, nudged, type Item, type Moving } from "../model/room/items";
 import type { Point } from "../model/room/types";
 import type { ItemMoves } from "./useItemDrag";
@@ -24,7 +23,7 @@ type Pending = Moving & {
  * (Shift: a whole metre), Space puts it down and Escape puts it back. What is
  * selected moves with the arrows alone.
  */
-export function useArrowMoves({ room, halfOf, onMoving, onMoved }: ItemMoves) {
+export function useArrowMoves({ carry, onMoving, onMoved }: ItemMoves) {
   const pending = useRef<Pending | null>(null);
   const saveLatest = useRef<() => void>(() => undefined);
   const [isMoving, setIsMoving] = useState(false);
@@ -44,8 +43,8 @@ export function useArrowMoves({ room, halfOf, onMoving, onMoved }: ItemMoves) {
   function save() {
     const moved = finish();
     if (!moved) return;
-    const { type, id, at, from } = moved;
-    if (at.x !== from.x || at.y !== from.y) onMoved({ type, id, at });
+    const { type, id, at, others, from } = moved;
+    if (at.x !== from.x || at.y !== from.y) onMoved({ type, id, at, others });
   }
   useEffect(() => {
     saveLatest.current = save;
@@ -56,7 +55,7 @@ export function useArrowMoves({ room, halfOf, onMoving, onMoved }: ItemMoves) {
   function show(next: Pending) {
     pending.current = next;
     setIsMoving(true);
-    onMoving({ type: next.type, id: next.id, at: next.at });
+    onMoving({ type: next.type, id: next.id, at: next.at, others: next.others });
   }
 
   return {
@@ -75,7 +74,7 @@ export function useArrowMoves({ room, halfOf, onMoving, onMoved }: ItemMoves) {
       const current = pending.current ?? { ...item, at: origin, from: origin, isHeld: false };
       const next = nudged(event, current.at);
       if (!next) return false;
-      const { timer, ...moved } = { ...current, at: clampToRoom(next, halfOf(item), room) };
+      const { timer, ...moved } = { ...current, ...carry(item, current.from, next) };
       window.clearTimeout(timer);
       show(moved.isHeld ? moved : { ...moved, timer: window.setTimeout(() => saveLatest.current(), STILL_MS) });
       return true;

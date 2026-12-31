@@ -6,6 +6,7 @@ import { expectNoHorizontalScroll, otherBrowser, ro, menuButton } from "./helper
 const PAGES: Array<[path: string, title: string]> = [
   ["/dashboard", "Dashboard"],
   ["/event", "The event"],
+  ["/event/day", "Day plan"],
   ["/calendar", "Calendar"],
   ["/tasks", "To-do"],
   ["/expenses", "Budget"],

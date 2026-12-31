@@ -73,6 +73,7 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
         <AgendaPanel
           ref={agenda}
           selected={selected}
+          isWeddingDay={selected !== null && selected === event.event_date}
           undated={data.tasks.filter((task) => !task.due_date && !task.done).length}
           onWholeMonth={() => shown.showDay(null)}
           onAddTask={() => setEditing({ key: "tasks", record: null })}

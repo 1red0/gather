@@ -13,7 +13,7 @@ import { PageTitle } from "@/shared/ui/PageTitle";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
 import { useStorageLimits } from "../hooks/useStorageLimits";
-import { useWeddings } from "../hooks/useWeddings";
+import { useWeddings, type WeddingActions } from "../hooks/useWeddings";
 import { reachedLimit } from "../model/wedding-list";
 import { WeddingDialogs, type WeddingQuestion } from "./WeddingDialogs";
 import { WeddingLists } from "./WeddingLists";
@@ -49,9 +49,11 @@ function NoWeddings() {
 function AllWeddings({
   weddings,
   limits,
+  actions,
   onAsk,
 }: {
   weddings: Wedding[];
+  actions: WeddingActions;
   limits: ReturnType<typeof useStorageLimits>;
   onAsk: (question: WeddingQuestion) => void;
 }) {
@@ -59,7 +61,7 @@ function AllWeddings({
   return (
     <div className="wedding-lists">
       {limits.storage && <StorageOverviewPanel overview={limits.storage} onChange={() => onAsk({ about: "total" })} />}
-      <WeddingLists weddings={weddings} limits={limits} onAsk={onAsk} />
+      <WeddingLists weddings={weddings} limits={limits} actions={actions} onAsk={onAsk} />
     </div>
   );
 }
@@ -81,7 +83,7 @@ export function Weddings() {
       {weddings === null ? (
         <Loading error={error} onRetry={reload} />
       ) : (
-        <AllWeddings weddings={weddings} limits={limits} onAsk={setQuestion} />
+        <AllWeddings weddings={weddings} limits={limits} actions={actions} onAsk={setQuestion} />
       )}
       {question && (
         <WeddingDialogs

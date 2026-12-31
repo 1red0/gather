@@ -1,5 +1,5 @@
 import type { CeremonyMoment, WeddingDates } from "@/shared/client/event-details";
-import type { PaidRecord, PlannerData } from "@/shared/domain/records";
+import type { PaidRecord, PlannerData, Task } from "@/shared/domain/records";
 import { addDays, answerChangeDeadline, dateParts } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
@@ -9,7 +9,6 @@ import type { Due } from "@/features/expenses/model/dues";
 import { plannedMoved, type ToPay } from "@/features/expenses/model/record-paid";
 import type { PaymentLine, PaymentReport } from "@/features/expenses/model/payment-report";
 import { recordInRon } from "@/features/expenses/model/item-money";
-import type { ResourceKey } from "@/features/records/model/resource-config";
 
 /** What the calendar shows, each of which can be hidden. */
 export const CALENDAR_KINDS = ["event", "task", "due", "paid"] as const;
@@ -30,11 +29,13 @@ export interface CalendarItem {
   /** For the wedding's own dates: which one it is. */
   moment?: "restaurant" | "church" | "city_hall" | "deadline";
   /** The task, or what is paid for. */
-  record?: { resource: ResourceKey; id: number };
+  record?: { resource: keyof PlannerData; id: number };
   /** The planned instalments a payment due is one of, and its place among them. */
   plan?: { of: PaidRecord; at: number };
   /** What a payment due is for, to write it down as paid. */
   toPay?: ToPay;
+  /** A task's hour, which orders those of one day. */
+  time?: string | null;
   /** A task that is done. */
   done?: boolean;
 }
@@ -131,6 +132,13 @@ function paymentItems(data: PlannerData, report: PaymentReport, { currency, rate
   });
 }
 
+/** A task's hour and who does it. */
+export const taskDetail = ({ due_time, assignee }: Pick<Task, "due_time" | "assignee">): string | null =>
+  [due_time && t("at {time}", { time: due_time }), assignee].filter(Boolean).join(" · ") || null;
+
+/** After any hour: a task without one. */
+const NO_HOUR = "99";
+
 /** Everything with a date, by day; on one day the wedding first, then to-dos, then payments. */
 export function calendarItems(
   data: PlannerData,
@@ -145,13 +153,17 @@ export function calendarItems(
       kind: "task",
       date: task.due_date,
       title: task.title,
-      detail: null,
+      detail: taskDetail(task),
       record: { resource: "tasks", id: task.id },
       done: task.done,
+      time: task.due_time,
     }));
   // Sorting keeps the order of items on the same day.
   return [...weddingItems(event), ...tasks, ...paymentItems(data, report, money)].sort(
-    (a, b) => a.date.localeCompare(b.date) || CALENDAR_KINDS.indexOf(a.kind) - CALENDAR_KINDS.indexOf(b.kind),
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      CALENDAR_KINDS.indexOf(a.kind) - CALENDAR_KINDS.indexOf(b.kind) ||
+      (a.time ?? NO_HOUR).localeCompare(b.time ?? NO_HOUR),
   );
 }
 

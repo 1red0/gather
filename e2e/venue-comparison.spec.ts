@@ -27,3 +27,49 @@ test("the restaurants are compared, and picking another one changes the total un
   await expect(inTotal).toContainText("Grădina cu Tei");
   await expect(total).toHaveText(before);
 });
+
+test("the restaurants are compared for a number of guests, with who has room for them", async ({ page }) => {
+  await page.goto("/demo/expenses");
+  const panel = page.locator(".venue-comparison");
+  const small = panel.getByRole("row", { name: /Grădina cu Tei/ });
+  const large = panel.getByRole("row", { name: /Conacul de pe Lac/ });
+  await expect(small).toContainText(ro("menu and drinks"));
+  await expect(small).not.toContainText(ro("Not everyone fits"));
+  const cost = await small.getByRole("cell").nth(3).innerText();
+
+  // The first holds 120, the other 150.
+  const guests = panel.getByLabel(ro("Compare for how many guests?"));
+  await guests.fill("130");
+  await expect(small).toContainText(ro("Not everyone fits"));
+  await expect(large).not.toContainText(ro("Not everyone fits"));
+  await expect(small.getByRole("cell").nth(3)).not.toHaveText(cost);
+  await expect(panel).toContainText(/pentru 130 de invitați cu meniu standard/);
+  await expectNoHorizontalScroll(page);
+
+  await guests.fill("");
+  await expect(small.getByRole("cell").nth(3)).toHaveText(cost);
+});
+
+test("a restaurant that is too small says so on its page, on the event and on the dashboard", async ({ page }) => {
+  await page.goto("/demo/venues");
+  await page
+    .getByRole("row", { name: /Grădina cu Tei/ })
+    .getByRole("button", { name: `${ro("Edit")}: Grădina cu Tei` })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator('input[name="capacity"]').fill("30");
+  await dialog.getByRole("button", { name: ro("Save changes") }).click();
+  const places = /Încap 30, vin \d+, invitați \d+/;
+  await expect(page.getByRole("row", { name: /Grădina cu Tei/ })).toContainText(places);
+
+  // The demo keeps its changes only while its pages are open, so these are reached by their links.
+  const open = async (path: string) => page.locator(`a[href="/demo/${path}"]`).first().dispatchEvent("click");
+  await open("dashboard");
+  await expect(page.locator(".inline-notice", { hasText: places })).toBeVisible();
+  await open("event");
+  const party = page.locator(".event-slot.is-restaurant");
+  await expect(party).toContainText(places);
+  await expect(party.locator("option", { hasText: "Conacul de pe Lac · 150 de invitați" })).toBeAttached();
+  await party.getByRole("combobox").selectOption({ label: "Conacul de pe Lac · 150 de invitați" });
+  await expect(party).not.toContainText(places);
+});

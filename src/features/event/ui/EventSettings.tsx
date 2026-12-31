@@ -2,8 +2,10 @@
 
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
+import { NavIcon } from "@/shared/ui/Icons";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
+import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { loadEvent } from "../model/event-data";
 import { EventEditor } from "./EventEditor";
@@ -27,6 +29,12 @@ export function EventSettings() {
               "Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.",
             )}
           </p>
+        </div>
+        <div className="heading-actions">
+          <PlannerLink className="button button-secondary" href="/event/day">
+            <NavIcon name="clock" />
+            {t("Day plan")}
+          </PlannerLink>
         </div>
       </div>
       {data ? <EventEditor {...data} /> : <Loading variant="cards" rows={2} error={error} onRetry={reload} />}

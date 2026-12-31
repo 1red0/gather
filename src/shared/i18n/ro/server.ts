@@ -73,6 +73,7 @@ export const server = {
   "Photo/video service not found": "Serviciul foto/video nu a fost găsit",
   "Expense not found": "Cheltuiala nu a fost găsită",
   "Task not found": "Sarcina nu a fost găsită",
+  "Moment not found": "Momentul nu a fost găsit",
   "Invalid email address": "Adresa de email nu este corectă",
   "The number must be at least {least}": "Numărul trebuie să fie cel puțin {least}",
   "The number must be more than {least}": "Numărul trebuie să fie mai mare decât {least}",

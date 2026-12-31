@@ -7,6 +7,12 @@ test("signing out ends the session", async ({ browser }, testInfo) => {
   const context = await browser.newContext({ ...deviceOf(testInfo), storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   const { E2E_USER } = await import("./user");
+  // The dashboard is still loading when they sign out: its answers come back refused, and nobody is asked to sign in again.
+  const signedOut = page.waitForResponse(/\/api\/auth\/logout$/);
+  await page.route(/\/api\/v1\/guests\?/, async (route) => {
+    await signedOut;
+    await route.continue();
+  });
   await page.goto("/login");
   await page.getByLabel(ro("Username")).fill(E2E_USER.username);
   await page.getByLabel(ro("Password")).fill(E2E_USER.password);

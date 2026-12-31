@@ -1,5 +1,5 @@
 import { featureHalfExtent } from "./features";
-import { boxAt } from "./geometry";
+import { boxAround, boxAt } from "./geometry";
 import { AISLE } from "./overlaps";
 import { tableHalfExtent } from "./table-size";
 import type { Box, PlanFeature, PlanTable, Point, Room, RoomPlanData } from "./types";
@@ -19,12 +19,7 @@ export function planBounds(
     }),
     ...features.map((feature) => boxAt(feature, featureHalfExtent(feature))),
   ];
-  return {
-    left: Math.min(...boxes.map(({ left }) => left)),
-    top: Math.min(...boxes.map(({ top }) => top)),
-    right: Math.max(...boxes.map(({ right }) => right)),
-    bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
-  };
+  return boxAround(boxes);
 }
 
 /** The room a plan starts with before the couple sets its size. */

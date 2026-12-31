@@ -34,7 +34,7 @@ export function ExportBudgetButton({ data, budget }: { data: PlannerData | null;
         report,
         estimate,
         payments: buildPaymentReport(priced, report),
-        gifts: buildGiftSummary(data, report),
+        gifts: buildGiftSummary(priced, report),
         venues: compareVenues(priced),
         budget: budget && compareWithBudget(budget, estimate.total, exchangeRate.rate),
       };
@@ -51,10 +51,8 @@ export function ExportBudgetButton({ data, budget }: { data: PlannerData | null;
   }
 
   return (
-    <div className="heading-actions no-print">
-      <MoreActions label={t("More for the budget")}>
-        <PdfButton hasData={data && hasBudget(data, budget)} ready={exchangeRate !== null} make={make} />
-      </MoreActions>
-    </div>
+    <MoreActions label={t("More for the budget")}>
+      <PdfButton hasData={data && hasBudget(data, budget)} ready={exchangeRate !== null} make={make} />
+    </MoreActions>
   );
 }
