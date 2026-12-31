@@ -7,11 +7,13 @@ import { requireReceiptsForUndo } from "@/features/attachments/server/receipts-a
 /**
  * Undo a change
  *
+ * The undo is a change of its own, `redo_id`: undoing that one brings back what was undone.
+ *
  * @operationId undoChange
  * @tag History
  * @path idParams
  * @header openWeddingHeader
- * @response 200:historyEntry:Done.
+ * @response 200:undoneEntry:Done.
  * @responseSet wedding,invalid
  * @add 403:errorAnswer:They may not do this with receipts or amounts.
  * @add 404:errorAnswer:No such change.
