@@ -43,10 +43,16 @@ export async function rsvpLink(request: APIRequestContext, guestId: number): Pro
 /** Fails when the page is wider than the screen (the iPhone layout bugs). */
 export async function expectNoHorizontalScroll(page: Page) {
   // clientWidth is the screen's width; on a phone, innerWidth grows with the page.
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow, "the page scrolls sideways").toBeLessThanOrEqual(1);
+  const { overflow, outside } = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    const edge = (element: Element) => Math.round(element.getBoundingClientRect().right + window.scrollX);
+    const named = (element: Element) => `${element.tagName}.${element.getAttribute("class") ?? ""} to ${edge(element)}`;
+    return {
+      overflow: scrollWidth - clientWidth,
+      outside: [...document.querySelectorAll("body *")].filter((element) => edge(element) > clientWidth + 1).map(named),
+    };
+  });
+  expect(overflow, `the page scrolls sideways; past its edge: ${outside.join(", ")}`).toBeLessThanOrEqual(1);
 }
 
 /**
