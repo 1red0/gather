@@ -61,7 +61,7 @@ test("a guest who comes can put the day in their calendar and call with question
   request,
   browser,
 }, testInfo) => {
-  await page.goto("/settings");
+  await page.goto("/invitation");
   const phone = page.getByLabel(ro("Phone (optional)"));
   await phone.fill("0722 000 111");
   await page.getByRole("button", { name: ro("Save the phone") }).click();

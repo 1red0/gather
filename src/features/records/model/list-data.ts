@@ -3,7 +3,7 @@ import type { VenueParty } from "@/features/expenses/model/payment-report";
 import { partnerLabel } from "@/features/guests/model/pairs";
 import { type ResourceKey } from "./resource-config";
 import { tableNumber } from "@/features/seating/model/seating";
-import { markOptions, pickedVenues, type EventVenues } from "@/features/expenses/model/venue-choice";
+import { markOptions, pickedVenues, type EventVenues, type PickedVenues } from "@/features/expenses/model/venue-choice";
 import type { PlannerData, SeatingTable, ShownGuest, Task } from "@/shared/domain/records";
 
 /** What a list's page shows: its records, and for the venues who a restaurant's bill depends on. */
@@ -11,7 +11,7 @@ export interface ListData {
   records: ApiRecord[];
   party?: VenueParty;
   /** The venues picked on the Event page. */
-  picked?: number[];
+  picked?: PickedVenues;
 }
 
 /** Each guest with who their plus-one is and the number of their table, to show and to search by. */
@@ -34,7 +34,7 @@ async function venueList(): Promise<ListData> {
   const picked = pickedVenues(event);
   return {
     records: markOptions(venues, picked),
-    picked: Object.values(picked).filter((id) => id !== null),
+    picked,
     party: { guests, entertainments, "photo-videos": photoVideos },
   };
 }
