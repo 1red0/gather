@@ -183,8 +183,8 @@ function ActionsCell({ config, list, links, record, onOpen, onDelete }: RowProps
         <RsvpLinkButton
           guest={record as Guest}
           guests={list.records as Guest[]}
-          busy={links.copying === record.id}
-          onCopy={() => void links.copy(record as Guest)}
+          busy={links.opening === record.id}
+          onOpen={() => void links.open(record as Guest)}
         />
       )}
       <IconAction icon="edit" text={t("Edit")} name={name} onClick={() => onOpen(record)} />

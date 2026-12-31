@@ -3,67 +3,92 @@
 import { useState } from "react";
 
 import { api } from "@/shared/client/api";
-import { CLIPBOARD_WAIT_MS, copyNow, settleWithin, startClipboardWrite } from "@/shared/client/clipboard";
+import type { WeddingDates } from "@/shared/client/event-details";
 import type { Guest } from "@/shared/domain/records";
 import { useToastAction } from "@/shared/hooks/useAction";
-import { t } from "@/shared/i18n";
+import { t, type Lang } from "@/shared/i18n";
 
+import type { Addressee } from "../model/invitation-message";
 import { findPartner } from "../model/pairs";
-import { useFirstLinkHint } from "./useFirstLinkHint";
 
-const rsvpUrl = (token: string) => `${window.location.origin}/rsvp/${token}`;
+/** What a guest would miss on their link. */
+export type Missing = "event" | "design" | null;
 
-const newLink = async (guest: Guest): Promise<string> => {
+interface AboutLinks {
+  /** The couple's names, to sign with. */
+  couple: string | null;
+  missing: Missing;
+}
+
+interface CoupleCard {
+  design: string | null;
+  names: string | null;
+  suggested_names: string | null;
+}
+
+function whatIsMissing(event: WeddingDates, { design }: CoupleCard): Missing {
+  if (!event.event_date || !event.location_name) return "event";
+  return design === null ? "design" : null;
+}
+
+/** What the message needs of the wedding. It is only a help: without it the link can be sent all the same. */
+async function aboutLinks(): Promise<AboutLinks> {
+  try {
+    const [event, card] = await Promise.all([
+      api<WeddingDates>("/api/v1/event"),
+      api<CoupleCard>("/api/v1/invitation"),
+    ]);
+    return { couple: card.names ?? card.suggested_names, missing: whatIsMissing(event, card) };
+  } catch {
+    return { couple: null, missing: null };
+  }
+}
+
+async function tokenOf(guest: Guest, partner: Guest | undefined): Promise<{ token: string; isNew: boolean }> {
+  const known = guest.rsvp_token ?? partner?.rsvp_token;
+  if (known) return { token: known, isNew: false };
   const { token } = await api<{ token: string }>(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "POST" });
-  return rsvpUrl(token);
-};
+  return { token, isNew: true };
+}
 
-/** Copies guests' RSVP links, making the ones that aren't there yet. */
+/** The couple's own wording, by language, until the page is left. */
+export type Patterns = Partial<Record<Lang, string>>;
+
+/** Opens a guest's link, with the message to send it with, making the ones that aren't there yet. */
 export function useRsvpLinks(guests: Guest[], onMade: () => void) {
-  const say = useFirstLinkHint();
   const { run } = useToastAction();
   /** The guest whose link is being fetched. */
-  const [copying, setCopying] = useState<number | null>(null);
-  /** A link the browser wouldn't copy, to show instead. */
-  const [shown, setShown] = useState<{ name: string; url: string } | null>(null);
+  const [opening, setOpening] = useState<number | null>(null);
+  const [shown, setShown] = useState<(AboutLinks & { to: Addressee }) | null>(null);
+  const [patterns, setPatterns] = useState<Patterns>({});
 
-  /** Whether the new link was copied. */
-  async function copyNew(guest: Guest): Promise<boolean> {
-    // Handing the clipboard a promise of the link starts the copy now, inside
-    // the tap, and fills it in once the link arrives. Some browsers refuse
-    // that or leave it pending for good, so it is never awaited without a limit.
-    const link = newLink(guest);
-    const written = startClipboardWrite(link);
-    const url = await link;
-    // The guest now has a link: show it in the list straight away.
-    onMade();
-    if (copyNow(url) || (await settleWithin(written, CLIPBOARD_WAIT_MS))) return true;
-    // Show the link with its own Copy and Share buttons, which work from a fresh tap.
-    setShown({ name: guest.name, url });
-    return false;
-  }
-
-  async function copy(guest: Guest) {
-    if (copying !== null) return;
-    const sayCopied = () =>
-      void say(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
-
-    // A link made before came with the list: copy it during the tap itself,
-    // the only moment an iPhone surely allows it.
-    const known = guest.rsvp_token ?? findPartner(guest, guests)?.rsvp_token;
-    if (known && copyNow(rsvpUrl(known))) return sayCopied();
-
-    setCopying(guest.id);
+  async function open(guest: Guest) {
+    if (opening !== null) return;
+    setOpening(guest.id);
     await run(async () => {
-      if (await copyNew(guest)) sayCopied();
+      const partner = findPartner(guest, guests);
+      const [{ token, isNew }, about] = await Promise.all([tokenOf(guest, partner), aboutLinks()]);
+      if (isNew) onMade();
+      setShown({
+        ...about,
+        to: {
+          names: [guest.name, ...(partner ? [partner.name] : [])],
+          phone: guest.phone ?? partner?.phone ?? null,
+          url: `${window.location.origin}/rsvp/${token}`,
+        },
+      });
     }, t("Could not create the RSVP link."));
-    setCopying(null);
+    setOpening(null);
   }
 
-  function hideShown() {
-    setShown(null);
-    void say();
-  }
-
-  return { copying, copy, shown, hideShown };
+  return {
+    opening,
+    open,
+    shown,
+    close: () => setShown(null),
+    patterns,
+    keepPattern: (lang: Lang, pattern: string) => setPatterns((current) => ({ ...current, [lang]: pattern })),
+  };
 }
+
+export type RsvpLinks = ReturnType<typeof useRsvpLinks>;

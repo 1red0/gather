@@ -44,6 +44,7 @@ const ACCOUNT_PAGES = new Set([
   "expenses",
   "guests",
   "history",
+  "invitation",
   "members",
   "new-password",
   "other-expenses",
