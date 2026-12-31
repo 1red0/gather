@@ -12,6 +12,10 @@ export const clampZoom = (zoom: number): number => Math.min(Math.max(...ZOOMS), 
 
 /** Table numbers never get smaller than this on screen, in pixels. */
 const MIN_LABEL_PX = 11;
+/** On a phone, what stands over and under the plan: the top bar, the tabs, the toolbar and the tab bar. */
+const PHONE_BARS_PX = 240;
+/** On a phone a metre takes at least this many pixels when the plan opens: a table for ten is as big as a fingertip. */
+const FINGER_PX_PER_METRE = 24;
 /** Room kept around the walls for the size labels, in screen pixels. */
 const DIMENSION_ROOM_PX = 30;
 
@@ -20,6 +24,8 @@ export interface PlanSpace {
   width: number;
   screenHeight: number;
   phone: boolean;
+  /** The height the box itself gives, when the plan fills the screen. */
+  filled?: number;
 }
 
 /** How the plan is drawn. Sizes are in metres unless they say pixels. */
@@ -36,13 +42,13 @@ export interface PlanView {
 
 /**
  * The width at which a drawing of these proportions fits the box's width and most of the screen's
- * height; on a phone, the height left between the top bar and the tab bar.
+ * height; on a phone, the height left between the plan's toolbar and the tab bar.
  */
 export function fittingWidth(
-  { width, screenHeight, phone }: PlanSpace,
+  { width, screenHeight, phone, filled }: PlanSpace,
   drawing: { width: number; height: number },
 ): number {
-  const height = Math.max(180, phone ? screenHeight - 150 : screenHeight * 0.62);
+  const height = filled ?? Math.max(180, phone ? screenHeight - PHONE_BARS_PX : screenHeight * 0.62);
   return Math.max(120, Math.min(width || 320, (height * drawing.width) / drawing.height));
 }
 
@@ -73,4 +79,10 @@ export function planView(bounds: Box, room: Room, zoom: number, space: PlanSpace
     // plan reaches further, with tables left outside).
     dimension: { size, gap: Math.min(margin / 2, size * 1.2) },
   };
+}
+
+/** The zoom a plan opens with: the whole room, or on a phone the part of it where a finger can hit a table. */
+export function openingZoom(bounds: Box, room: Room, space: PlanSpace, hasTables: boolean): number {
+  if (!space.phone || !hasTables) return 1;
+  return clampZoom(FINGER_PX_PER_METRE / planView(bounds, room, 1, space).pxPerMetre);
 }

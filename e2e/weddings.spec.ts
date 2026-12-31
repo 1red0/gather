@@ -109,6 +109,7 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
     await expectNoHorizontalScroll(other);
   }
   await other.goto("/expenses");
+  await openMore(other);
   await expect(off("Export PDF")).toBeDisabled();
 
   // The first guest turns on the guest list and the seating PDF, which lists who has no seat, but nothing else.

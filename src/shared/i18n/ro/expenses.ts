@@ -182,7 +182,8 @@ export const expenses = {
   "{amount} less": "{amount} în minus",
   Pick: "Alege",
   "Pick {name}": "Alege {name}",
-  "{name} is now in the total.": "{name} e acum inclusă în total.",
+  "{name} is picked for the wedding: it counts in the budget, and guests see it on their links.":
+    "{name}: locația e aleasă pentru nuntă. Intră în buget, iar invitații o văd pe link.",
   "No venues yet.": "Nicio locație încă.",
   "One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.":
     "Se adaugă câte o locație de fiecare fel: restaurantul calculează meniuri și băuturi pentru cei {n} {de}invitați care au confirmat ({people}); biserica și primăria adaugă taxele lor.",

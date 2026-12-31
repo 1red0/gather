@@ -26,6 +26,7 @@
 @import "../shared/styles/settings.css";
 @import "../shared/styles/places.css";
 @import "../shared/styles/people-lists.css";
+@import "../shared/styles/sending.css";
 @import "../shared/styles/dialogs.css";
 @import "../shared/styles/toasts.css";
 @import "../shared/styles/loading.css";
@@ -69,6 +70,7 @@
 @import "../features/seating/ui/tables/parties.css";
 @import "../features/seating/ui/tables/finding-guests.css";
 @import "../features/seating/ui/tables/table-cards.css";
+@import "../features/seating/ui/room/plan-screen.css";
 @import "../features/settings/ui/settings.css";
 @import "../features/weddings/ui/members.css";
 @import "../features/weddings/ui/weddings.css";

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectDownload, expectNoHorizontalScroll, ro, showTables, openMore, unfold } from "./helpers";
+import { expectDownload, expectNoHorizontalScroll, openMore, ro, showPlan, unfold } from "./helpers";
 import { MOCK_GUESTS } from "./mock-data";
 import { E2E_VIEWER } from "./user";
 
@@ -74,8 +74,7 @@ test("seating: tables show and the plan downloads, but nobody can be moved", asy
 test("seating: the room plan shows, without tools to change it", async ({ page }) => {
   await page.goto("/seating");
   await viewOnly(page);
-  await showTables(page);
-  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  await showPlan(page);
   const plan = page.getByRole("group", { name: ro("Room plan") });
   await expect(plan).toBeVisible();
   await expect(page.getByLabel(ro("Add to the room"))).toHaveCount(0);

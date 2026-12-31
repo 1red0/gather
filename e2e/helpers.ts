@@ -75,13 +75,32 @@ export async function openDialog(button: Locator, dialog: Locator) {
  */
 export async function showTables(page: Page) {
   const tab = page.getByRole("tab", { name: new RegExp(`^${ro("Tables")}`) });
-  // Loaded: the list of guests without a table shows (the tabs only on a phone).
-  await expect(page.getByRole("complementary", { name: ro("Guests without a table") })).toBeAttached();
+  // Loaded: the list of guests without a table is there (a phone may show another tab).
+  await expect(page.locator(".unseated-panel")).toBeAttached();
   if (!(await tab.isVisible())) return;
   await expect(async () => {
     await tab.click();
     await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
   }).toPass();
+}
+
+/** Shows the room plan: a tab of its own on a phone, a switch over the tables on a computer. */
+export async function showPlan(page: Page) {
+  const tab = page.getByRole("tab", { name: ro("Floor plan"), exact: true });
+  await expect(page.locator(".unseated-panel")).toBeAttached();
+  const button = (await tab.isVisible()) ? tab : page.getByRole("radio", { name: ro("Room plan") });
+  const plan = page.getByRole("group", { name: ro("Room plan") });
+  await expect(async () => {
+    await button.click();
+    await expect(plan).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  return plan;
+}
+
+/** A phone has what changes the room behind a button. */
+export async function showRoomTools(page: Page) {
+  const toggle = page.getByRole("button", { name: ro("Edit the plan") });
+  if ((await toggle.isVisible()) && (await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
 }
 
 /**
@@ -189,10 +208,10 @@ export async function openMenu(page: Page) {
   const menu = page.getByRole("complementary", { name: ro("Main navigation") });
   const button = menuButton(page);
   if (await button.isVisible()) {
-    const weddings = menu.getByRole("link", { name: ro("Weddings") });
+    const link = menu.getByRole("link").first();
     await expect(async () => {
-      if (!(await weddings.isVisible())) await button.click();
-      await expect(weddings).toBeVisible({ timeout: 1000 });
+      if (!(await link.isVisible())) await button.click();
+      await expect(link).toBeVisible({ timeout: 1000 });
     }).toPass();
   }
   return menu;

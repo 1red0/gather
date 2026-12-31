@@ -40,6 +40,7 @@ export const shared = {
     "Completează întâi prețul: nu poți adăuga plăți cât timp este 0",
   "A payment must be more than 0": "O plată trebuie să fie mai mare decât 0",
   Copied: "Copiat",
+  "The browser didn't allow the copy.": "Browserul nu a permis copierea.",
   "The browser didn't allow the copy. Press and hold the selected text, then choose Copy.":
     "Browserul nu a permis copierea. Ține apăsat pe textul selectat, apoi alege Copiază.",
   "List pages": "Paginile listei",

@@ -42,8 +42,6 @@
     width: max-content;
     max-width: calc(100vw - 28px);
     display: none;
-    gap: 8px;
-    padding: 10px;
     border: 1px solid var(--line-dark);
     border-radius: var(--radius);
     background: var(--surface);
@@ -51,6 +49,8 @@
   }
   .more-actions.is-open .more-actions-list {
     display: grid;
+    gap: 8px;
+    padding: 10px;
   }
   .button-add {
     position: fixed;

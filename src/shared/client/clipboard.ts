@@ -6,9 +6,6 @@ interface CopyCommand {
   execCommand: (command: "copy") => boolean;
 }
 
-/** Older browsers, and pages without HTTPS, have none of it or only a part. */
-const clipboard = (): Partial<Clipboard> | undefined => (navigator as { clipboard?: Partial<Clipboard> }).clipboard;
-
 /**
  * Copies text at once, before this call returns, with the browser's older copy
  * command. It is the way that works everywhere on an iPhone: Chrome there holds
@@ -47,25 +44,6 @@ export async function copyText(text: string): Promise<boolean> {
     );
   } catch {
     return false; // No Clipboard API at all.
-  }
-}
-
-/**
- * Starts copying a link that is still being fetched, inside the tap that asked
- * for it (iPhone Safari only allows that). Resolves true once the browser
- * confirms, false when it refuses or the API is missing.
- */
-export function startClipboardWrite(link: Promise<string>): Promise<boolean> {
-  if (typeof ClipboardItem === "undefined" || !clipboard()?.write) return Promise.resolve(false);
-  try {
-    return navigator.clipboard
-      .write([new ClipboardItem({ "text/plain": link.then((url) => new Blob([url], { type: "text/plain" })) })])
-      .then(
-        () => true,
-        () => false,
-      );
-  } catch {
-    return Promise.resolve(false);
   }
 }
 

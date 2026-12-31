@@ -1,6 +1,6 @@
 import { enumChoices } from "../choices";
 import type { ResourceConfig } from "../resource-config";
-import { bookingField, currencyField, rateField, paymentFields, notesField } from "./shared-fields";
+import { bookingField, contactFields, currencyField, rateField, paymentFields, notesField } from "./shared-fields";
 
 export const decorations: ResourceConfig = {
   key: "decorations",
@@ -43,10 +43,11 @@ export const decorations: ResourceConfig = {
     {
       name: "name",
       label: "Details",
-      hint: "Optional, such as the model, colour or supplier. Leave empty if the category says it all.",
+      hint: "Optional, such as the model or colour. Leave empty if the category says it all.",
     },
     { name: "description", label: "Description", kind: "textarea", wide: true },
     { name: "quantity", label: "Quantity", kind: "number", integer: true, min: 1 },
+    ...contactFields,
     bookingField,
     currencyField,
     rateField,
