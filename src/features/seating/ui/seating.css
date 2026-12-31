@@ -50,7 +50,10 @@
 .seat-action-who .seat-action-hint {
   color: var(--lime);
 }
-.seat-action-controls [aria-pressed="true"] {
+.seat-action-controls .button-secondary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--on-forest) 14%, transparent);
+}
+.seat-action-controls .button-secondary[aria-pressed="true"]:not(:disabled) {
   color: var(--forest);
   background: var(--lime);
 }
@@ -124,17 +127,15 @@
   .seat-action-bar.on-plan .seat-action-controls > .button-primary {
     display: none;
   }
-  .seat-action-bar.on-plan .seat-action-controls {
-    display: flex;
-  }
   .seat-action-controls {
     width: 100%;
-    display: grid;
-    grid-template-columns: 1fr auto;
   }
   .seat-action-controls select {
+    flex-basis: 100%;
     min-width: 0;
-    grid-column: 1 / -1;
+  }
+  .seat-action-controls .button {
+    flex-grow: 1;
   }
   .seat-action-controls .icon-button {
     position: absolute;
@@ -143,9 +144,6 @@
   }
   .seat-action-who {
     padding-right: 40px;
-  }
-  .seat-action-controls:has(.button-secondary) {
-    grid-template-columns: 1fr 1fr;
   }
 }
 @media (max-width: 860px) {
