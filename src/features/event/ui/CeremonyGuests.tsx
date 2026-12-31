@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 
-import { matchesSearch } from "@/features/guests/model/guest-search";
+import { matchesSearch } from "@/shared/domain/search";
 import { api } from "@/shared/client/api";
 import type { Ceremony } from "@/shared/domain/enums";
 import type { Guest } from "@/shared/domain/records";

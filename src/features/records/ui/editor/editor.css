@@ -131,6 +131,16 @@
   outline: 2px solid var(--focus-soft);
   outline-offset: 2px;
 }
+.guest-history {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 4px 0 10px;
+  color: var(--link);
+  font-size: var(--text-small);
+  font-weight: 650;
+}
 .dialog-actions {
   position: sticky;
   bottom: 0;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type SubmitEvent } from "react";
+import { useRef, type SubmitEvent, type SyntheticEvent } from "react";
 
 import { useFileEditing } from "@/features/attachments/hooks/useFileEditing";
 import { AttachmentList } from "@/features/attachments/ui/AttachmentList";
@@ -9,6 +9,8 @@ import { plainText } from "@/shared/client/format";
 import type { Attachment } from "@/shared/domain/attachments";
 import { useAction } from "@/shared/hooks/useAction";
 import { t } from "@/shared/i18n";
+import { NavIcon } from "@/shared/ui/Icons";
+import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { ViewOnlyFields } from "@/shared/ui/ViewOnly";
 
 import { useEditorDialog } from "../hooks/useEditorDialog";
@@ -57,6 +59,21 @@ function GuestMessage({ guest, partner }: GuestFacts) {
       <blockquote className="guest-message-full">{message}</blockquote>
       <small className="field-hint">{t("Left with their RSVP answer. Only they can change it, on their link.")}</small>
     </div>
+  );
+}
+
+/** To everything that was changed about this guest, and by whom. */
+function GuestHistory({
+  config,
+  record,
+  onLeave,
+}: Pick<RecordEditorProps, "config" | "record"> & { onLeave: (event: SyntheticEvent) => void }) {
+  if (config.key !== "guests" || !record) return null;
+  return (
+    <PlannerLink className="guest-history" href={`/history?guest=${record.id}`} onClick={onLeave}>
+      <NavIcon name="history" />
+      {t("This guest's history")}
+    </PlannerLink>
   );
 }
 
@@ -135,6 +152,7 @@ export function RecordEditor(props: RecordEditorProps) {
             <PartnerSection {...editor} onUnlinked={() => props.onChanged?.()} />
           </div>
         </ViewOnlyFields>
+        <GuestHistory {...props} onLeave={dialog.leaveBy} />
 
         <EditorActions
           readOnly={readOnly}

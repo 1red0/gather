@@ -162,6 +162,14 @@ export function parseEnum<T extends string>(value: string, allowed: readonly T[]
   return value as T;
 }
 
+/** The query parameters a schema asks for; an empty one counts as left out. */
+export function parseQuery<T>(request: Request, schema: z.ZodType<T>): T {
+  const given = [...new URL(request.url).searchParams].filter(([, value]) => value !== "");
+  const result = schema.safeParse(Object.fromEntries(given));
+  if (!result.success) throw refusedInput(result.error);
+  return result.data;
+}
+
 /** Bounded `offset`/`limit` query parameters (limit 1-1000, default 25). */
 export function parsePagination(request: Request): { offset: number; limit: number } {
   const params = new URL(request.url).searchParams;

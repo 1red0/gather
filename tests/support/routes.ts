@@ -63,6 +63,7 @@ const ADDRESSES = {
   guests: "v1/guests",
   undo: "v1/history/[id]/undo",
   history: "v1/history",
+  historyPeople: "v1/history/people",
   invitation: "v1/invitation",
   invite: "v1/invites/[id]",
   invites: "v1/invites",

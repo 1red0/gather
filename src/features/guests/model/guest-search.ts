@@ -1,23 +1,6 @@
-/** Search in lists and pickers: ignores case, diacritics (ș, ț, ă, â, î) and word order. */
+/** Finding a guest by name (what counts as the same letters: @/shared/domain/search). */
 import { plainText } from "@/shared/client/format";
-
-/** Lower case without diacritics, so "stefan" finds "Ștefan". */
-export function foldText(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Mn}/gu, "")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-const wordsOf = (query: string) => foldText(query).split(" ").filter(Boolean);
-
-/** Whether the text has every word of the query, in any order. An empty query matches everything. */
-export function matchesSearch(text: string, query: string): boolean {
-  const folded = foldText(text);
-  return wordsOf(query).every((word) => folded.includes(word));
-}
+import { foldText, wordsOf } from "@/shared/domain/search";
 
 /** 0 for a name that starts with the query, 1 when each word starts a part of it, 2 for any other match. */
 function rankOf(name: string, query: string, words: string[]): number {

@@ -8,6 +8,7 @@ import { dayFromNow } from "./dates";
 import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
 import { importGuests } from "./guest-import";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, swapSeats, unpairGuests } from "./guests";
+import { listActors, listHistory } from "./history-list";
 import { deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
 import {
@@ -22,7 +23,7 @@ import {
   saveEvent,
   saveInvitation,
 } from "./settings";
-import { get, readableHistory, undo, type DemoStore, type Values } from "./store";
+import { get, undo, type DemoStore, type Values } from "./store";
 import { allTables, deleteTable, saveTable } from "./tables";
 
 /** The address without /api/v1, split: /guests/12/partner is list "guests", key "12", part "partner". */
@@ -54,7 +55,7 @@ const saveRoomOrTables: Answer = (store, { key, body }) =>
 const PAGES: Record<string, Answer> = {
   "GET overview": overview,
   "GET exchange-rate": () => ({ rate: DEMO_RATE, date: dayFromNow(0), source: "Demo" }) satisfies ExchangeRate,
-  "GET history": readableHistory,
+  "GET history": (store, { key, query }) => (key === "people" ? listActors(store) : listHistory(store, query)),
   "POST history": (store, { key }) => undo(store, Number(key)),
   "GET appearance": appearance,
   "GET event": event,
