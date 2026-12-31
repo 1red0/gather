@@ -25,6 +25,7 @@ import { GUESTS_PER_PAGE } from "../hooks/usePages";
 import { useResource } from "../hooks/useResource";
 import { useResourceList, type ResourceList } from "../hooks/useResourceList";
 import { useRowActions } from "../hooks/useRowActions";
+import { useWeddingVenue } from "../hooks/useWeddingVenue";
 import type { ResourceConfig, ResourceKey } from "../model/resource-config";
 import { NothingFound, NothingYet } from "./list/EmptyList";
 import { ListToolbar } from "./list/ListToolbar";
@@ -129,6 +130,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const { frame, view } = useListView(resourceKey, list.listed);
   const actions = useRowActions(config, list);
   const links = useRsvpLinks(records as Guest[], reload);
+  const venue = useWeddingVenue(list);
   const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
   /** What was asked to be deleted, while the page asks whether to. */
   const [erasing, setErasing] = useState<ApiRecord | null>(null);
@@ -163,6 +165,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           links={links}
           // As stored, not with its amounts in RON.
           onOpen={({ id }) => setEditing({ record: records.find((record) => record.id === id) ?? null })}
+          onPick={venue.pick}
           onDelete={(record) =>
             isGuests || list.isPicked(record.id) ? setErasing(record) : void actions.deleteRecord(record.id)
           }
@@ -200,6 +203,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
             setEditing(null);
             reloadAll();
             if (isGuests && added) return sayAdded(added);
+            if (resourceKey === "venues" && added && venue.offer(added)) return;
             showToast(message, isError);
           }}
         />

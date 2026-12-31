@@ -8,7 +8,7 @@ import { t } from "@/shared/i18n";
 import { pickVenue, type PickedVenues } from "../model/venue-choice";
 import type { VenueType } from "../model/venues";
 
-/** Picks the venue of a type that counts in the total, with a way back to the one before. */
+/** Picks the wedding's venue of a type, with a way back to the one before. */
 export function useVenuePick(picked: PickedVenues, onPicked: () => void) {
   const { busy, run } = useToastAction();
   const sayUndo = useUndoToast();
@@ -22,7 +22,12 @@ export function useVenuePick(picked: PickedVenues, onPicked: () => void) {
     run(async () => {
       const before = picked[type];
       await choose(type, venue.id);
-      sayUndo(t("{name} is now in the total.", { name: venue.name }), () => choose(type, before));
+      sayUndo(
+        t("{name} is picked for the wedding: it counts in the budget, and guests see it on their links.", {
+          name: venue.name,
+        }),
+        () => choose(type, before),
+      );
     });
 
   return { busy, pick };
