@@ -11,9 +11,11 @@ const isEdge = (letter: string) => letter === "." || letter === " ";
 
 /** Without what Windows, a Mac or a ZIP can't have in a name, or at its ends. */
 function safe(name: string): string {
-  const letters = [...name.replace(/[\p{Cc}\s\\/:*?"<>|]+/gu, " ")];
-  const first = letters.findIndex((letter) => !isEdge(letter));
-  return letters.slice(first, letters.findLastIndex((letter) => !isEdge(letter)) + 1).join("");
+  const clean = name.replace(/[\p{Cc}\s\\/:*?"<>|]+/gu, " ");
+  let [start, end] = [0, clean.length];
+  while (isEdge(clean.charAt(start))) start++;
+  while (end > start && isEdge(clean.charAt(end - 1))) end--;
+  return clean.slice(start, end);
 }
 
 /** The day of the payment a file proves goes before its name. */
