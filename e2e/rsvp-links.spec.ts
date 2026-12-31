@@ -29,7 +29,7 @@ test("a guest's link comes in a message ready for their WhatsApp chat", async ({
   await row.getByRole("button", { name: `${ro("RSVP link")}: ${name}. ${ro("No link yet")}` }).click();
   const dialog = dialogFor(page, name);
   const message = dialog.getByRole("textbox");
-  await expect(message).toHaveValue(new RegExp(`${name}[^]*/rsvp/[\\w-]{20,}`));
+  await expect(message).toHaveValue(/^Bună! [^]*\/rsvp\/[\w-]{20,}/);
   await expectNoHorizontalScroll(page);
   const whatsApp = dialog.getByRole("link", { name: ro("Send on WhatsApp") });
   await expect(whatsApp).toHaveAttribute("href", /^https:\/\/wa\.me\/40712345678\?text=.*rsvp/);
@@ -64,7 +64,7 @@ test("a guest's link is copied where the Clipboard API never answers", async ({ 
   await expect(dialog.getByRole("button", { name: ro("Copied") })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-copied", /^http[^ ]*\/rsvp\/[\w-]{20,}$/);
   await dialog.getByRole("button", { name: ro("Copy message") }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-copied", new RegExp(`${name}[^]*/rsvp/`));
+  await expect(page.locator("html")).toHaveAttribute("data-copied", /^Bună! [^]*\/rsvp\//);
 });
 
 test("the invitation page says who still has to be sent theirs", async ({ page, request }, testInfo) => {

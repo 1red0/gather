@@ -170,8 +170,8 @@ export const guests = {
   "Send on WhatsApp": "Trimite pe WhatsApp",
   "Send another way": "Trimite altfel",
   "Copy only the link": "Copiază doar linkul",
-  "Hello, {names}! We're getting married and we'd love to have you with us. Your invitation, where you can also answer: {link}":
-    "Bună, {names}! Ne căsătorim și ne-am bucura să fiți alături de noi. Invitația voastră, unde ne puteți și răspunde: {link}",
+  "Hello! We're getting married and we'd love to have you with us. Your invitation, where you can also answer: {link}":
+    "Bună! Ne căsătorim și ne-am bucura să fiți alături de noi. Invitația voastră, unde ne puteți și răspunde: {link}",
   "What goes in the PDF?": "Ce pui în PDF?",
   "Everyone from A to Z, with their table": "Toți invitații de la A la Z, cu masa",
   "Everyone, with answers and phones": "Toți invitații, cu răspunsul și telefonul",
