@@ -61,6 +61,9 @@ export const placeCalendarQuery = z.object({
   place: z.enum(INVITATION_PLACES).default("restaurant"),
   lang: z.enum(LANGS).default("en").describe("The language of the title."),
 });
+export const calendarQuery = z.object({
+  lang: z.enum(LANGS).default("en").describe("The language of the titles."),
+});
 export const guestExportQuery = z.object({
   currency: z.enum(CURRENCIES).default("RON").describe("For the gifts."),
   lang: fileLanguage,

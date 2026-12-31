@@ -75,6 +75,8 @@ export const privacy = {
     "Dacă te conectezi cu Google, Google află că folosești Gather și tratează această informație după propria politică de confidențialitate.",
   "When the couple sends an invitation with WhatsApp, WhatsApp receives the guest's phone number, if the couple wrote it down, and the message with the link, and handles them under its own privacy policy.":
     "Când mirii trimit o invitație prin WhatsApp, WhatsApp primește numărul de telefon al invitatului, dacă mirii l-au trecut, și mesajul cu linkul, și le tratează după propria politică de confidențialitate.",
+  "When a member follows the wedding's calendar in another app, such as Google Calendar, that app receives the wedding's name, days and places, the tasks left and what is still to be paid, without amounts, and handles them under its own privacy policy. Whoever has that link sees the same.":
+    "Când un membru urmărește calendarul nunții în altă aplicație, de exemplu Google Calendar, aceasta primește numele, zilele și locurile nunții, sarcinile rămase și ce mai este de plătit, fără sume, și le tratează după propria politică de confidențialitate. Oricine are acel link vede același lucru.",
   "These are American companies, so some data can reach the United States. It is then protected by the EU-U.S. Data Privacy Framework or by the European Commission's standard contractual clauses.":
     "Sunt companii americane, așa că unele date pot ajunge în Statele Unite. Acolo sunt protejate prin Cadrul UE-SUA privind confidențialitatea datelor sau prin clauzele contractuale standard ale Comisiei Europene.",
   "How long it is kept": "Cât timp se păstrează",
