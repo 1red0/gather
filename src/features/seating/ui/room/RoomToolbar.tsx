@@ -2,11 +2,13 @@ import { useState } from "react";
 
 import { ROOM_FEATURE_KINDS } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
+import { NavIcon } from "@/shared/ui/Icons";
 
 import type { RoomChanges } from "../../hooks/useRoomChanges";
 import { kindName } from "../../model/room/features";
 import type { PlanFeature, Room } from "../../model/room/types";
 import { RoomSizeForm } from "./RoomSizeForm";
+import { FullScreenButton, type FullScreen } from "./FullScreenButton";
 import { ZoomButtons, type ZoomProps } from "./ZoomButtons";
 
 const AddItem = ({ disabled, onAdd }: { disabled: boolean; onAdd: (kind: string) => void }) => (
@@ -33,7 +35,7 @@ const AddItem = ({ disabled, onAdd }: { disabled: boolean; onAdd: (kind: string)
   </>
 );
 
-/** Over the plan: add an item, set the room's size, choose a layout for the tables, and zoom. */
+/** Over the plan: add an item, set the room's size, choose a layout for the tables; zoom, and the whole screen. A phone has the first three behind a button. */
 export function RoomToolbar({
   canEdit,
   room,
@@ -41,21 +43,36 @@ export function RoomToolbar({
   onArrange,
   changes: { saving, addFeature, resizeRoom },
   onAdded,
+  isFull,
+  toggleFull,
   ...zoom
-}: ZoomProps & {
-  canEdit: boolean;
-  room: Room;
-  hasTables: boolean;
-  onArrange: () => void;
-  changes: RoomChanges;
-  onAdded: (feature: PlanFeature) => void;
-}) {
+}: ZoomProps &
+  FullScreen & {
+    canEdit: boolean;
+    room: Room;
+    hasTables: boolean;
+    onArrange: () => void;
+    changes: RoomChanges;
+    onAdded: (feature: PlanFeature) => void;
+  }) {
   const [sizing, setSizing] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   return (
     <>
       <div className="room-toolbar no-print">
         {canEdit && (
-          <>
+          <button
+            className="button button-secondary room-tools-toggle"
+            type="button"
+            aria-label={t("Edit the plan")}
+            aria-expanded={isEditing}
+            onClick={() => setIsEditing(!isEditing)}
+          >
+            <NavIcon name="edit" /> <span>{t("Edit the plan")}</span>
+          </button>
+        )}
+        {canEdit && (
+          <div className={`room-tools${isEditing ? " is-open" : ""}`}>
             <AddItem disabled={saving} onAdd={(kind) => addFeature(kind, onAdded)} />
             <button
               className="button button-secondary"
@@ -73,9 +90,10 @@ export function RoomToolbar({
             >
               {t("Preset layouts")}
             </button>
-          </>
+          </div>
         )}
         <ZoomButtons {...zoom} />
+        <FullScreenButton isFull={isFull} toggleFull={toggleFull} />
       </div>
       {sizing && canEdit && (
         <RoomSizeForm room={room} saving={saving} onSave={resizeRoom} onClose={() => setSizing(false)} />
