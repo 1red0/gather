@@ -12,6 +12,8 @@ import {
   LIST_FILTERS,
   type FilterState,
 } from "@/features/records/model/filters";
+import { filtersIn } from "@/features/records/model/list-view";
+import { resource } from "@/features/records/model/resources";
 import { rsvpLinkState } from "@/features/guests/model/rsvp-link-state";
 import { setCurrentLang } from "@/shared/i18n";
 import { itemAt } from "@/shared/item-at";
@@ -24,6 +26,13 @@ const guest = (fields: Partial<ShownGuest>) => aGuest({ id: nextId++, name: "Gue
 
 const names = (records: ShownGuest[]) => records.map((record) => record.name).sort();
 const filter = (records: ShownGuest[], state: FilterState) => names(applyFilters(records, guestFilters(), state));
+
+describe("the filters in a link to a list", () => {
+  it("are the list's own ones; the rest of the address is left out", () => {
+    expect(filtersIn("?rsvp_status=pending&table_id=&utm=x", resource("guests"))).toEqual({ rsvp_status: "pending" });
+    expect(filtersIn("?rsvp_status=pending", resource("tasks"))).toEqual({});
+  });
+});
 
 describe("guest filters (unit)", () => {
   const ana = guest({

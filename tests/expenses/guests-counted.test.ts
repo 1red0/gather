@@ -1,7 +1,7 @@
 /** The budget so far is for the guests who said yes; the estimate also counts those who haven't answered. */
 import { describe, expect, it } from "vitest";
 
-import { upcomingItems } from "@/features/dashboard/model/upcoming";
+import { calendarItems } from "@/features/calendar/model/calendar";
 import { buildExpenseReport } from "@/features/expenses/model/expense-report";
 import { confirmedText, estimateText, ifEveryoneComes, soFarText } from "@/features/expenses/model/guests-counted";
 import { buildPaymentReport } from "@/features/expenses/model/payment-report";
@@ -64,22 +64,27 @@ describe("the budget so far and the estimated value", () => {
   });
 });
 
+const NO_MOMENT = { date: null, time: null, location_name: null };
+const NO_EVENT = { event_date: null, event_time: null, location_name: null, church: NO_MOMENT, city_hall: NO_MOMENT };
+
 describe("a payment that depends on the number of guests", () => {
+  const dueDetail = (data: ReturnType<typeof wedding>) => {
+    const report = buildPaymentReport(data, buildExpenseReport(data, money));
+    return itemAt(calendarItems(data, report, NO_EVENT, { currency: "RON", rate: 5, format: money }), 0).detail;
+  };
+
   const restaurant = (data: ReturnType<typeof wedding>) =>
     itemAt(buildPaymentReport(data, buildExpenseReport(data, money)).lines, 0);
 
   it("says for how many it is while more may still come", () => {
     const line = restaurant(wedding());
     expect(line.confirmed_so_far).toBe(1);
-    expect(itemAt(upcomingItems([], [line], money), 0)).toMatchObject({
-      title: "Restaurant Lac · 350 RON",
-      note: "pentru 1 invitat confirmat până acum",
-    });
+    expect(dueDetail(wedding())).toBe("350 RON, pentru 1 invitat confirmat până acum");
   });
 
   it("says nothing more once everyone has answered", () => {
     const line = restaurant(wedding("no"));
     expect(line.confirmed_so_far).toBeNull();
-    expect(itemAt(upcomingItems([], [line], money), 0).note).toBeUndefined();
+    expect(dueDetail(wedding("no"))).toBe("350 RON");
   });
 });

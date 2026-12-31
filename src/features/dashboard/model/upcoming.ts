@@ -1,61 +1,49 @@
-import type { Due } from "@/features/expenses/model/dues";
-import { confirmedText } from "@/features/expenses/model/guests-counted";
-import { lineAnchor, type PaymentLine } from "@/features/expenses/model/payment-report";
-import type { ToPay } from "@/features/expenses/model/record-paid";
-import type { PlannerData } from "@/shared/domain/records";
+import { isLate, type CalendarItem } from "@/features/calendar/model/calendar";
+import { requiresConfirmedRsvp } from "@/shared/domain/enums";
+import type { Guest, PlannerData } from "@/shared/domain/records";
+import { tn } from "@/shared/i18n";
 
-/** Something still to do: an open task or an unpaid bill. */
-export interface UpcomingItem {
-  key: string;
-  kind: "task" | "payment";
-  title: string;
-  /** For how many guests the amount is, while more may still say yes. */
-  note?: string | undefined;
-  due: string | null;
-  href: string;
-  /** What a payment is for, to write it down as paid. */
-  toPay?: ToPay;
+/** Something still ahead: a to-do, an unpaid bill or one of the wedding's own dates. A to-do may have no date yet. */
+export type UpcomingItem = Omit<CalendarItem, "date"> & { date: string | null };
+
+/** What is ahead, soonest first, apart from what should have been done already. */
+export interface Upcoming {
+  late: UpcomingItem[];
+  next: UpcomingItem[];
 }
 
-const SHOWN = 6;
+/** How many haven't answered yet; the couple and the godparents aren't asked. */
+export const notAnswered = (guests: Guest[]): number =>
+  guests.filter(({ guest_type, rsvp_status }) => rsvp_status === "pending" && !requiresConfirmedRsvp(guest_type))
+    .length;
 
-/** An instalment's own note; for the rest, how many guests it is worked out for. */
-function noteOf({ confirmed_so_far: count }: PaymentLine, { planned, note }: Due): string | undefined {
-  if (planned !== null) return note ?? undefined;
-  return count === null ? undefined : confirmedText(count);
+/** The last day for answers matters while somebody still has to give one. */
+function withWaiting(item: UpcomingItem, waiting: number): UpcomingItem[] {
+  if (item.moment !== "deadline") return [item];
+  if (!waiting) return [];
+  return [{ ...item, detail: tn(waiting, "{n} guest hasn't answered", "{n} guests haven't answered") }];
 }
 
-/** Open tasks and unpaid bills, soonest first and those without a date last. */
+/** What is ahead among everything with a date, then the open to-dos without one. */
 export function upcomingItems(
-  tasks: PlannerData["tasks"],
-  payments: PaymentLine[],
-  formatMoney: (value: number) => string,
-): UpcomingItem[] {
-  const open = tasks
-    .filter((task) => !task.done)
+  items: CalendarItem[],
+  { tasks, guests }: Pick<PlannerData, "tasks" | "guests">,
+  today: string,
+): Upcoming {
+  const ahead = items.filter((item) => item.date >= today && item.kind !== "paid" && !item.done);
+  const undated = tasks
+    .filter((task) => !task.done && task.due_date === null)
     .map((task): UpcomingItem => ({
       key: `task-${task.id}`,
       kind: "task",
+      date: null,
       title: task.title,
-      due: task.due_date,
-      href: "/tasks",
+      detail: null,
+      record: { resource: "tasks", id: task.id },
     }));
-  const unpaid = payments
-    .filter((line) => line.status !== "paid")
-    .flatMap((line) =>
-      line.dues
-        .filter((due) => due.date !== null)
-        .map((due): UpcomingItem => ({
-          key: `${lineAnchor(line)}-${due.planned ?? "rest"}`,
-          kind: "payment",
-          title: due.amount ? `${line.item} · ${formatMoney(due.amount)}` : line.item,
-          note: noteOf(line, due),
-          due: due.date,
-          href: `/expenses#${lineAnchor(line)}`,
-          toPay: { line, due },
-        })),
-    );
-  return [...open, ...unpaid]
-    .sort((left, right) => (left.due ?? "9999").localeCompare(right.due ?? "9999"))
-    .slice(0, SHOWN);
+  const waiting = notAnswered(guests);
+  return {
+    late: items.filter((item) => isLate(item, today)),
+    next: [...ahead.flatMap((item) => withWaiting(item, waiting)), ...undated],
+  };
 }
