@@ -11,7 +11,7 @@ test("the couple previews an invitation for one guest and for two, then picks it
     if (route.request().method() === "PUT") saved = route.request().postDataJSON();
     await route.fulfill({ json: { ...saved, suggested_names: null, event_date: "2027-09-11", change_id: null } });
   });
-  await page.goto("/settings");
+  await page.goto("/invitation");
   await page.getByLabel(ro("Your names")).fill(CARD.names);
   await page.getByLabel(ro("A few words for your guests (optional)")).fill(CARD.message);
   const design = page.getByRole("button", { name: ro("Heart wreath") });

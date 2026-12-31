@@ -16,7 +16,7 @@ import { WhoseData } from "./notice/WhoseData";
  * The day the text below last changed. docs/guides/privacy.md says when
  * it has to change, and that Andrei approves every change.
  */
-const UPDATED = "2026-12-28";
+const UPDATED = "2026-12-31";
 
 /** What the app does with personal data: only what it really does. */
 export function PrivacyNotice({

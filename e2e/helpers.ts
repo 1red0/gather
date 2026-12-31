@@ -190,10 +190,10 @@ export async function openMenu(page: Page) {
   const menu = page.getByRole("complementary", { name: ro("Main navigation") });
   const button = page.getByRole("button", { name: ro("Open menu") });
   if (await button.isVisible()) {
-    const weddings = menu.getByRole("link", { name: ro("Weddings") });
+    const link = menu.getByRole("link").first();
     await expect(async () => {
-      if (!(await weddings.isVisible())) await button.click();
-      await expect(weddings).toBeVisible({ timeout: 1000 });
+      if (!(await link.isVisible())) await button.click();
+      await expect(link).toBeVisible({ timeout: 1000 });
     }).toPass();
   }
   return menu;

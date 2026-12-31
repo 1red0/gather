@@ -3,7 +3,17 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { expectNoHorizontalScroll, ro } from "./helpers";
 
-const PAGES = ["/dashboard", "/guests", "/seating", "/expenses", "/tasks", "/event", "/calendar", "/settings"];
+const PAGES = [
+  "/dashboard",
+  "/guests",
+  "/seating",
+  "/expenses",
+  "/tasks",
+  "/event",
+  "/calendar",
+  "/invitation",
+  "/settings",
+];
 
 /** What someone picks as text size in the browser's settings: only Chromium lets a test change it. */
 async function setTextSize(page: Page, standard: number) {
