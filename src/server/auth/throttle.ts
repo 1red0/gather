@@ -20,6 +20,8 @@ export const LOGIN_RULE: ThrottleRule = { kind: "login", max: 20, windowMs: 15 *
 export const SIGN_UP_RULE: ThrottleRule = { kind: "sign-up", max: 10, windowMs: 15 * 60 * 1000 };
 /** Unknown, used or expired invite links. */
 export const INVITE_RULE: ThrottleRule = { kind: "invite", max: 30, windowMs: 15 * 60 * 1000 };
+/** Unknown or stopped calendar links. */
+export const CALENDAR_RULE: ThrottleRule = { kind: "calendar", max: 30, windowMs: 15 * 60 * 1000 };
 export const RSVP_RULE: ThrottleRule = { kind: "rsvp", max: 30, windowMs: 15 * 60 * 1000 };
 
 const KEEP_MS = 24 * 60 * 60 * 1000;

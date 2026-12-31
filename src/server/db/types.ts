@@ -23,6 +23,7 @@ import type {
   AuditLogTable,
   DayMomentsTable,
   EventDetailsTable,
+  CalendarLinksTable,
   EventInvitesTable,
   EventMembersTable,
   EventsTable,
@@ -46,6 +47,7 @@ export interface Database {
   events: EventsTable;
   event_members: EventMembersTable;
   event_invites: EventInvitesTable;
+  calendar_links: CalendarLinksTable;
   tasks: TasksTable;
   day_moments: DayMomentsTable;
   event_details: EventDetailsTable;

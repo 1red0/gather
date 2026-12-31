@@ -1,6 +1,6 @@
-import type { CeremonyMoment, WeddingDates } from "@/shared/client/event-details";
+import type { WeddingDates } from "@/shared/client/event-details";
 import type { PaidRecord, PlannerData, Task } from "@/shared/domain/records";
-import { addDays, answerChangeDeadline, dateParts } from "@/shared/domain/dates";
+import { addDays, dateParts } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 
@@ -9,6 +9,8 @@ import type { Due } from "@/features/expenses/model/dues";
 import { plannedMoved, type ToPay } from "@/features/expenses/model/record-paid";
 import type { PaymentLine, PaymentReport } from "@/features/expenses/model/payment-report";
 import { recordInRon } from "@/features/expenses/model/item-money";
+
+import { MOMENT_TITLE, type Moment, weddingMoments } from "./moments";
 
 /** What the calendar shows, each of which can be hidden. */
 export const CALENDAR_KINDS = ["event", "task", "due", "paid"] as const;
@@ -27,7 +29,7 @@ export interface CalendarItem {
   /** The hour and place, or the amount. */
   detail: string | null;
   /** For the wedding's own dates: which one it is. */
-  moment?: "restaurant" | "church" | "city_hall" | "deadline";
+  moment?: Moment;
   /** The task, or what is paid for. */
   record?: { resource: keyof PlannerData; id: number };
   /** The planned instalments a payment due is one of, and its place among them. */
@@ -40,41 +42,15 @@ export interface CalendarItem {
   done?: boolean;
 }
 
-function weddingItems(event: WeddingDates): CalendarItem[] {
-  const items: CalendarItem[] = [];
-  const add = (
-    moment: "restaurant" | "church" | "city_hall",
-    title: string,
-    { date, time, location_name }: CeremonyMoment,
-  ) => {
-    if (!date) return;
-    const detail = [time && t("at {time}", { time }), location_name].filter(Boolean).join(" · ") || null;
-    items.push({ key: `event-${moment}`, kind: "event", date, title, detail, moment });
-  };
-  // A ceremony without a date of its own is on the wedding day, once anything about it is known.
-  const ceremony = (one: CeremonyMoment): CeremonyMoment => ({
-    ...one,
-    date: one.date ?? (one.time || one.location_name ? event.event_date : null),
-  });
-  add("city_hall", t("Civil ceremony"), ceremony(event.city_hall));
-  add("church", t("Religious ceremony"), ceremony(event.church));
-  add("restaurant", t("Wedding party at the restaurant"), {
-    date: event.event_date,
-    time: event.event_time,
-    location_name: event.location_name,
-  });
-  const deadline = answerChangeDeadline(event.event_date);
-  if (deadline)
-    items.push({
-      key: "event-deadline",
-      kind: "event",
-      date: deadline,
-      title: t("Last day for RSVP answers"),
-      detail: null,
-      moment: "deadline",
-    });
-  return items;
-}
+const weddingItems = (event: WeddingDates): CalendarItem[] =>
+  weddingMoments(event).map(({ moment, date, time, location_name }) => ({
+    key: `event-${moment}`,
+    kind: "event",
+    date,
+    title: t(MOMENT_TITLE[moment]),
+    detail: [time && t("at {time}", { time }), location_name].filter(Boolean).join(" · ") || null,
+    moment,
+  }));
 
 /** How amounts are shown: the switch's currency, today's rate and the formatter for RON amounts. */
 export interface Money {
