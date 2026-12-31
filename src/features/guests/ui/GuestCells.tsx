@@ -55,6 +55,11 @@ export function GuestName({ guest }: { guest: ShownGuest }) {
       </span>
       {guest.partner_label && <span className="guest-partner">{guest.partner_label}</span>}
       <GuestExtras guest={guest} />
+      {guest.diet && (
+        <span className="guest-diet">
+          {t("Allergies or diet")}: {guest.diet}
+        </span>
+      )}
       <GuestMessage message={guest.rsvp_message} />
     </>
   );

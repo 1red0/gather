@@ -20,6 +20,8 @@ export const CARD = {
   footer: 18,
   footerLine: 9.5,
   line: 12.5,
+  dietSize: 7.5,
+  dietLine: 9.5,
   size: 9,
   numberWidth: 18,
   padX: 9,
@@ -33,6 +35,8 @@ export interface CardGuest {
   guest: Guest;
   number: number;
   lines: string[];
+  /** Their allergies or diet, wrapped, under the name. */
+  diet: string[];
   height: number;
 }
 
@@ -107,13 +111,21 @@ function drawMarks(pdf: Pdf, guest: Guest, x: number, top: number): void {
   text(pdf, t("veg"), markX + 3, { size: CARD.tagSize, font: pdf.bold, color: COLORS.forest, top: top - 1.5 });
 }
 
-function drawGuest(pdf: Pdf, { guest, number, lines }: CardGuest, x: number, top: number): void {
+function drawGuest(pdf: Pdf, { guest, number, lines, diet }: CardGuest, x: number, top: number): void {
   const nameX = x + CARD.numberWidth;
   textRight(pdf, `${number}.`, nameX - 4, { size: CARD.size, color: COLORS.muted, top });
   lines.forEach((words, index) => text(pdf, words, nameX, { size: CARD.size, top: top - index * CARD.line }));
   const last = lines.length - 1;
   const nameEnd = nameX + pdf.regular.widthOfTextAtSize(itemAt(lines, last), CARD.size);
   drawMarks(pdf, guest, nameEnd + 3, top - last * CARD.line);
+  diet.forEach((words, index) =>
+    text(pdf, words, nameX, {
+      size: CARD.dietSize,
+      font: pdf.bold,
+      color: COLORS.clay,
+      top: top - lines.length * CARD.line - index * CARD.dietLine,
+    }),
+  );
 }
 
 function drawMenus(pdf: Pdf, menus: string[], { x, top, width }: CardPlace): void {

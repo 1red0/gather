@@ -96,6 +96,8 @@ export const CHILD_MENU_TYPES = ["child", "vegetarian"] as const;
 export const MAX_CHILDREN = 10;
 /** Longest message a guest can leave with their RSVP answer. */
 export const MAX_RSVP_MESSAGE_LENGTH = 1000;
+/** Longest text about a guest's allergies or diet: it has to fit on the restaurant's lists. */
+export const MAX_DIET_LENGTH = 200;
 
 /** Tables whose rows cost money and list their payments. */
 export const PAID_TABLES = [

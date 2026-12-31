@@ -31,7 +31,7 @@ export function Safety({ google }: { google: boolean }) {
         <ul>
           <li>
             {t(
-              "The members of a wedding see its plan, its guests included. Receipts are seen only by those the couple allows. Members can download lists and give a supplier what it needs, such as the number of menus.",
+              "The members of a wedding see its plan, its guests included. Receipts are seen only by those the couple allows. Members can download lists and give a supplier what it needs, such as the number of menus, or who has an allergy or a diet.",
             )}
           </li>
           <li>

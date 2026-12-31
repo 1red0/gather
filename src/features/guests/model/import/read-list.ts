@@ -1,5 +1,5 @@
 /** A pasted list as guests to add. What isn't understood goes to a guest's notes, so nothing is lost unseen. */
-import { MAX_CHILDREN } from "@/shared/domain/enums";
+import { MAX_CHILDREN, MAX_DIET_LENGTH } from "@/shared/domain/enums";
 import type { ImportedGuest } from "@/shared/domain/schemas/guest-import";
 import { t } from "@/shared/i18n";
 
@@ -71,6 +71,12 @@ function childrenIn(text: string, fromName: number, notes: string[]): number {
   return 0;
 }
 
+/** Their allergies or diet, and the notes: one too long for the restaurant's lists goes with those. */
+function dietIn(text: string, notes: string[]): Pick<ImportedGuest, "diet" | "notes"> {
+  const fits = text.length <= MAX_DIET_LENGTH;
+  return { diet: fits && text ? text : null, notes: [...notes, ...(fits ? [] : [text])].join("; ") || null };
+}
+
 /** The plus-one's name; a "da" there only says that somebody comes along. */
 function partnerIn(text: string, notes: string[]): string | null {
   const answer = readAnswer(text);
@@ -104,8 +110,8 @@ function readRow(row: string[], kinds: ColumnKind[], defaults: Defaults, line: n
     phone: phoneIn(said("phone") || (cell.phone ?? ""), notes),
     children_count: childrenIn(said("children"), cell.children, notes),
     rsvp_status: valueIn(said("rsvp_status"), readAnswer, "pending", notes),
-    partner: partner ? { name: partner, phone: null, menu_type: defaults.menu_type } : null,
-    notes: notes.join("; ") || null,
+    partner: partner ? { name: partner, phone: null, menu_type: defaults.menu_type, diet: null } : null,
+    ...dietIn(said("diet"), notes),
   };
   return { line, guest, problem: problemOf(cell.name, cell.tooMany, isOfCouple) };
 }
@@ -116,13 +122,13 @@ const sameName = (one: string | undefined, other: string) => one !== undefined &
 function pairedUp(read: ReadGuest[]): ReadGuest[] {
   const kept: ReadGuest[] = [];
   for (const row of read) {
-    const { name, partner, phone, menu_type, children_count } = row.guest;
+    const { name, partner, phone, menu_type, children_count, diet } = row.guest;
     const first = kept.find(
       ({ guest }) => sameName(guest.partner?.name, name) && (!partner || sameName(partner.name, guest.name)),
     );
     if (!first?.guest.partner) kept.push(row);
     else {
-      Object.assign(first.guest.partner, { phone, menu_type });
+      Object.assign(first.guest.partner, { phone, menu_type, diet });
       first.guest.children_count = Math.min(MAX_CHILDREN, first.guest.children_count + children_count);
     }
   }

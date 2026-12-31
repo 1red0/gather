@@ -46,6 +46,7 @@ export const guest = z.strictObject({
   children_count: z.int(),
   children_menus: childrenMenus,
   added_by_rsvp: z.boolean().describe("A plus-one their guest named on the RSVP link."),
+  diet: text.describe("Allergies or a diet, for the restaurant."),
   notes: text,
   rsvp_message: text.describe("What they wrote to the couple with their answer."),
   rsvp_group_id: count.describe(
@@ -72,6 +73,7 @@ export const rsvpInvitation = z.strictObject({
         id,
         name: z.string(),
         menu_type: z.enum(MENU_TYPES),
+        diet: text,
         rsvp_status: z.enum(RSVP_STATUSES),
         always_attending: z.boolean(),
         coming: z
@@ -104,7 +106,7 @@ export const rsvpInvitation = z.strictObject({
   children_menus: childrenMenus,
   plus_one_allowed: z.boolean(),
   plus_one: z
-    .strictObject({ id, name: z.string(), menu_type: z.enum(MENU_TYPES), with_guest_id: id })
+    .strictObject({ id, name: z.string(), menu_type: z.enum(MENU_TYPES), diet: text, with_guest_id: id })
     .nullable()
     .describe("The plus-one named on this link, and the guest who brings them."),
   message: text,

@@ -136,6 +136,9 @@ export const guests = {
   "The bride and groom don't give gifts": "Mirii nu dau daruri",
   "A couple's gift is recorded on the guest who brings the plus-one":
     "Darul unui cuplu se trece la invitatul care vine cu însoțitorul",
+  "Allergies or diet": "Alergii sau dietă",
+  "For the restaurant: it is on the seating PDF and CSV. The guest sees it on their link and can change it.":
+    "Pentru restaurant: apare în PDF-ul și CSV-ul cu mesele. Invitatul o vede pe linkul lui și o poate schimba.",
   "FOR YOUR GUESTS": "PENTRU INVITAȚI",
   "The invitation": "Invitația",
   "Send each guest their link, and choose the invitation it opens with.":

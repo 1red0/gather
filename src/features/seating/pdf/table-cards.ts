@@ -13,7 +13,7 @@ import {
   type Columns,
 } from "@/shared/pdf/columns";
 import type { Pdf } from "@/shared/pdf/pdf";
-import { wrapText } from "@/shared/pdf/words";
+import { clean, wrapText } from "@/shared/pdf/words";
 
 import { menusOf, nameWithChildren, type SeatedTable } from "../model/seated";
 import {
@@ -39,7 +39,9 @@ function cardOf(pdf: Pdf, { table, title, guests }: SeatedTable, width: number):
     menus: wrapText(menusOf(guests), pdf.regular, CARD.menusSize, inside),
     guests: guests.map((guest, index) => {
       const lines = wrapText(nameWithChildren(guest), pdf.regular, CARD.size, nameWidth);
-      return { guest, number: index + 1, lines, height: lines.length * CARD.line };
+      const diet = guest.diet ? wrapText(clean(guest.diet), pdf.bold, CARD.dietSize, nameWidth) : [];
+      const height = lines.length * CARD.line + (diet.length && diet.length * CARD.dietLine + 2);
+      return { guest, number: index + 1, lines, diet, height };
     }),
   };
 }

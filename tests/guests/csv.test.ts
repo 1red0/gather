@@ -19,15 +19,15 @@ describe("exports", () => {
       .trim()
       .split("\r\n");
     expect(lines[0]).toBe(
-      "Name,Type,Side,RSVP,Menu,Table,Church,City Hall,Plus-one / partner,Children,Children's menus,Phone,Gift (RON),Notes,Guest's message",
+      "Name,Type,Side,RSVP,Menu,Table,Church,City Hall,Plus-one / partner,Children,Children's menus,Phone,Gift (RON),Allergies or diet,Notes,Guest's message",
     );
     expect(lines).toContain(
-      `"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,,,,,200,,`.replace(
+      `"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,,,,,200,,,`.replace(
         "1 · Roses",
         `${table.body.table_number} · Roses`,
       ),
     );
-    expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.table_number} · Roses,,,,,,,,,`);
+    expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.table_number} · Roses,,,,,,,,,,`);
 
     // The gift follows the currency chosen in the app (at the last known rate: nothing is fetched).
     const { getDb } = await import("@/server/db");
@@ -68,14 +68,14 @@ describe("exports", () => {
       .trim()
       .split("\r\n");
     expect(header).toBe(
-      "Nume;Tip;Din partea cui;Răspuns;Meniu;Masă;Biserică;Primărie;Însoțitor / partener;Copii;Meniuri copii;Telefon;Dar de nuntă (RON);Note;Mesajul invitatului",
+      "Nume;Tip;Din partea cui;Răspuns;Meniu;Masă;Biserică;Primărie;Însoțitor / partener;Copii;Meniuri copii;Telefon;Dar de nuntă (RON);Alergii sau dietă;Note;Mesajul invitatului",
     );
     // Ș comes after S, before Z.
     expect(rows.map((row) => row.split(";")[0])).toEqual(["Sorin", "Ștefan", "Zoe"]);
     expect(rows[1]).toContain(";Vin;Standard;");
     // Phones keep their zero and get no apostrophe; the note stays in its row.
     expect(rows[1]).toContain(";+40 722 496 179;");
-    expect(rows[2]).toContain(';0722 496 179;12,5;"Vine târziu; sigur";');
+    expect(rows[2]).toContain(';0722 496 179;12,5;;"Vine târziu; sigur";');
     expect((await call("exportSeating", "GET", { query: "lang=de" })).status).toBe(422);
   });
 });

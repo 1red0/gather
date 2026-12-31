@@ -93,6 +93,7 @@ function WhoComes({ link }: { link: RsvpLink }) {
                 {" "}
                 · <MenuIcon kind={guest.menu_type} />
                 {guest.menu_type === "vegetarian" ? t("Vegetarian menu") : t("Standard menu")}
+                {guest.diet && ` · ${guest.diet}`}
               </>
             )}
           </li>
