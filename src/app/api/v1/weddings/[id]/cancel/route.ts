@@ -12,11 +12,12 @@ import { parseId, respond, type RouteParams } from "@/server/http";
  * @path idParams
  * @response 200:wedding:Done.
  * @responseSet account,invalid
- * @add 403:errorAnswer:Only for the wedding's owner.
  * @add 404:errorAnswer:No such wedding.
+ * @add 403:errorAnswer:Only for the wedding's owner.
  */
 export function POST(_request: Request, { params }: RouteParams<"id">) {
-  return respond(async () => cancelWedding(await getDb(), parseId((await params).id)), { anyWedding: true });
+  const cancelled = async () => cancelWedding(await getDb(), parseId((await params).id));
+  return respond(cancelled, { anyWedding: true });
 }
 
 /**
@@ -27,9 +28,10 @@ export function POST(_request: Request, { params }: RouteParams<"id">) {
  * @path idParams
  * @response 200:wedding:Done.
  * @responseSet account,invalid
- * @add 403:errorAnswer:Only for the wedding's owner.
  * @add 404:errorAnswer:No such wedding.
+ * @add 403:errorAnswer:Only for the wedding's owner.
  */
 export function DELETE(_request: Request, { params }: RouteParams<"id">) {
-  return respond(async () => restoreWedding(await getDb(), parseId((await params).id)), { anyWedding: true });
+  const restored = async () => restoreWedding(await getDb(), parseId((await params).id));
+  return respond(restored, { anyWedding: true });
 }
