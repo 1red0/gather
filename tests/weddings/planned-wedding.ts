@@ -58,6 +58,7 @@ export async function planWedding() {
   const photoVideo = await ok("photoVideos", "POST", { body: { type: "photography", description: "Lac photos" } });
   const otherExpense = await ok("otherExpenses", "POST", { body: { name: "Lac rings" } });
   const task = await ok("tasks", "POST", { body: { title: "Call Lac" } });
+  const dayMoment = await ok("dayMoments", "POST", { body: { time: "21:00", title: "Lac dance" } });
   const file = await upload(venue.id);
   await ok("event", "PUT", {
     body: {
@@ -94,6 +95,7 @@ export async function planWedding() {
     photoVideo,
     otherExpense,
     task,
+    dayMoment,
     file,
     feature,
   };

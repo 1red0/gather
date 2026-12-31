@@ -2,12 +2,11 @@
 
 import { foldText } from "@/shared/domain/search";
 import { listAll } from "@/shared/client/api";
-import type { Task } from "@/shared/domain/records";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
-import { namesIn, offeredNames, toggled } from "../model/assignees";
+import { type Assigned, namesIn, offeredNames, toggled } from "../model/assignees";
 
 /** The bride and the groom, as the guest list has them. */
 async function loadCouple(): Promise<string[]> {
@@ -24,7 +23,8 @@ export function AssigneeNames({
   onChange,
 }: {
   value: string;
-  tasks: Task[];
+  /** Whatever else has names on it. */
+  tasks: Assigned[];
   onChange: (value: string) => void;
 }) {
   const { username, canEdit, demo } = usePlanner();

@@ -55,7 +55,7 @@ export const me = z.strictObject({
   receipts,
   budget,
   wedding: z
-    .strictObject({ id, name: z.string() })
+    .strictObject({ id, name: z.string(), cancelled_at: millis.nullable() })
     .nullable()
     .describe("The one that is open; null when they are in none."),
   weddings: z.int().describe("How many weddings they can open."),

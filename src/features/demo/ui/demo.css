@@ -9,15 +9,6 @@
   flex: 1 0 auto;
   min-height: 40px;
 }
-.page-content.demo-top {
-  padding-bottom: 0;
-}
-.demo-top + .page-content.page-content {
-  padding-top: 26px;
-}
-:root[data-preview] .demo-top + .page-content.page-content {
-  padding-top: 44px;
-}
 .demo-notice {
   position: relative;
   display: flex;

@@ -2,20 +2,22 @@ import { useRef, type ReactNode } from "react";
 
 import { useFocusInList } from "@/shared/hooks/useFocusPlace";
 
+import { isPicked, type PickedParties } from "../../model/picked-parties";
 import type { Party } from "../../model/seating";
 import { PartyChip } from "./PartyChip";
 
 /** Guests at a table or without one; `empty` says why there are none. Once one is moved, the next has the focus. */
 export function PartyList({
   parties,
-  selected,
+  picked,
   onPick,
   canEdit,
   empty,
 }: {
   parties: Party[];
-  selected: Party | null;
-  onPick: (party: Party) => void;
+  picked: PickedParties | null;
+  /** `isAdding`: beside who is picked already. */
+  onPick: (party: Party, isAdding: boolean) => void;
   canEdit: boolean;
   empty: ReactNode;
 }) {
@@ -27,7 +29,7 @@ export function PartyList({
         <PartyChip
           key={party.key}
           party={party}
-          selected={selected?.key === party.key}
+          selected={isPicked(picked, party)}
           onSelect={onPick}
           readOnly={!canEdit}
         />

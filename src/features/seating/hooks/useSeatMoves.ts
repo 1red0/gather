@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { api } from "@/shared/client/api";
 import { failedWith } from "@/shared/client/error-text";
 import { findChangeEntry } from "@/shared/client/undo";
@@ -11,15 +9,11 @@ import { t } from "@/shared/i18n";
 import { itemAt } from "@/shared/item-at";
 import { useToast } from "@/shared/ui/Toast";
 
+import { comingTo, isPicked, namesOf } from "../model/picked-parties";
 import { canTrade, noRoomText, noSwapText, type Seats } from "../model/seat-moves";
-import type { UndoSteps } from "./useUndoSteps";
 import { partyNames, seatsNeeded, tableTitleById, type Party } from "../model/seating";
-
-/** Who is picked to be seated; `isSwapping`: the next one picked changes places with them. */
-export interface Picked {
-  party: Party;
-  isSwapping: boolean;
-}
+import { usePickedParties } from "./usePickedParties";
+import type { UndoSteps } from "./useUndoSteps";
 
 interface SeatingNow extends Seats {
   parties: Party[];
@@ -29,9 +23,9 @@ interface SeatingNow extends Seats {
 }
 
 /** Sends a change of seats; `onFull` when someone else gave the chairs away since the page was opened. */
-async function sendSeats(work: () => Promise<unknown>, onFull: () => void): Promise<void> {
+async function sendSeats<T>(work: () => Promise<T>, onFull: () => void): Promise<T> {
   try {
-    await work();
+    return await work();
   } catch (failure) {
     if (failedWith(failure, "tableFull")) onFull();
     throw failure;
@@ -45,16 +39,37 @@ function postPartyTable(parties: Party[]): Promise<unknown> {
   return api("/api/v1/tables", { method: "POST", body: { table_type: "wedding_party", capacity } });
 }
 
-/** Picking guests, and moving them between the tables. */
-export function useSeatMoves({ parties, run, sayUndo, reload, ...seats }: SeatingNow) {
-  const showToast = useToast();
-  const [picked, setPicked] = useState<Picked | null>(null);
+/** Moves one party to a table, or from theirs; answers with the change in the history. */
+async function moveOne({ holder }: Party, table_id: number | null): Promise<number | null> {
+  await api(`/api/v1/guests/${holder.id}`, { method: "PATCH", body: { table_id } });
+  return findChangeEntry("update", holder.id);
+}
 
-  const change = (holderId: number, message: string, work: () => Promise<unknown>) =>
+/** Several parties at once, as one change. */
+async function moveSeveral(parties: Party[], table_id: number | null): Promise<number | null> {
+  const guest_ids = parties.flatMap(({ members }) => members.map(({ id }) => id));
+  const { change_id } = await api<{ change_id: number | null }>("/api/v1/guests/picked", {
+    method: "PATCH",
+    body: { guest_ids, change: { table_id } },
+  });
+  return change_id;
+}
+
+function movedText(parties: Party[], tableId: number | null, tables: Seats["tables"]): string {
+  if (tableId !== null) return `${namesOf(parties)} → ${tableTitleById(tables, tableId)}`;
+  if (parties.length === 1)
+    return t("{name} is no longer seated.", { name: itemAt(itemAt(parties, 0).members, 0).name });
+  return t("{guests}: no longer seated.", { guests: namesOf(parties) });
+}
+
+/** Moving guests between the tables; `onMoved` once that is done. */
+function useMoves({ parties, run, sayUndo, reload, ...seats }: SeatingNow, onMoved: () => void) {
+  const showToast = useToast();
+
+  const change = (message: string, work: () => Promise<number | null>) =>
     run(async () => {
-      await sendSeats(work, reload);
-      sayUndo(message, await findChangeEntry("update", holderId));
-      setPicked(null);
+      sayUndo(message, await sendSeats(work, reload));
+      onMoved();
       reload();
     }, t("Could not move the guest."));
 
@@ -63,45 +78,59 @@ export function useSeatMoves({ parties, run, sayUndo, reload, ...seats }: Seatin
     if (noRoom) return showToast(noRoom, true);
     const message = t("{a} and {b} swapped seats.", { a: partyNames(one), b: partyNames(other) });
     const body = { other_guest_id: other.holder.id };
-    void change(one.holder.id, message, () =>
-      api(`/api/v1/guests/${one.holder.id}/swap-seats`, { method: "POST", body }),
-    );
+    void change(message, async () => {
+      await api(`/api/v1/guests/${one.holder.id}/swap-seats`, { method: "POST", body });
+      return findChangeEntry("update", one.holder.id);
+    });
   }
 
-  /** Says that a table is full; dropped on somebody there, they can change places. */
-  function sayFull(party: Party, noRoom: string, ontoKey: number | undefined) {
+  /** Says that a table is full; one party dropped on somebody there can change places with them. */
+  function sayFull(going: Party[], noRoom: string, ontoKey: number | undefined) {
+    const party = itemAt(going, 0);
     const onto = parties.find(({ key }) => key === ontoKey);
-    if (!onto || !canTrade(party, onto) || noSwapText(party, onto, seats)) return showToast(noRoom, true);
+    if (going.length > 1 || !onto || !canTrade(party, onto) || noSwapText(party, onto, seats))
+      return showToast(noRoom, true);
     const table = tableTitleById(seats.tables, onto.tableId);
     const question = t("No room at {table}. Swap {a} with {b}?", { table, a: partyNames(party), b: partyNames(onto) });
     showToast(question, false, { label: t("Swap seats"), onClick: () => swap(party, onto) });
   }
 
-  function move(holderId: number, tableId: number | null, ontoKey?: number) {
-    const party = parties.find((item) => item.holder.id === holderId);
-    if (!party || party.locked || party.tableId === tableId) return;
-    const noRoom = tableId === null ? null : noRoomText(party, tableId, seats);
-    if (noRoom) return sayFull(party, noRoom, ontoKey);
-    const message =
-      tableId === null
-        ? t("{name} is no longer seated.", { name: itemAt(party.members, 0).name })
-        : `${partyNames(party)} → ${tableTitleById(seats.tables, tableId)}`;
-    void change(holderId, message, () =>
-      api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } }),
+  function moveAll(those: Party[], tableId: number | null, ontoKey?: number) {
+    const going = comingTo(those, tableId).filter(({ locked }) => !locked);
+    if (!going.length) return;
+    const noRoom = tableId === null ? null : noRoomText(seatsNeeded(going), tableId, seats);
+    if (noRoom) return sayFull(going, noRoom, ontoKey);
+    void change(movedText(going, tableId, seats.tables), () =>
+      going.length === 1 ? moveOne(itemAt(going, 0), tableId) : moveSeveral(going, tableId),
     );
   }
 
+  return { swap, moveAll };
+}
+
+/** Picking guests, and moving them between the tables. */
+export function useSeatMoves(seating: SeatingNow) {
+  const { parties, run, reload } = seating;
+  const showToast = useToast();
+  const { picked, pick, togglePicking, clear } = usePickedParties(parties);
+  const { swap, moveAll } = useMoves(seating, clear);
+
   return {
-    selected: picked?.party ?? null,
-    isSwapping: picked?.isSwapping === true,
-    /** Picks a guest to seat, or lets go of them; while two swap, the second one ends it. */
-    pickParty: (party: Party) => {
-      if (picked?.isSwapping && canTrade(picked.party, party)) swap(picked.party, party);
-      else setPicked(picked?.party.key === party.key ? null : { party, isSwapping: false });
+    picked,
+    /** Picks a guest to seat, or lets go of them; `isAdding`: beside who is picked. While two swap, the second one ends it. */
+    pickParty: (party: Party, isAdding = false) => {
+      const [one] = picked?.picking === "swap" ? picked.parties : [];
+      if (one && canTrade(one, party)) swap(one, party);
+      else pick(party, isAdding);
     },
-    startSwap: () => setPicked((now) => now && { ...now, isSwapping: !now.isSwapping }),
-    clearSelected: () => setPicked(null),
-    move,
+    togglePicking,
+    clearPicked: clear,
+    movePicked: (tableId: number | null) => moveAll(picked?.parties ?? [], tableId),
+    /** Moves the party this guest holds. When they are among those picked, all of them go. */
+    move: (holderId: number, tableId: number | null, ontoKey?: number) => {
+      const party = parties.find(({ holder }) => holder.id === holderId);
+      if (party) moveAll(picked && isPicked(picked, party) ? picked.parties : [party], tableId, ontoKey);
+    },
     /** Brings the couple's table back after it was deleted. */
     addPartyTable: () =>
       void run(async () => {

@@ -2,9 +2,11 @@
 
 import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
+import { NavIcon } from "@/shared/ui/Icons";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
+import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { withCeremonySaved } from "../model/ceremony-guests";
 import { loadEvent } from "../model/event-data";
@@ -33,6 +35,12 @@ export function EventSettings() {
                 )
               : t("Where and when the wedding takes place, and who comes to each ceremony.")}
           </p>
+        </div>
+        <div className="heading-actions">
+          <PlannerLink className="button button-secondary" href="/event/day">
+            <NavIcon name="clock" />
+            {t("Day plan")}
+          </PlannerLink>
         </div>
       </div>
       {!data && <Loading variant="cards" rows={2} error={error} onRetry={reload} />}

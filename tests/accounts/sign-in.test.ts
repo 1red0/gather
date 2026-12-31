@@ -50,7 +50,7 @@ describe("sessions", () => {
       role: "admin",
       receipts: "manage",
       budget: "see",
-      wedding: { id: TEST_EVENT_ID, name: "Nunta" },
+      wedding: { id: TEST_EVENT_ID, name: "Nunta", cancelled_at: null },
       weddings: 1,
     });
     expect((await call("guests", "GET")).status).toBe(200);

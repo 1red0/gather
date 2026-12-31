@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { DemoNotice } from "@/features/demo/ui/DemoNotice";
+import { CancelledNotice } from "@/features/weddings/ui/CancelledNotice";
 import { MenuDecor, PageDecor } from "@/shared/appearance/Look";
 import { loadAppearance } from "@/shared/appearance/wedding-appearance";
 import { t } from "@/shared/i18n";
@@ -71,6 +72,7 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
             <PageDecor />
             {demo && <DemoNotice />}
             <ViewOnlyNote account={account} />
+            <CancelledNotice cancelledAt={account.cancelledAt} />
             <PageIconContext value={current?.icon}>{children}</PageIconContext>
           </main>
           {!account.noWedding && (

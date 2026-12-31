@@ -77,7 +77,10 @@ export function useResourceList(resourceKey: ResourceKey) {
       reload();
       reloadFiles();
     },
-    payments: hasPayments ? paymentLinesFor(resourceKey, listed as PlannerData[typeof resourceKey], party) : null,
+    payments:
+      hasPayments && resourceKey !== "day-moments"
+        ? paymentLinesFor(resourceKey, listed as PlannerData[typeof resourceKey], party)
+        : null,
     venueOptions: resourceKey === "venues" ? venueOptionsIn(listed, party) : null,
     ...guestsIn(party),
     /** Whether the wedding takes place at this venue. */

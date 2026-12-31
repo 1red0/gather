@@ -62,6 +62,7 @@ export const history = {
   "Deleted {what}": "Șters: {what}",
   '"{text}"': "„{text}”",
   venue: "locația",
+  moment: "momentul",
   "photo/video": "foto/video",
   "other expense": "cheltuiala",
   "Added guest {a} with plus-one {b}": "Invitați adăugați: {a} și {b}",
