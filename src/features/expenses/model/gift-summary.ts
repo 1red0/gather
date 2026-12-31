@@ -12,6 +12,7 @@ export interface GiftSummary {
   costPerGuest: number | null;
 }
 
+/** What the guests gave, from data whose gifts are in RON (see dataInRon). */
 export function buildGiftSummary(data: PlannerData, report: ExpenseReport): GiftSummary {
   const gifts = data.guests.map((guest) => guest.gift_amount ?? 0).filter((amount) => amount > 0);
   const total = gifts.reduce((sum, amount) => sum + amount, 0);

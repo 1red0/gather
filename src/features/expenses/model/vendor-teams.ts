@@ -18,7 +18,7 @@ const teamOf = (item: string, record: Entertainment | PhotoVideo): VendorTeam =>
   vegetarian: count(record.team_menus_vegetarian),
 });
 
-export const vendorTeams = (data: PlannerData): VendorTeam[] =>
+export const vendorTeams = (data: Omit<PlannerData, "guests">): VendorTeam[] =>
   [
     ...data.entertainments.filter(isBooked).map((record) => teamOf(entertainmentName(record).item, record)),
     ...data["photo-videos"].filter(isBooked).map((record) => teamOf(photoVideoName(record).item, record)),

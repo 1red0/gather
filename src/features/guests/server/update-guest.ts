@@ -3,6 +3,7 @@ import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import { getTable, tableExists } from "@/features/seating/server/table-summary";
 import type { DB } from "@/server/db";
 import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp } from "@/shared/domain/enums";
+import type { Gift } from "@/shared/domain/gifts";
 import type { GuestUpdate } from "@/shared/domain/schemas/guests";
 
 import { changedChildMenus, ensureChildrenFit } from "./guest-children";
@@ -62,9 +63,9 @@ async function tableAfter(trx: Executor, change: Change, madeTable: boolean) {
   return partyTable;
 }
 
-function giftAfter({ guest, linked, update }: Change): number | null {
-  const gift = update.gift_amount;
-  if (gift === undefined || gift === guest.gift_amount) return guest.gift_amount;
+function giftAfter({ guest, linked, update }: Change, field: keyof Gift): number | null {
+  const gift = update[field];
+  if (gift === undefined || gift === guest[field]) return guest[field];
   if (isCoupleType(guest.guest_type)) throw refuse(422, "coupleGivesNoGift");
   const isPlusOne = linked !== null && guest.partner_id === null;
   if (gift !== null && isPlusOne) throw refuse(422, "giftOnWhoInvites");
@@ -88,7 +89,8 @@ function guestAfter(change: Change, table_id: number | null): Guest {
     name: update.name ?? guest.name,
     phone: update.phone === undefined ? guest.phone : update.phone,
     menu_type: update.menu_type ?? guest.menu_type,
-    gift_amount: giftAfter(change),
+    gift_amount: giftAfter(change, "gift_amount"),
+    gift_amount_eur: giftAfter(change, "gift_amount_eur"),
     attends_church: update.attends_church ?? guest.attends_church,
     attends_city_hall: update.attends_city_hall ?? guest.attends_city_hall,
     notes: update.notes === undefined ? guest.notes : update.notes,

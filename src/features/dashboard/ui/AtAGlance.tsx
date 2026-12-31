@@ -7,6 +7,7 @@ import { PhoneActions } from "@/features/records/ui/ContactLinks";
 import type { WeddingDates } from "@/shared/client/event-details";
 import type { PlannerData } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
+import { usePlanner } from "@/shared/ui/PlannerContext";
 import { SearchBox } from "@/shared/ui/SearchBox";
 
 import { ceremonyLines, type FoundGuest, lookUpGuests, menusLine } from "../model/at-a-glance";
@@ -60,14 +61,16 @@ export function AtAGlance({
   data: PlannerData;
   event: WeddingDates;
   totals: GuestTotals;
-  /** In words; null for who doesn't see the budget. */
-  leftToPay: string | null;
+  /** In RON. */
+  leftToPay: number;
 }) {
+  const { canEdit, seesBudget, formatMoney } = usePlanner();
+  if (canEdit) return null;
   const menus = menusLine(totals.confirmed);
   const lines = [
     ...ceremonyLines(event),
     ...(menus ? [{ name: t("Confirmed menu counts"), text: menus }] : []),
-    ...(leftToPay ? [{ name: t("Left to pay"), text: leftToPay }] : []),
+    ...(seesBudget ? [{ name: t("Left to pay"), text: formatMoney(leftToPay) }] : []),
   ];
   return (
     <section className="insight-panel at-a-glance" aria-labelledby="find-someone">

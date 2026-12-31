@@ -9,7 +9,10 @@ import { PlannedEditor } from "@/features/expenses/ui/PlannedEditor";
 import { RateEditor } from "@/features/expenses/ui/RateEditor";
 import { ChildrenPicker } from "@/features/guests/ui/ChildrenPicker";
 import { childrenOf } from "@/features/seating/model/seating";
+import { AssigneeNames } from "@/features/tasks/ui/AssigneeField";
+import { plainText } from "@/shared/client/format";
 import { MAX_CHILDREN } from "@/shared/domain/enums";
+import type { Task } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 
@@ -21,6 +24,7 @@ import { withAmounts } from "../../model/editor/values";
 import type { FieldConfig } from "../../model/resource-config";
 import { PhoneActions } from "../ContactLinks";
 import { Control } from "./Control";
+import { CurrencyChange } from "./CurrencyChange";
 import { NewPlusOne } from "./NewPlusOne";
 
 export interface EditorFieldProps extends RecordForm {
@@ -41,6 +45,14 @@ const PlainField = ({ field, form, rules, setValue }: EditorFieldProps) => (
     currency={field.money ? currencyOf(form.values) : "RON"}
     emptyLabel={field.name === "table_id" ? t("No table assigned") : undefined}
   />
+);
+
+/** The item's currency, and what to do about amounts typed in the other one. */
+const CurrencyField = (props: EditorFieldProps) => (
+  <>
+    <PlainField {...props} />
+    <CurrencyChange {...props} />
+  </>
 );
 
 /** A phone number, with a way to call or write to it. */
@@ -150,13 +162,27 @@ const DrinksTotal = (props: EditorFieldProps) => (
   </>
 );
 
+/** Who does a task: typed, or tapped among the names that are likely. */
+const Assignee = (props: EditorFieldProps) => (
+  <div className="form-field is-wide">
+    <PlainField {...props} />
+    <AssigneeNames
+      value={plainText(props.form.values.assignee)}
+      tasks={props.subject.records as Task[]}
+      onChange={(names) => props.setValue("assignee", names)}
+    />
+  </div>
+);
+
 /** The fields that aren't a plain control, by name. */
 const OWN_EDITORS: Partial<Record<string, (props: EditorFieldProps) => React.ReactNode>> = {
   attends_church: Ceremonies,
   // Beside the church, in the same group.
   attends_city_hall: () => null,
   plus_one: NewPlusOne,
+  assignee: Assignee,
   children_count: Children,
+  currency: CurrencyField,
   phone: Phone,
   contact_phone: Phone,
   payments: Payments,

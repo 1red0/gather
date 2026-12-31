@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, type PointerEvent, type RefObject } from "react";
 
-import { clampToRoom, snap } from "../model/room/geometry";
+import { snap } from "../model/room/geometry";
 import type { Item, Moving } from "../model/room/items";
-import type { Point, Room } from "../model/room/types";
+import type { Point } from "../model/room/types";
 import { onPlan } from "./plan-point";
 import { useEdgeScroll } from "./useEdgeScroll";
 import { isFloor } from "./useFloorPan";
@@ -14,6 +14,12 @@ import { useKeyFirst } from "./useKeyFirst";
 const TAP_WOBBLE_PX = 6;
 /** A finger lifts what it rests on after this long; one that moves sooner scrolls the page. */
 const HOLD_MS = 250;
+/** Something this near to being in line with its neighbours, in pixels, goes there; never from further than so many metres. */
+const CATCH_PX = 6;
+const CATCH_METRES = 0.3;
+
+/** Where something is on its way, and the tables that go along. */
+export type Carried = Pick<Moving, "at" | "others">;
 
 interface Drag {
   item: Item;
@@ -23,8 +29,8 @@ interface Drag {
   /** The same on the plan, which may scroll meanwhile. */
   grabbed: Point;
   origin: Point;
-  /** Where the item is now, once it moved (kept here: pointerup can come before React re-renders). */
-  at: Point | null;
+  /** Where the item and its group are now, once it moved (kept here: pointerup can come before React re-renders). */
+  now: Carried | null;
   /** Whether it moves with the pointer: at once with a mouse, after a short hold with a finger. */
   isLifted: boolean;
   hold?: number;
@@ -37,8 +43,11 @@ export interface PlanRefs {
 }
 
 export interface ItemMoves {
-  room: Room;
   halfOf: (item: Item) => Point;
+  /** Where something ends that goes from here to there: inside the room, with its group. */
+  carry: (item: Item, from: Point, to: Point) => Carried;
+  /** The same place, or one in line with a neighbour that is within reach. */
+  align: (item: Item, at: Point, from: Point, reach: number) => Point;
   /** Whether it is locked where it is: a press on it is only ever a tap. */
   isFixed: (item: Item) => boolean;
   /** Shows an item on its way; null when it has stopped. */
@@ -85,7 +94,7 @@ function useTouches(svg: RefObject<SVGSVGElement | null>, drag: RefObject<Drag |
 }
 
 /** Escape puts back what is dragged; what it would do elsewhere waits. */
-const putsBack = (event: KeyboardEvent, drag: Drag | null) => event.key === "Escape" && Boolean(drag?.at);
+const putsBack = (event: KeyboardEvent, drag: Drag | null) => event.key === "Escape" && Boolean(drag?.now);
 
 /** Where what is dragged goes, to stay under the pointer. */
 function placeUnder(
@@ -93,19 +102,22 @@ function placeUnder(
   { grabbed, origin, item }: Drag,
   svg: SVGSVGElement | null,
   moves: ItemMoves,
-): Point {
+): Carried {
   const now = onPlan(svg, pointer);
+  const reach = Math.min(CATCH_METRES, onPlan(svg, { x: pointer.x + CATCH_PX, y: pointer.y }).x - now.x);
   const wanted = { x: snap(origin.x + now.x - grabbed.x), y: snap(origin.y + now.y - grabbed.y) };
-  return clampToRoom(wanted, moves.halfOf(item), moves.room);
+  return moves.carry(item, origin, moves.align(item, wanted, origin, reach));
 }
 
 /** Dragging tables and room items over the plan; a press that doesn't move is a tap. */
 export function useItemDrag(
   { svg, canvas }: PlanRefs,
   moves: ItemMoves,
-  { onTap, onTapFloor }: { onTap: (item: Item) => void; onTapFloor: (event: PointerEvent) => void },
+  {
+    onTap,
+    onTapFloor,
+  }: { onTap: (item: Item, event: PointerEvent) => void; onTapFloor: (event: PointerEvent) => void },
 ) {
-  const { isFixed, onMoving, onMoved } = moves;
   const edge = useEdgeScroll(canvas);
   const drag = useRef<Drag | null>(null);
 
@@ -113,7 +125,7 @@ export function useItemDrag(
     window.clearTimeout(drag.current?.hold);
     edge.stop();
     drag.current = null;
-    onMoving(null);
+    moves.onMoving(null);
   }
   useTouches(svg, drag, letGo);
   useKeyFirst((event) => putsBack(event, drag.current), letGo);
@@ -123,32 +135,31 @@ export function useItemDrag(
     if (!current) return;
     drag.current = { ...current, isLifted: true };
     if ("vibrate" in navigator) navigator.vibrate(10);
-    onMoving({ ...current.item, at: current.origin, byFinger: true });
+    moves.onMoving({ ...current.item, at: current.origin, byFinger: true });
   }
 
   function start(event: PointerEvent, item: Item, origin: Point) {
     event.stopPropagation();
     event.currentTarget.setPointerCapture(event.pointerId);
-    const pressed = { item, pointerId: event.pointerId, start: pointerAt(event), origin, at: null };
-    drag.current = { ...pressed, grabbed: onPlan(svg.current, pressed.start), isLifted: false };
-    if (isFixed(item)) return;
-    if (event.pointerType === "touch") drag.current.hold = window.setTimeout(lift, HOLD_MS);
-    else drag.current.isLifted = true;
+    const pressed = { item, pointerId: event.pointerId, start: pointerAt(event), origin, now: null };
+    const [isFinger, isFree] = [event.pointerType === "touch", !moves.isFixed(item)];
+    drag.current = { ...pressed, grabbed: onPlan(svg.current, pressed.start), isLifted: isFree && !isFinger };
+    if (isFree && isFinger) drag.current.hold = window.setTimeout(lift, HOLD_MS);
   }
 
   function follow(pointer: Point) {
     const { current } = drag;
     if (!current) return;
-    const at = placeUnder(pointer, current, svg.current, moves);
-    drag.current = { ...current, at };
-    onMoving({ ...current.item, at, byFinger: current.hold !== undefined });
+    const now = placeUnder(pointer, current, svg.current, moves);
+    drag.current = { ...current, now };
+    moves.onMoving({ ...current.item, ...now, byFinger: current.hold !== undefined });
   }
 
   function onPointerMove(event: PointerEvent) {
     const current = drag.current;
     if (current?.pointerId !== event.pointerId) return;
     const now = pointerAt(event);
-    if (!current.at && apart(now, current.start) < TAP_WOBBLE_PX) return;
+    if (!current.now && apart(now, current.start) < TAP_WOBBLE_PX) return;
     // The finger scrolls.
     if (!current.isLifted) return letGo();
     follow(now);
@@ -159,11 +170,11 @@ export function useItemDrag(
     const current = drag.current;
     if (!current && isFloor(event)) onTapFloor(event);
     if (current?.pointerId !== event.pointerId) return;
-    const { item, at, origin } = current;
+    const { item, now, origin } = current;
     letGo();
     // A drag only moves: the sheet on a phone would hide where the table landed.
-    if (!at) onTap(item);
-    else if (at.x !== origin.x || at.y !== origin.y) onMoved({ ...item, at });
+    if (!now) onTap(item, event);
+    else if (now.at.x !== origin.x || now.at.y !== origin.y) moves.onMoved({ ...item, ...now });
   }
 
   return { start, handlers: { onPointerMove, onPointerUp, onPointerCancel: letGo } };

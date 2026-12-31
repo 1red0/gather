@@ -16,6 +16,7 @@ import { recordName } from "../model/record-text";
 import type { ResourceConfig } from "../model/resource-config";
 import { paidTableOf } from "../model/resources";
 import { PhoneActions } from "./ContactLinks";
+import { GuestHistory } from "./GuestHistory";
 
 const link = (href: string | null, text: string): ReactNode =>
   href ? (
@@ -101,6 +102,7 @@ export function RecordDetails({
             {message && <Line line={{ field: "rsvp_message", label: t("Their message"), values: [message] }} />}
           </dl>
           <Files config={config} record={record} files={files} />
+          <GuestHistory config={config} record={record} />
           <div className="link-dialog-actions">
             <button className="button button-primary" type="button" onClick={close}>
               {t("Close")}

@@ -161,7 +161,8 @@ test.describe("with a finger", () => {
     expect(await saved()).toEqual({ x, y: 10 });
     await expect(table).toHaveAttribute("transform", `translate(${x} 10)`);
 
-    // The finger moved the zoomed plan instead.
+    // The finger moved the zoomed plan instead. A touch that comes while that still glides only scrolls on.
+    await page.waitForTimeout(500);
     from = await middle();
     await swipe(400);
     await expect.poll(async () => (await saved()).x).toBeGreaterThan(x);

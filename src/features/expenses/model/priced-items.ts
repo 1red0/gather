@@ -58,7 +58,7 @@ export const isBooked = (record: PaidRecord): boolean =>
 export const itemCost = ({ price, quantity = 1 }: PricedItem) => (price == null ? null : price * quantity);
 
 /** Every item with a listed price, in the order the budget shows them. */
-export function pricedItems(data: PlannerData): PricedItem[] {
+export function pricedItems(data: Omit<PlannerData, "guests">): PricedItem[] {
   return [
     ...data.attires.map((record): PricedItem => ({
       ...attireName(record),

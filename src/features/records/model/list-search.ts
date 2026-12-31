@@ -3,7 +3,7 @@ import { t } from "@/shared/i18n";
 
 import type { ApiRecord } from "@/shared/client/api";
 import { formatDate, plainText } from "@/shared/client/format";
-import { matchesSearch } from "@/features/guests/model/guest-search";
+import { matchesSearch } from "@/shared/domain/search";
 import type { FieldConfig, ResourceConfig } from "./resource-config";
 
 /** What a field shows on screen: a choice's label, a day as people write it. Empty for a tick box and for a link to another record. */

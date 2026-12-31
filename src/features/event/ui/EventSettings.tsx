@@ -1,11 +1,12 @@
 "use client";
 
-import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
 
+import { withCeremonySaved } from "../model/ceremony-guests";
 import { loadEvent } from "../model/event-data";
 import { EventEditor } from "./EventEditor";
 import { EventReading } from "./EventReading";
@@ -18,8 +19,7 @@ import { EventReading } from "./EventReading";
  */
 export function EventSettings() {
   const canEdit = useCanEdit();
-  const Event = canEdit ? EventEditor : EventReading;
-  const { data, error, reload } = useLoaded(loadEvent, t("Could not load the event details."));
+  const { data, setData, error, reload } = useFreshLoaded(loadEvent, t("Could not load the event details."));
   return (
     <section className="page-content" aria-labelledby="event-title">
       <div className="page-heading">
@@ -35,7 +35,17 @@ export function EventSettings() {
           </p>
         </div>
       </div>
-      {data ? <Event {...data} /> : <Loading variant="cards" rows={2} error={error} onRetry={reload} />}
+      {!data && <Loading variant="cards" rows={2} error={error} onRetry={reload} />}
+      {data && !canEdit && <EventReading {...data} />}
+      {data && canEdit && (
+        <EventEditor
+          {...data}
+          onReloaded={setData}
+          onGuestsSaved={(ceremony, saved) =>
+            setData((current) => current && { ...current, guests: withCeremonySaved(current.guests, ceremony, saved) })
+          }
+        />
+      )}
     </section>
   );
 }

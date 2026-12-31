@@ -1,6 +1,7 @@
 import { isPast } from "@/shared/client/format";
-import type { Venue } from "@/shared/domain/records";
-import { t } from "@/shared/i18n";
+import { CapacityWarning } from "@/features/seating/ui/CapacityWarning";
+import type { Guest, Venue } from "@/shared/domain/records";
+import { t, tn } from "@/shared/i18n";
 import { DateInput } from "@/shared/ui/DateInput";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
@@ -30,10 +31,14 @@ const slotTexts = (slot: Slot): { title: string; who: string; choose: string; no
     },
   })[slot];
 
+/** "Vila Lac · 120 guests", so that restaurants can be told apart by how many they hold. */
+const optionText = ({ name, venue_type, capacity }: Venue): string =>
+  venue_type === "restaurant" && capacity !== null ? `${name} · ${tn(capacity, "{n} guest", "{n} guests")}` : name;
+
 const VenueOptions = ({ venues }: { venues: Venue[] }) =>
-  venues.map(({ id, name }) => (
-    <option key={id} value={String(id)}>
-      {name}
+  venues.map((venue) => (
+    <option key={venue.id} value={String(venue.id)}>
+      {optionText(venue)}
     </option>
   ));
 
@@ -116,18 +121,22 @@ export function EventSlotFields({
   slot,
   form,
   venues,
+  guests,
   afterParty,
   onChange,
 }: {
   slot: Slot;
   form: SlotForm;
   venues: Venue[];
+  /** Everyone on the list: all of them are invited to the restaurant. */
+  guests: Guest[];
   /** This ceremony is only after the party. */
   afterParty: boolean;
   onChange: (values: Partial<SlotForm>) => void;
 }) {
   const { title, who, choose, none } = slotTexts(slot);
   const options = venuesFor(slot, venues);
+  const venue = chosenVenue(form, venues);
   return (
     <fieldset className={`event-slot is-${slot}`}>
       <legend>
@@ -152,7 +161,8 @@ export function EventSlotFields({
           onChange={(venue_id) => onChange({ venue_id })}
         />
       </div>
-      <Notices slot={slot} form={form} venue={chosenVenue(form, venues)} afterParty={afterParty} />
+      {slot === "restaurant" && venue && <CapacityWarning venue={venue} guests={guests} />}
+      <Notices slot={slot} form={form} venue={venue} afterParty={afterParty} />
     </fieldset>
   );
 }

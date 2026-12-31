@@ -32,6 +32,15 @@ export function useEventForm(loaded: PlannerEvent, onReloaded: (fresh: EventData
   const [offer, setOffer] = useState<MoveOffer | null>(null);
   const changed = !sameForm(saved, form);
   useUnsavedWarning(changed);
+  // Loaded again: what someone else saved shows, unless there is something of their own here.
+  const [shown, setShown] = useState(loaded);
+  if (shown !== loaded) {
+    setShown(loaded);
+    if (!changed) {
+      setSaved(toForm(loaded));
+      setForm(toForm(loaded));
+    }
+  }
 
   const change = (slot: Slot, values: Partial<SlotForm>) =>
     setForm((current) => ({ ...current, [slot]: { ...current[slot], ...values } }));

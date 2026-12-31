@@ -1,5 +1,5 @@
 /** The dance floor, the bar and whatever else stands in the room, each with its name. */
-import { featureName, isUnlabelled } from "../model/room/features";
+import { featureName, isRound, isUnlabelled } from "../model/room/features";
 import { placePoint } from "../model/room/geometry";
 import type { PlanFeature, Point, Room } from "../model/room/types";
 import type { PaletteColor } from "@/shared/appearance/palette";
@@ -9,7 +9,7 @@ import type { Pdf } from "@/shared/pdf/pdf";
 import { clean, shortened, wrapText } from "@/shared/pdf/words";
 
 import { drawUpwards } from "./room-text";
-import { drawTurnedBox, onPage, type RoomView } from "./room-view";
+import { drawDisc, drawTurnedBox, onPage, type RoomView } from "./room-view";
 
 const FILL: Record<string, PaletteColor> = {
   dance_floor: "room-dance",
@@ -24,6 +24,8 @@ const FILL: Record<string, PaletteColor> = {
   photo_corner: "room-photo",
   entrance: "surface",
   wall: "forest",
+  round_pillar: "forest",
+  square_pillar: "forest",
 };
 /** The smallest size a name is made to fit an item. */
 const SMALLEST = 5;
@@ -132,17 +134,14 @@ function writeName(pdf: Pdf, view: RoomView, item: PlacedItem): void {
 
 export function drawRoomItem(pdf: Pdf, view: RoomView, item: PlacedItem): void {
   const { kind, width, length, rotation } = item.feature;
-  const line = kind === "wall" ? COLORS.forest : paletteColor("room-item-line");
-  drawTurnedBox(
-    pdf,
-    view,
-    { center: item.feature, width, depth: length, rotation },
-    {
-      fill: paletteColor(FILL[kind] ?? "room-item"),
-      stroke: item.isOutside ? COLORS.coral : line,
-      thickness: item.isOutside ? 1.6 : 0.8,
-    },
-  );
+  const line = isUnlabelled(kind) ? COLORS.forest : paletteColor("room-item-line");
+  const look = {
+    fill: paletteColor(FILL[kind] ?? "room-item"),
+    stroke: item.isOutside ? COLORS.coral : line,
+    thickness: item.isOutside ? 1.6 : 0.8,
+  };
+  if (isRound(item.feature)) drawDisc(pdf, view, { center: item.feature, width }, look);
+  else drawTurnedBox(pdf, view, { center: item.feature, width, depth: length, rotation }, look);
   if (kind === "entrance") drawDoor(pdf, view, item);
   if (!isUnlabelled(kind)) writeName(pdf, view, item);
 }

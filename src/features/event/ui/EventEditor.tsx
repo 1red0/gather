@@ -1,14 +1,12 @@
 "use client";
 
-import { useCallback, useState } from "react";
-
-import { CEREMONIES } from "@/shared/domain/enums";
+import { CEREMONIES, type Ceremony } from "@/shared/domain/enums";
+import type { Guest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { useEventForm } from "../hooks/useEventForm";
-import { withCeremonySaved } from "../model/ceremony-guests";
 import type { EventData } from "../model/event-data";
 import { invitationPreview, isAfterParty } from "../model/event-form";
 import { CeremonyGuests } from "./CeremonyGuests";
@@ -27,10 +25,17 @@ const SaveBar = ({ changed, busy }: { changed: boolean; busy: boolean }) => (
 );
 
 /** The three places' form, what guests will see of it, and who comes to each ceremony. */
-export function EventEditor({ event, venues, guests: loadedGuests }: EventData) {
-  const [guests, setGuests] = useState(loadedGuests);
-  const showGuests = useCallback((fresh: EventData) => setGuests(fresh.guests), []);
-  const { form, change, changed, busy, error, save, moving } = useEventForm(event, showGuests);
+export function EventEditor({
+  event,
+  venues,
+  guests,
+  onReloaded,
+  onGuestsSaved,
+}: EventData & {
+  onReloaded: (fresh: EventData) => void;
+  onGuestsSaved: (ceremony: Ceremony, saved: Guest[]) => void;
+}) {
+  const { form, change, changed, busy, error, save, moving } = useEventForm(event, onReloaded);
   return (
     <>
       <div className="event-layout">
@@ -41,6 +46,7 @@ export function EventEditor({ event, venues, guests: loadedGuests }: EventData) 
               slot={slot}
               form={form[slot]}
               venues={venues}
+              guests={guests}
               afterParty={isAfterParty(slot, form)}
               onChange={(values) => change(slot, values)}
             />
@@ -62,7 +68,7 @@ export function EventEditor({ event, venues, guests: loadedGuests }: EventData) 
             key={ceremony}
             ceremony={ceremony}
             guests={guests}
-            onSaved={(saved) => setGuests((current) => withCeremonySaved(current, ceremony, saved))}
+            onSaved={(saved) => onGuestsSaved(ceremony, saved)}
           />
         ))}
       </div>

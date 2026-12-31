@@ -6,7 +6,7 @@ import { api } from "@/shared/client/api";
 import { onRefused, pageWedding, sayRefused, showsWedding } from "@/shared/client/page-wedding";
 import type { BudgetAccess, ReceiptAccess, UserRole } from "@/shared/domain/enums";
 import { refuse } from "@/shared/errors";
-import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 
 interface Account {
   username: string;
@@ -100,7 +100,7 @@ const describe = ({
 
 /** The signed-in account. Without an answer a 401 already went to the login page. */
 export function useAccount(): { account: KnownAccount; reload: () => void } {
-  const { data, reload } = useLoaded(loadAccount);
+  const { data, reload } = useFreshLoaded(loadAccount);
   // Perhaps they may do less than when the page loaded: its buttons follow.
   useEffect(() => onRefused((refused) => refused === "change" && reload()), [reload]);
   return { account: data ? describe(data) : UNKNOWN, reload };
