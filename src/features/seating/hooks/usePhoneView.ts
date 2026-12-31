@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 
-import type { Party } from "../model/seating";
+import type { PickedParties } from "../model/picked-parties";
 import { isPhone } from "./usePlanSpace";
 import type { ShownOnPlan } from "./useSelectedItem";
 
@@ -11,7 +11,7 @@ export function usePhoneView(
   plan: RefObject<HTMLElement | null>,
   canvas: RefObject<HTMLElement | null>,
   { tab, shown }: ShownOnPlan,
-  picked: Party | null,
+  picked: PickedParties | null,
 ) {
   // A table that it opens with comes into view by itself.
   const cameFor = useRef<ShownOnPlan["shown"]>(null);
@@ -21,7 +21,7 @@ export function usePhoneView(
     cameFor.current = shown;
   }, [plan, tab, shown]);
 
-  const pickedKey = tab === "tables" ? picked?.key : undefined;
+  const pickedKey = tab === "tables" ? picked?.since : undefined;
   useEffect(() => {
     if (pickedKey !== undefined && isPhone()) canvas.current?.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [pickedKey, canvas]);
