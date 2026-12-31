@@ -50,7 +50,7 @@ export const REFUSALS = {
 
   // Weddings, members and invitations
   noWedding: "This account isn't part of any wedding",
-  otherWeddingOpen: "Another wedding was opened in this browser. Reload the page to continue",
+  noLongerMember: "You no longer have access to this wedding",
   viewOnly: "This account can only view the plan",
   weddingNotFound: "Wedding not found",
   weddingLimit: "Your account has reached its limit of weddings ({limit})",
@@ -104,6 +104,7 @@ export const REFUSALS = {
     "That makes {total} children, and a guest and their plus-one can bring at most {most} together. Lower the number of children first.",
   alwaysComes: "Bride, groom, and godparent RSVP is always yes",
   guestFieldsNeeded: "Guest fields cannot be null",
+  partyOneByOne: "The bride, the groom and the godparents are changed one by one",
   guestsNotFound: "Some of the selected guests do not exist",
 
   // RSVP links

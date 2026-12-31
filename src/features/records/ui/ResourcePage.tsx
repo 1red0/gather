@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 
+import { useGuestPicks, type GuestPicks } from "@/features/guests/hooks/useGuestPicks";
 import { useRsvpLinks } from "@/features/guests/hooks/useRsvpLinks";
 import { EraseGuestDialog } from "@/features/guests/ui/EraseGuestDialog";
 import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPdfButton";
 import { ImportGuestsButton } from "@/features/guests/ui/import/ImportGuestsButton";
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
 import { SendInvitationDialog } from "@/features/guests/ui/invitations/SendInvitationDialog";
+import { PickedBar, PickGuestsButton } from "@/features/guests/ui/picked/PickedBar";
 import { UsualTasksButton } from "@/features/tasks/ui/UsualTasks";
 import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
@@ -64,7 +66,7 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
         {canEdit && config.key === "tasks" && !list.loading && (
           <UsualTasksButton tasks={list.records} onAdded={list.reload} />
         )}
-        {isGuests && canEdit && <ImportGuestsButton onChanged={list.reloadAll} />}
+        {isGuests && canEdit && <ImportGuestsButton guests={list.records as Guest[]} onChanged={list.reloadAll} />}
         {isGuests && (
           <PlannerLink className="button button-secondary" href="/invitation">
             {t("The invitation")}
@@ -130,6 +132,42 @@ function DeleteDialog({
   );
 }
 
+/** Under the list: its pages, what is done to the picked guests, and what can be reverted. */
+function ListEnd({
+  list,
+  view,
+  picks,
+  isGuests,
+}: {
+  list: ResourceList;
+  view: ListView;
+  picks: GuestPicks;
+  isGuests: boolean;
+}) {
+  const { canEdit } = usePlanner();
+  return (
+    <>
+      {!list.loading && view.hasPages && (
+        <ListPages
+          list={view.page}
+          total={view.total}
+          size={GUESTS_PER_PAGE}
+          onPick={view.goToPage}
+          onToggleAll={view.toggleShowAll}
+        />
+      )}
+      {picks.on && <PickedBar picks={picks} guests={list.records as Guest[]} shown={view.found} />}
+      {canEdit && (
+        <p className="page-footnote">
+          {isGuests
+            ? t("Changes are saved right away. All but deleting a guest can be reverted from History.")
+            : t("Changes are saved right away. Anything can be reverted from History.")}
+        </p>
+      )}
+    </>
+  );
+}
+
 /** The screen of one list: guests, venues, tasks and the rest, by its entry in model/resources.ts. */
 export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const { canEdit } = usePlanner();
@@ -145,6 +183,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   /** What was asked to be deleted, while the page asks whether to. */
   const [erasing, setErasing] = useState<ApiRecord | null>(null);
   const isGuests = resourceKey === "guests";
+  const picks = useGuestPicks(records as Guest[], reloadAll);
 
   async function erase({ id }: ApiRecord, keepPlusOne: boolean) {
     if (isGuests) {
@@ -165,7 +204,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   return (
     <section className="page-content" aria-labelledby="page-title">
       <Heading config={config} list={list} onAdd={() => setEditing({ record: null })} />
-      <ListToolbar config={config} view={view} records={records} />
+      <ListToolbar config={config} view={view} records={records}>
+        {isGuests && <PickGuestsButton picks={picks} hasGuests={records.length > 0} />}
+      </ListToolbar>
       <div className="list-frame" ref={frame}>
         <ListBody
           view={view}
@@ -173,6 +214,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           list={list}
           actions={actions}
           links={links}
+          picks={picks.on ? picks : undefined}
           // As stored, not with its amounts in RON.
           onOpen={({ id }) => setEditing({ record: records.find((record) => record.id === id) ?? null })}
           onPick={venue.pick}
@@ -181,23 +223,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           }
         />
       </div>
-      {!list.loading && view.hasPages && (
-        <ListPages
-          list={view.page}
-          total={view.total}
-          size={GUESTS_PER_PAGE}
-          onPick={view.goToPage}
-          onToggleAll={view.toggleShowAll}
-        />
-      )}
-      {canEdit && (
-        <p className="page-footnote">
-          {isGuests
-            ? t("Changes are saved right away. All but deleting a guest can be reverted from History.")
-            : t("Changes are saved right away. Anything can be reverted from History.")}
-        </p>
-      )}
-
+      <ListEnd list={list} view={view} picks={picks} isGuests={isGuests} />
       {editing && (
         <RecordEditor
           config={config}

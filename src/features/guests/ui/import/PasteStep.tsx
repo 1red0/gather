@@ -6,7 +6,6 @@ import { Options } from "@/shared/ui/Options";
 
 import type { GuestImport } from "../../hooks/useGuestImport";
 import { textOf } from "../../model/import/cells";
-import type { Defaults } from "../../model/import/read-list";
 
 const EXAMPLE = "Ana Popescu\nMihai și Ioana Dinu\nElena Radu, 0722 334 455";
 
@@ -15,7 +14,22 @@ const only = (name: "guest_type" | "guest_side", kept: readonly string[]) =>
 
 /** What holds for everyone the list says nothing else about. */
 function ForEveryone({ defaults, setDefaults }: GuestImport) {
-  const pick = (name: keyof Defaults, label: string, options: ReturnType<typeof choices>) => (
+  const tick = (name: "attends_church" | "attends_city_hall", label: string) => (
+    <label className="checkbox-inline">
+      <input
+        type="checkbox"
+        name={name}
+        checked={defaults[name]}
+        onChange={(event) => setDefaults({ ...defaults, [name]: event.target.checked })}
+      />
+      <span>{label}</span>
+    </label>
+  );
+  const pick = (
+    name: "guest_type" | "guest_side" | "menu_type",
+    label: string,
+    options: ReturnType<typeof choices>,
+  ) => (
     <label className="form-field">
       <span>{label}</span>
       <select
@@ -33,6 +47,8 @@ function ForEveryone({ defaults, setDefaults }: GuestImport) {
       {pick("guest_type", t("Guest type"), only("guest_type", IMPORTED_TYPES))}
       {pick("guest_side", t("Side"), only("guest_side", IMPORTED_SIDES))}
       {pick("menu_type", t("Menu"), choices("menu_type"))}
+      {tick("attends_church", t("Comes to the church"))}
+      {tick("attends_city_hall", t("Comes to City Hall"))}
     </fieldset>
   );
 }

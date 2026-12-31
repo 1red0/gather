@@ -1,0 +1,47 @@
+/* The dark bar at the bottom that does something to who is picked, on the guest list and in the seating plan. */
+:is(.seat-action-bar, .picked-bar) {
+  position: sticky;
+  z-index: 15;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--forest);
+  box-shadow: var(--shadow-bar);
+}
+:is(.seat-action-controls, .picked-controls) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+:is(.seat-action-controls, .picked-controls) select {
+  min-width: 210px;
+  max-width: 100%;
+  height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+:is(.seat-action-controls, .picked-controls) .button-primary {
+  color: var(--forest);
+  background: var(--lime);
+}
+:is(.seat-action-controls, .picked-controls) .button-secondary {
+  color: var(--on-forest);
+  border-color: color-mix(in srgb, var(--on-forest) 30%, transparent);
+  background: transparent;
+}
+:is(.seat-action-controls, .picked-controls) .icon-button {
+  color: var(--on-forest);
+  border-color: color-mix(in srgb, var(--on-forest) 30%, transparent);
+  background: transparent;
+}

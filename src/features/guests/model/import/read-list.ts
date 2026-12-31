@@ -9,7 +9,10 @@ import { readNameCell } from "./name-cell";
 import { readAnswer, readMenu, readSide, readType, type ColumnKind } from "./words";
 
 /** What holds for every guest the list says nothing else about. */
-export type Defaults = Pick<ImportedGuest, "guest_type" | "guest_side" | "menu_type">;
+export type Defaults = Pick<
+  ImportedGuest,
+  "guest_type" | "guest_side" | "menu_type" | "attends_church" | "attends_city_hall"
+>;
 
 /** One guest read from the list, with their plus-one. */
 export interface ReadGuest {
@@ -96,6 +99,8 @@ function readRow(row: string[], kinds: ColumnKind[], defaults: Defaults, line: n
     guest_type: isOfCouple ? defaults.guest_type : type,
     guest_side: side === "none" ? defaults.guest_side : side,
     menu_type,
+    attends_church: defaults.attends_church,
+    attends_city_hall: defaults.attends_city_hall,
     phone: phoneIn(said("phone") || (cell.phone ?? ""), notes),
     children_count: childrenIn(said("children"), cell.children, notes),
     rsvp_status: valueIn(said("rsvp_status"), readAnswer, "pending", notes),

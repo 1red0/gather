@@ -91,6 +91,7 @@
   .tab-bar,
   .dialog-actions,
   .seat-action-bar,
+  .picked-bar,
   .next-guests,
   .seating-tabs {
     position: static;

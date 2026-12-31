@@ -1,5 +1,6 @@
 /** Uploading a receipt as the browser does, and signing in with one kind of access to them. */
 import { expect } from "vitest";
+import { TEST_EVENT_ID } from "../support/accounts";
 import { ok, at } from "../support/api";
 
 export const PDF = Buffer.from("%PDF-1.7 a contract");
@@ -21,7 +22,7 @@ export const details = (venue: number, extra: object = {}) => ({
 });
 export async function upload(venue: number, extra: object = {}, bytes: Uint8Array = PDF) {
   const started = await ok("files", "POST", { body: details(venue, { size: bytes.length, ...extra }) });
-  expect(started.upload_url).toBe(`/api/v1/attachments/${started.id}/content`);
+  expect(started.upload_url).toBe(`/api/v1/attachments/${started.id}/content?wedding=${TEST_EVENT_ID}`);
   expect((await send(started.id, bytes)).status).toBe(200);
   return ok("fileComplete", "POST", at(started.id));
 }

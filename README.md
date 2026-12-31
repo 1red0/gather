@@ -95,6 +95,10 @@ each family with their children and menus, and exports to PDF or CSV.
   the columns, phones, plus-ones and children, shows everyone before adding them,
   and leaves out who is on the list already until you tick them. What it doesn't
   understand goes to the guest's notes. The whole list is one change, with one undo.
+- **Changing several**: "Pick guests" puts a box before each name. Set the
+  answer, side, type, table or a ceremony of everyone picked, or delete them.
+  Plus-ones follow, except when deleting. It is one change, with one undo; the
+  table takes all of them or nobody. The couple and godparents are changed one by one.
 - **Children** are not on the guest list but each takes a seat at their
   parents' table and counts in every total. Each child has a menu (children's,
   standard or vegetarian). A guest and their plus-one bring at most 10 together;
@@ -182,9 +186,11 @@ who has a link and who replied online.
 - The **Event** page sets the date and time of the party at the restaurant and,
   optionally, of the religious ceremony at the church and the civil ceremony at
   City Hall. Everyone goes to the restaurant; for each ceremony you tick which
-  guests are invited. A ceremony can also be held at a restaurant, the party's or
-  another one. Plus-ones follow their guest, and the couple and
-  godparents are at both ceremonies. A preview shows what guests see.
+  guests are invited, one by one or everyone shown (all, a side, family or
+  friends) at once. When everyone is ticked, a new guest starts ticked too.
+  A ceremony can also be held at a restaurant, the party's or another one.
+  Plus-ones follow their guest, and the couple and godparents are at both
+  ceremonies. A preview shows what guests see.
 - A new date for the party asks what goes along with it: ceremonies on a day of
   their own, due dates still ahead, and asking the guests again. It is one change,
   with one Undo, and the RSVP links say what the date was until each guest answers.
@@ -378,9 +384,10 @@ The open wedding's name is at the top of the menu and leads to the Weddings page
 which lists the ones you made ("My events") and the ones you were added to
 ("Shared with me"), each as a card with its colours, its day and how far away it
 is. The less used actions (rename, leave, delete) are in the card's ⋯ menu. Anyone can make a new wedding there, view-only members
-included; they become its admin. Opening another wedding does so in every tab of
-the browser: a tab that still shows the one before is refused until it is
-reloaded, so nothing lands in the wrong plan. After signing in, someone in several
+included; they become its admin. Each tab of the browser keeps
+its own wedding, also when it is reloaded, so two can be open side by side; a new
+tab shows the one opened last. With several weddings, the tab's title says whose it is.
+Someone taken out of a wedding while it is open is told so, over the page they were on. After signing in, someone in several
 weddings chooses which to open.
 
 An account can own up to 3 weddings, unless the [master account](#master-account) says
@@ -826,7 +833,7 @@ To a member whose `budget` is `none`, every answer comes without its amounts (nu
 `PUT /api/auth/email` (`email`) changes your own; 409 when another account has it or
 Google is linked. `PUT /api/auth/username` (`username`) changes your own; 409 when it is taken. `GET /api/auth/account` lists the `weddings` that are yours to delete (`can_stay`: whether another admin could keep it) and
 `DELETE /api/auth/account` (`current_password`, and in `delete_weddings` the ids to delete, those that can't stay included) deletes your account. Every other endpoint is about the open wedding. A request may name the one it is
-meant for in an `X-Wedding: <id>` header: it gets 409 when another is open. `PUT /api/auth/password`
+meant for in an `X-Wedding: <id>` header (without it, it is the one opened last); it gets 403 when the account can't open that one. `PUT /api/auth/password`
 (`{ "current_password", "new_password" }`) changes your own password and signs
 your other devices out. After signing in with a temporary password, login and
 `me` answer with `must_change_password: true` and everything else answers 403
@@ -859,6 +866,7 @@ otherwise. Errors look like
 | App material | `GET /material`, `PUT /material` (`material`: `smooth` \| `watercolour`). `PUT` also returns `change_id`, as above. |
 | Total budget | `GET /budget`, `PUT /budget` (`amount`: more than 0, or null for no budget; `currency`: `RON` \| `EUR`). `PUT` also returns `change_id`, as above. |
 | Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
+| Several guests | `PATCH /guests/picked` (`guest_ids`, `change`: one of `rsvp_status`, `guest_type`, `guest_side`, `table_id`, `attends_church`, `attends_city_hall`) changes them and their plus-ones as one entry in the history, all or none; `DELETE` with `guest_ids` deletes them for good. |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |

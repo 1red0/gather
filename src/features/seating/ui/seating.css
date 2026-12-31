@@ -29,20 +29,7 @@
   display: none;
 }
 .seat-action-bar {
-  position: sticky;
-  z-index: 15;
-  bottom: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: var(--radius);
   color: var(--on-forest-soft);
-  background: var(--forest);
-  box-shadow: var(--shadow-bar);
 }
 .seat-action-who {
   min-width: 0;
@@ -59,36 +46,6 @@
 .seat-action-who span {
   color: var(--on-forest-muted);
   font-size: var(--text-small);
-}
-.seat-action-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.seat-action-controls select {
-  min-width: 210px;
-  max-width: 100%;
-  height: 42px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-  background: var(--surface);
-  font-size: 0.9375rem;
-}
-.seat-action-controls .button-primary {
-  color: var(--forest);
-  background: var(--lime);
-}
-.seat-action-controls .button-secondary {
-  color: var(--on-forest);
-  border-color: color-mix(in srgb, var(--on-forest) 30%, transparent);
-  background: transparent;
-}
-.seat-action-controls .icon-button {
-  color: var(--on-forest);
-  border-color: color-mix(in srgb, var(--on-forest) 30%, transparent);
 }
 .seat-action-who .seat-action-hint {
   color: var(--lime);
