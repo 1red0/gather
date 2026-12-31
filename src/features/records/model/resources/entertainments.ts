@@ -1,6 +1,14 @@
 import { enumChoices } from "../choices";
 import type { ResourceConfig } from "../resource-config";
-import { bookingField, currencyField, rateField, paymentFields, teamMenuFields, notesField } from "./shared-fields";
+import {
+  bookingField,
+  contactFields,
+  currencyField,
+  rateField,
+  paymentFields,
+  teamMenuFields,
+  notesField,
+} from "./shared-fields";
 
 export const entertainments: ResourceConfig = {
   key: "entertainments",
@@ -40,6 +48,7 @@ export const entertainments: ResourceConfig = {
       wide: true,
       requiredWhen: { field: "type", value: "other", hint: "What it is." },
     },
+    ...contactFields,
     ...teamMenuFields,
     bookingField,
     currencyField,

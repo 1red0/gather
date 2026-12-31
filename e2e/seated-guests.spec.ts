@@ -31,8 +31,13 @@ test("seating: a seated guest is found by name, and their table opens on the pla
 
   // From the guest list as well: their table is a link to it.
   await page.goto("/guests");
-  await page.getByRole("searchbox").fill(name);
-  await page.locator(".table-link:visible").click();
+  const link = page.getByRole("row").filter({ hasText: name }).locator(".table-link:visible");
+  // Typed before the page is ready (WebKit is slower), the search is lost: type again until it filters.
+  await expect(async () => {
+    await page.getByRole("searchbox").fill(name);
+    await expect(link).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await link.click();
   await expect(panelOf(page, title)).toContainText(name);
   await expectNoHorizontalScroll(page);
 });
