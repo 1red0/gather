@@ -1,5 +1,5 @@
 /** Who takes care of the tasks: names as people typed them, not accounts. */
-import { foldText } from "@/features/guests/model/guest-search";
+import { foldText } from "@/shared/domain/search";
 import type { Task } from "@/shared/domain/records";
 
 type Assigned = Pick<Task, "assignee">;
