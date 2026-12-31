@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 
 import { FilesBadge } from "@/features/attachments/ui/FilesBadge";
 import { VenueCell } from "@/features/expenses/ui/VenueCell";
+import type { GuestPicks } from "@/features/guests/hooks/useGuestPicks";
 import type { useRsvpLinks } from "@/features/guests/hooks/useRsvpLinks";
 import { isSpecialGuest } from "@/features/guests/model/pairs";
 import { GuestName, RsvpSelector } from "@/features/guests/ui/GuestCells";
+import { PickCheck } from "@/features/guests/ui/picked/PickCheck";
 import { RsvpLinkButton } from "@/features/guests/ui/RsvpLinkButton";
 import type { ApiRecord } from "@/shared/client/api";
 import type { Guest, ShownGuest, Task, VenueChoice } from "@/shared/domain/records";
@@ -25,8 +27,12 @@ export interface RowsProps {
   list: ResourceList;
   actions: RowActions;
   links: ReturnType<typeof useRsvpLinks>;
+  /** While several guests are being picked. */
+  picks?: GuestPicks | undefined;
   /** The record that was just pointed out. */
   pointedId?: number | undefined;
+  /** The records that no longer fit what was chosen, until something else is. */
+  staying?: ReadonlySet<number> | undefined;
   onOpen: (record: ApiRecord) => void;
   onDelete: (record: ApiRecord) => void;
   /** Picks a venue as the wedding's. */
@@ -200,12 +206,17 @@ function cellClass({ config, record }: RowProps, field: string): string {
 
 /** One record of a list, a column each. */
 export function RecordRow(row: RowProps) {
-  const { record, pointedId } = row;
-  const className = [record.done === true && "is-done", record.id === pointedId && "is-pointed"].filter(Boolean);
+  const { record, pointedId, staying } = row;
+  const className = [
+    record.done === true && "is-done",
+    record.id === pointedId && "is-pointed",
+    staying?.has(record.id) && "is-staying",
+  ].filter(Boolean);
   return (
     <tr className={className.join(" ") || undefined} data-record={record.id}>
       {row.config.columns.map(([field, label], column) => (
         <td key={field} data-label={label} className={cellClass(row, field)}>
+          {column === 0 && row.picks && <PickCheck picks={row.picks} record={record} />}
           <FieldCell {...row} field={field} isFirst={column === 0} />
           {column === 0 && <RowExtras {...row} />}
         </td>

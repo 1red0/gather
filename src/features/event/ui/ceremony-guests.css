@@ -33,6 +33,9 @@
 .ceremony-guests-tools .search-box {
   flex: 1 1 200px;
 }
+.ceremony-guests-tools .filter-control {
+  flex: 0 1 160px;
+}
 .checkbox-inline {
   display: inline-flex;
   align-items: center;
@@ -104,6 +107,9 @@
   opacity: 0.7;
 }
 @media (max-width: 640px) {
+  .ceremony-guests-tools .filter-control {
+    flex: 1 1 160px;
+  }
   .ceremony-guests-heading {
     flex-direction: column;
     align-items: stretch;

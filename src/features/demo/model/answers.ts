@@ -8,6 +8,7 @@ import { dayFromNow } from "./dates";
 import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
 import { importGuests } from "./guest-import";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, swapSeats, unpairGuests } from "./guests";
+import { changePicked, deletePicked } from "./picked-guests";
 import { addTasks, deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
 import {
@@ -94,6 +95,15 @@ const GUEST_PARTS: Record<string, Answer> = {
   },
 };
 
+/** What is done to several guests, tasks or tables at once. */
+const SEVERAL: Partial<Record<string, Answer>> = {
+  "POST guests/import": (store, { body }) => importGuests(store, body),
+  "PATCH guests/picked": (store, { body }) => changePicked(store, body),
+  "DELETE guests/picked": (store, { body }) => deletePicked(store, body),
+  "POST tasks/many": (store, { body }) => addTasks(store, body),
+  "POST tables/several": (store, { body }) => addTables(store, body),
+};
+
 interface ListActions {
   add: (store: DemoStore, body: Values) => unknown;
   edit: (store: DemoStore, id: number, body: Values) => unknown;
@@ -123,18 +133,12 @@ function answerList(store: DemoStore, list: DemoList, { method, list: name, key,
 const answerChoice: Answer = (store, { method, list, body }) =>
   method === "GET" ? choice(store, list) : saveChoice(store, list, body);
 
-/** Many added in one go. */
-const AT_ONCE: Partial<Record<string, Answer>> = {
-  "guests/import": (store, { body }) => importGuests(store, body),
-  "tasks/many": (store, { body }) => addTasks(store, body),
-  "tables/several": (store, { body }) => addTables(store, body),
-};
-
 function answerFor({ method, list, key, part }: Request): Answer | undefined {
   const page = `${method} ${list}`;
   if (page in PAGES) return PAGES[page];
   if (list in CHOICES) return answerChoice;
-  if (`${list}/${key}` in AT_ONCE) return AT_ONCE[`${list}/${key}`];
+  const several = SEVERAL[`${method} ${list}/${key}`];
+  if (several) return several;
   if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
   const plain = listNamed(list);
   return plain && ((store, request) => answerList(store, plain, request));

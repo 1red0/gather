@@ -95,6 +95,10 @@ each family with their children and menus, and exports to PDF or CSV.
   the columns, phones, plus-ones and children, shows everyone before adding them,
   and leaves out who is on the list already until you tick them. What it doesn't
   understand goes to the guest's notes. The whole list is one change, with one undo.
+- **Changing several**: "Pick guests" puts a box before each name. Set the
+  answer, side, type, table or a ceremony of everyone picked, or delete them.
+  Plus-ones follow, except when deleting. It is one change, with one undo; the
+  table takes all of them or nobody. The couple and godparents are changed one by one.
 - **Children** are not on the guest list but each takes a seat at their
   parents' table and counts in every total. Each child has a menu (children's,
   standard or vegetarian). A guest and their plus-one bring at most 10 together;
@@ -104,7 +108,13 @@ each family with their children and menus, and exports to PDF or CSV.
 - The list shows 25 guests at a time: the bride, the groom and the godparents
   first, then everyone else. A button under the list shows them all at once.
 - Search plus filters by type, side, RSVP, menu, table, plus-one, children,
-  RSVP link state, phone and gift. CSV export of the list.
+  RSVP link state, phone and gift. A phone number is found however it is
+  written. CSV export of the list.
+- What is searched, filtered and sorted, on every list, is kept in the page's
+  address, so a reload, Back and a shared link show the same. What is typed in
+  the search box goes after the `#`, which browsers don't send to the server.
+- A guest whose answer changes stays in place, faded, until another filter is
+  picked; the message names them and offers Undo.
 - **PDF** export of the whole list from A to Z with everyone's table: the
   groom, the bride and the godparents first, in a small part of their own, then
   everyone else. Guests who declined are left out.
@@ -188,9 +198,11 @@ who has a link and who replied online.
 - The **Event** page sets the date and time of the party at the restaurant and,
   optionally, of the religious ceremony at the church and the civil ceremony at
   City Hall. Everyone goes to the restaurant; for each ceremony you tick which
-  guests are invited. A ceremony can also be held at a restaurant, the party's or
-  another one. Plus-ones follow their guest, and the couple and
-  godparents are at both ceremonies. A preview shows what guests see.
+  guests are invited, one by one or everyone shown (all, a side, family or
+  friends) at once. When everyone is ticked, a new guest starts ticked too.
+  A ceremony can also be held at a restaurant, the party's or another one.
+  Plus-ones follow their guest, and the couple and godparents are at both
+  ceremonies. A preview shows what guests see.
 - A new date for the party asks what goes along with it: ceremonies on a day of
   their own, due dates still ahead, and asking the guests again. It is one change,
   with one Undo, and the RSVP links say what the date was until each guest answers.
@@ -337,11 +349,11 @@ Separate lists for attire (bride, groom, shared), decor (flowers, lighting,
 tableware, furniture), entertainment (music, objects) and photo/video, each
 with the supplier's name, phone and email, price, payments, due date and notes.
 Tapping a phone number, an email or a website calls, writes or opens it, for
-venues, vendors and guests alike. The to-do list tracks tasks with
-deadlines, with an hour when there is one, and who does each one, and can show only
-yours, or somebody else's; the dashboard shows what is overdue or coming up. "Add the usual list"
-puts what most couples have to do on it, from booking the church to the papers for
-City Hall, with dates counted back from the wedding.
+venues, vendors and guests alike. The to-do list tracks tasks with deadlines, with
+an hour when there is one, and who does each one, in three parts: still to do (by
+month), late and finished. It can show only yours, or somebody else's. The dashboard shows what is overdue or coming up.
+"Add the usual list" puts what most couples have to do on it, from booking the church
+to the papers for City Hall, with dates counted back from the wedding.
 
 A new wedding's dashboard starts with its first steps: the date, the restaurant, the
 guests, a link for your partner, the invitation and the to-dos. Each ticks itself off,
@@ -872,6 +884,7 @@ otherwise. Errors look like
 | App material | `GET /material`, `PUT /material` (`material`: `smooth` \| `watercolour`). `PUT` also returns `change_id`, as above. |
 | Total budget | `GET /budget`, `PUT /budget` (`amount`: more than 0, or null for no budget; `currency`: `RON` \| `EUR`). `PUT` also returns `change_id`, as above. |
 | Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `phone`, which every RSVP link shows for questions (`PUT /invitation/contact` changes it, null for none), `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
+| Several guests | `PATCH /guests/picked` (`guest_ids`, `change`: one of `rsvp_status`, `guest_type`, `guest_side`, `table_id`, `attends_church`, `attends_city_hall`) changes them and their plus-ones as one entry in the history, all or none; `DELETE` with `guest_ids` deletes them for good. |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
