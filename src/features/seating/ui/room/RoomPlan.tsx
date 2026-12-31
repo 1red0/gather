@@ -17,6 +17,7 @@ import { usePlanLook } from "../../hooks/usePlanLook";
 import { isPhone } from "../../hooks/usePlanSpace";
 import { useRoomChanges } from "../../hooks/useRoomChanges";
 import { seatByTap } from "../../hooks/seat-by-tap";
+import { useUndoKeys } from "../../hooks/useUndoKeys";
 import type { LoadedSeating } from "../../hooks/useSeating";
 import { useSelectedItem, type ShownOnPlan } from "../../hooks/useSelectedItem";
 import type { ChangeRoom } from "../../hooks/useTableSpots";
@@ -115,6 +116,7 @@ function OpenRoomPlan({
     },
   );
 
+  useUndoKeys(canEdit, moving, changes);
   usePhoneView(plan, canvas, show, seating.selected);
 
   const saying = spokenMove(isMovingByKeys ? moving : null, layout.problems, named);

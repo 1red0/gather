@@ -2,7 +2,6 @@
 
 import { api } from "@/shared/client/api";
 import { failedWith } from "@/shared/client/error-text";
-import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 
 import { spotForFeature } from "../model/room/feature-spot";
@@ -25,17 +24,14 @@ const withRows = (data: RoomPlanData, rows: PlanFeature[]): RoomPlanData => {
 
 /** Saves the room's size and the items in it (the bar, the dance floor and so on). */
 export function useRoomItems(
-  { tables, reload }: LoadedSeating,
+  { tables, reload, steps }: LoadedSeating,
   { room, spots, resting }: RoomLayout,
   sizeIsSaved: boolean,
   { changeRoom, queue }: Saving,
 ) {
-  const sayUndo = useUndoChange(reload);
   const show = (rows: PlanFeature[]) => changeRoom((data) => withRows(data, rows));
   const unconfirmed = useUnconfirmed(show);
-  const say = (message: string, changeId: number | null) => {
-    if (!queue.justFailed()) sayUndo(message, changeId);
-  };
+  const say = (message: string, changeId: number | null) => steps.say(message, changeId, queue.justFailed());
 
   /** Someone else deleted the item meanwhile: the plan loads again without it. */
   const refused = (failure: unknown): never => {
