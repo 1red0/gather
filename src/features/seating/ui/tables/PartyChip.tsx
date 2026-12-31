@@ -22,6 +22,14 @@ function PartyDetails({ party }: { party: Party }) {
         {isPending && <span className="tag tag-pending">{t("awaiting reply")}</span>}
         {party.declined && <span className="tag tag-declined">{t("declined")}</span>}
       </span>
+      {party.members.map(
+        ({ id, name, diet }) =>
+          diet && (
+            <span key={id} className="guest-diet">
+              {party.members.length > 1 ? `${name}: ${diet}` : diet}
+            </span>
+          ),
+      )}
     </>
   );
 }

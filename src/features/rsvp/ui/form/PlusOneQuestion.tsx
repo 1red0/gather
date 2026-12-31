@@ -3,6 +3,7 @@ import { MenuChoice } from "@/shared/ui/MenuIcon";
 
 import { isForSeveral } from "../../model/rsvp-link";
 import { Asked } from "./Asked";
+import { DietField } from "./DietField";
 import type { QuestionProps } from "./question";
 import { guestMenus } from "./words";
 import { YesNo } from "./YesNo";
@@ -14,7 +15,7 @@ const bringingSomeoneElse = (yes: boolean) => (yes ? t("Yes, with someone else")
 /** Whether `guestId`, who comes alone, brings somebody, who that is and, at the party, what they eat. */
 export function PlusOneQuestion({
   link,
-  answers: { bringsPlusOne, plusOneName, plusOneMenu },
+  answers: { bringsPlusOne, plusOneName, plusOneMenu, plusOneDiet },
   change,
   missing,
   guestId,
@@ -54,16 +55,24 @@ export function PlusOneQuestion({
         </label>
       )}
       {bringsPlusOne === "yes" && withMenu && (
-        <div className="form-field">
-          <span>{t("Their menu")}</span>
-          <MenuChoice
-            name="plus_one_menu"
-            label={t("Their menu")}
-            value={plusOneMenu}
-            options={guestMenus()}
-            onChange={(menu) => change({ plusOneMenu: menu })}
+        <>
+          <div className="form-field">
+            <span>{t("Their menu")}</span>
+            <MenuChoice
+              name="plus_one_menu"
+              label={t("Their menu")}
+              value={plusOneMenu}
+              options={guestMenus()}
+              onChange={(menu) => change({ plusOneMenu: menu })}
+            />
+          </div>
+          <DietField
+            name="plus_one_diet"
+            about={plusOneName}
+            value={plusOneDiet}
+            onChange={(diet) => change({ plusOneDiet: diet })}
           />
-        </div>
+        </>
       )}
     </Asked>
   );

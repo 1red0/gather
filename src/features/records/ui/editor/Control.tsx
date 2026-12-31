@@ -184,6 +184,7 @@ function TextInput({ field, value, onChange, disabled }: ControlProps) {
         type={field.kind ?? "text"}
         name={field.name}
         required={field.required}
+        maxLength={field.maxLength}
         {...lockProps(viewOnly, disabled)}
         {...(field.kind === "number" && numberProps(field))}
         {...(field.kind && TEXT_RULES[field.kind]?.())}

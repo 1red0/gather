@@ -51,6 +51,7 @@ export function detailsOf({ guest_type, guest_side, menu_type, rsvp_status, ...g
     guest.children_count > 0 && tn(guest.children_count, "{n} child", "{n} children"),
     rsvp_status !== "pending" && choiceLabel("rsvp_status", rsvp_status),
     guest.phone,
+    guest.diet,
     guest.notes,
   ]
     .filter(Boolean)

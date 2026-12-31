@@ -113,6 +113,14 @@
   padding: 0;
   border: 0;
 }
+/* A guest's menu with what they can't eat; the next one's stand a little apart. */
+.rsvp-food {
+  display: grid;
+  gap: 8px;
+}
+.rsvp-food + .rsvp-food {
+  margin-top: 8px;
+}
 .rsvp-menus legend {
   margin-bottom: 8px;
   color: var(--text);

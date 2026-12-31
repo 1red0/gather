@@ -69,6 +69,7 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
     children_count: 0,
     children_menus: [],
     added_by_rsvp: false,
+    diet: null,
     notes: null,
     rsvp_message: null,
     rsvp_group_id: null,

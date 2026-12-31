@@ -58,6 +58,27 @@ const count = (text: string, part: string) => text.split(part).length - 1;
 afterEach(() => setCurrentLang("ro"));
 
 describe("seating plan PDF", () => {
+  it("says who can't eat everything on the first page and on the table's card", async () => {
+    const { guests, ...rest } = plan();
+    const said = new Map([
+      [2, "Alergie la nuci"],
+      [4, "Fără lactate"],
+      [7, "Fără gluten"],
+    ]);
+    const bytes = await buildSeatingPdf(
+      { ...rest, guests: guests.map((one) => ({ ...one, diet: said.get(one.id) ?? null })) },
+      FONTS,
+    );
+    const pages = await pageTexts(bytes);
+    expect(pages[0]).toContain("Alergii și diete (2)");
+    expect(pages[0]).toContain("Alergie la nuci");
+    expect(pages[0]).toContain("Fără gluten");
+    expect(count(pages.join(" "), "Alergie la nuci")).toBe(2);
+    // Who doesn't come isn't cooked for.
+    expect(pages.join(" ")).not.toContain("Fără lactate");
+    expect(await pdfText(await buildSeatingPdf(plan(), FONTS))).not.toContain("Alergii și diete");
+  });
+
   it("is a valid A4 PDF with every table and guest, in Romanian with diacritics", async () => {
     setCurrentLang("ro");
     const bytes = await buildSeatingPdf(plan(), FONTS);

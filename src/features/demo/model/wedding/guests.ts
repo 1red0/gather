@@ -54,6 +54,7 @@ function addBrideFamily(writer: WeddingWriter): void {
     table: 3,
     church: true,
     veg: true,
+    diet: say("Fără gluten", "Gluten-free"),
     notes: say("Un loc departe de boxe.", "A seat away from the speakers."),
   });
   guest(writer, { name: "Sorin Dobre", type: "family", side: "bride", rsvp: "pending", table: 3, church: true });
@@ -110,7 +111,13 @@ function addFriends(writer: WeddingWriter): void {
     with: "Carmen Rusu",
     children: ["child"],
   });
-  guest(writer, { name: "Ilinca Barbu", type: "friend", side: "bride", table: 5 });
+  guest(writer, {
+    name: "Ilinca Barbu",
+    type: "friend",
+    side: "bride",
+    table: 5,
+    diet: writer.say("Alergie la nuci", "Allergic to nuts"),
+  });
   guest(writer, { name: "Răzvan Enache", type: "friend", side: "groom", table: 6, with: "Simona Enache" });
   guest(writer, { name: "Laura Vasile", type: "friend", side: "bride", table: 6 });
   guest(writer, {

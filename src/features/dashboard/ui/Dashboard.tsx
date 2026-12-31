@@ -23,6 +23,7 @@ import { ChildrenPanel } from "./ChildrenPanel";
 import { ComingUp } from "./ComingUp";
 import { CostOverview } from "./CostOverview";
 import { GuestMetrics } from "./GuestMetrics";
+import { NewAnswers } from "./NewAnswers";
 import { PlacesPanel } from "./PlacesPanel";
 import { QuickLinks } from "./QuickLinks";
 import { RsvpSummary } from "./RsvpSummary";
@@ -46,6 +47,7 @@ function DashboardPanels({ data, event, reload }: { data: PlannerData; event: We
   return (
     <>
       <WeddingHeader event={event} guests={guests} upcoming={upcoming} />
+      <NewAnswers guests={guests} today={today} />
       <GuestMetrics totals={totals} tables={tables} />
       <ComingUp upcoming={upcoming} data={data} today={today} reload={reload} />
       <div className="insight-grid">

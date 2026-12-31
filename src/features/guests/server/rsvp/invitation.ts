@@ -29,6 +29,8 @@ interface InvitationGuest {
   id: number;
   name: string;
   menu_type: MenuType;
+  /** Their allergies or diet, for the restaurant. */
+  diet: string | null;
   rsvp_status: RsvpStatus;
   always_attending: boolean;
   /**
@@ -72,7 +74,7 @@ export interface Invitation {
   /** Whoever comes alone may bring a plus-one and name them here. */
   plus_one_allowed: boolean;
   /** The plus-one named on this link (not listed in `guests`) and the guest who brings them. */
-  plus_one: { id: number; name: string; menu_type: MenuType; with_guest_id: number } | null;
+  plus_one: { id: number; name: string; menu_type: MenuType; diet: string | null; with_guest_id: number } | null;
   /** The message they left the couple with their answer. */
   message: string | null;
 }
@@ -100,6 +102,7 @@ function guestsOn(found: FoundInvitation, answered: boolean): InvitationGuest[] 
       id: guest.id,
       name: guest.name,
       menu_type: guest.menu_type,
+      diet: guest.diet,
       rsvp_status: guest.rsvp_status,
       always_attending: requiresConfirmedRsvp(guest.guest_type),
       coming: !answered || isComingAnywhere(guest),
@@ -109,8 +112,8 @@ function guestsOn(found: FoundInvitation, answered: boolean): InvitationGuest[] 
 function plusOneOn(found: FoundInvitation): Invitation["plus_one"] {
   const plusOne = rsvpPlusOne(found);
   if (!plusOne) return null;
-  const { id, name, menu_type } = plusOne.guest;
-  return { id, name, menu_type, with_guest_id: plusOne.with.id };
+  const { id, name, menu_type, diet } = plusOne.guest;
+  return { id, name, menu_type, diet, with_guest_id: plusOne.with.id };
 }
 
 /** What the people on the link see. */

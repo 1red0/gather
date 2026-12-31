@@ -128,4 +128,8 @@ export const rsvp = {
   "Your message": "Mesajul vostru",
   "There is no internet, so your answer was NOT sent. It stays filled in here: send it again once you have signal.":
     "Nu aveți internet, așa că răspunsul NU a fost trimis. Rămâne completat aici: trimiteți-l din nou când aveți semnal.",
+  "Allergies or diet (optional)": "Alergii sau dietă (opțional)",
+  "e.g. gluten-free, nut allergy": "de ex. fără gluten, alergie la nuci",
+  "The couple sees what you write about food and tells the restaurant. If a child can't eat something, add it to yours.":
+    "Mirii văd ce scrieți despre mâncare și îi spun restaurantului. Dacă un copil nu poate mânca ceva, treceți și asta aici.",
 };

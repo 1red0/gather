@@ -3968,6 +3968,13 @@
             "type": "boolean",
             "description": "A plus-one their guest named on the RSVP link."
           },
+          "diet": {
+            "description": "Allergies or a diet, for the restaurant.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "notes": {
             "type": [
               "string",
@@ -4017,6 +4024,7 @@
           "children_count",
           "children_menus",
           "added_by_rsvp",
+          "diet",
           "notes",
           "rsvp_message",
           "rsvp_group_id"
@@ -4133,6 +4141,17 @@
               ]
             }
           },
+          "diet": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "notes": {
             "anyOf": [
               {
@@ -4164,6 +4183,17 @@
                     "enum": [
                       "standard",
                       "vegetarian"
+                    ]
+                  },
+                  "diet": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   }
                 },
@@ -4245,6 +4275,17 @@
                     "pending"
                   ]
                 },
+                "diet": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "notes": {
                   "anyOf": [
                     {
@@ -4276,6 +4317,17 @@
                           "enum": [
                             "standard",
                             "vegetarian"
+                          ]
+                        },
+                        "diet": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 200
+                            },
+                            {
+                              "type": "null"
+                            }
                           ]
                         }
                       },
@@ -4341,6 +4393,17 @@
                     "enum": [
                       "standard",
                       "vegetarian"
+                    ]
+                  },
+                  "diet": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   }
                 },
@@ -4498,6 +4561,17 @@
                 "vegetarian"
               ]
             }
+          },
+          "diet": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "notes": {
             "anyOf": [
@@ -4758,6 +4832,24 @@
               ]
             }
           },
+          "diets": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
           "children": {
             "type": "integer",
             "minimum": 0,
@@ -4798,6 +4890,17 @@
                     "enum": [
                       "standard",
                       "vegetarian"
+                    ]
+                  },
+                  "diet": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   }
                 },
@@ -6781,6 +6884,13 @@
                   "type": "boolean",
                   "description": "A plus-one their guest named on the RSVP link."
                 },
+                "diet": {
+                  "description": "Allergies or a diet, for the restaurant.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "notes": {
                   "type": [
                     "string",
@@ -6830,6 +6940,7 @@
                 "children_count",
                 "children_menus",
                 "added_by_rsvp",
+                "diet",
                 "notes",
                 "rsvp_message",
                 "rsvp_group_id"
@@ -9826,6 +9937,12 @@
                     "vegetarian"
                   ]
                 },
+                "diet": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "rsvp_status": {
                   "type": "string",
                   "enum": [
@@ -9846,6 +9963,7 @@
                 "id",
                 "name",
                 "menu_type",
+                "diet",
                 "rsvp_status",
                 "always_attending",
                 "coming"
@@ -10154,6 +10272,12 @@
                       "vegetarian"
                     ]
                   },
+                  "diet": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
                   "with_guest_id": {
                     "type": "integer",
                     "minimum": -9007199254740991,
@@ -10164,6 +10288,7 @@
                   "id",
                   "name",
                   "menu_type",
+                  "diet",
                   "with_guest_id"
                 ],
                 "additionalProperties": false

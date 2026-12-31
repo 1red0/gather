@@ -21,11 +21,14 @@ export interface RsvpAnswers {
   /** The invited guests who come (each answers for themselves); the others said no. */
   coming: number[];
   menus: Record<number, MenuType>;
+  /** Allergies or a diet, by guest; "" for none. */
+  diets: Record<number, string>;
   bringsChildren: Answer | "";
   childMenus: ChildMenu[];
   bringsPlusOne: Answer | "";
   plusOneName: string;
   plusOneMenu: MenuType;
+  plusOneDiet: string;
   message: string;
 }
 
@@ -34,13 +37,15 @@ export interface RsvpBody {
   status: Answer;
   coming: number[];
   menus: Partial<Record<number, MenuType>>;
+  /** Only of those who come to the party. */
+  diets: Partial<Record<number, string>>;
   ceremonies: Partial<Record<Ceremony, Answer | null>>;
   message: string | null;
   children_menus: ChildMenu[];
   /** `responded_at` of the link this was filled in on: the server refuses it when someone answered since. */
   seen_responded_at?: number | null;
   /** Only where the invitation allows one. */
-  plus_one?: { name: string; menu_type: MenuType } | null;
+  plus_one?: { name: string; menu_type: MenuType; diet?: string } | null;
 }
 
 /** "yes" for something, "no" once they answered without it, "" while nobody said. */
@@ -70,8 +75,15 @@ function startingPlaces({ answered, guests, ceremony_answers: ceremonies }: Rsvp
 }
 
 function startingPlusOne({ answered, plus_one: plusOne, plus_one_allowed: allowed }: RsvpLink) {
-  if (plusOne) return { bringsPlusOne: "yes" as const, plusOneName: plusOne.name, plusOneMenu: plusOne.menu_type };
-  return { bringsPlusOne: known(false, answered && !!allowed), plusOneName: "", plusOneMenu: "standard" as const };
+  if (!plusOne)
+    return {
+      bringsPlusOne: known(false, answered && !!allowed),
+      plusOneName: "",
+      plusOneMenu: "standard" as const,
+      plusOneDiet: "",
+    };
+  const { name, menu_type, diet } = plusOne;
+  return { bringsPlusOne: "yes" as const, plusOneName: name, plusOneMenu: menu_type, plusOneDiet: diet ?? "" };
 }
 
 /** The form as it opens: empty but for what the couple entered, or with the last answer. */
@@ -81,6 +93,7 @@ export function startingAnswers(link: RsvpLink): RsvpAnswers {
     ...startingPlaces(link),
     ...startingPlusOne(link),
     menus: Object.fromEntries(link.guests.map((guest) => [guest.id, guest.menu_type])),
+    diets: Object.fromEntries(link.guests.map((guest) => [guest.id, guest.diet ?? ""])),
     bringsChildren: known(children > 0, link.answered),
     childMenus: childMenusFor(children, link.children_menus),
     message: link.message ?? "",
@@ -165,21 +178,34 @@ export function firstMissing(link: RsvpLink, answers: RsvpAnswers): Question | n
   return (offerPlusOne ? missingPlusOne(answers) : null) ?? (answers.bringsChildren ? null : "children");
 }
 
+/** What the restaurant is told about whoever comes there. */
+const foodOf = ({ menus, diets }: RsvpAnswers, who: number[], toParty: boolean): Pick<RsvpBody, "menus" | "diets"> => {
+  const ofThose = <Value>(all: Record<number, Value>) =>
+    Object.fromEntries(Object.entries(all).filter(([id]) => who.includes(Number(id))));
+  return { menus: ofThose(menus), diets: toParty ? ofThose(diets) : {} };
+};
+
+function plusOneIn(answers: RsvpAnswers, toParty: boolean): NonNullable<RsvpBody["plus_one"]> | null {
+  if (answers.bringsPlusOne !== "yes") return null;
+  return {
+    name: answers.plusOneName.trim().replace(/\s+/g, " "),
+    menu_type: answers.plusOneMenu,
+    ...(toParty && { diet: answers.plusOneDiet }),
+  };
+}
+
 /** What to send, or null while something is missing. */
 export function bodyOf(link: RsvpLink, answers: RsvpAnswers): RsvpBody | null {
   if (firstMissing(link, answers)) return null;
-  const { who, offerPlusOne } = whatFollows(link, answers);
+  const { who, offerPlusOne, toParty } = whatFollows(link, answers);
   const { party, ceremonies } = atPlaces(link, answers);
   // Nobody comes: a plain no, everywhere.
   const nobody = who.length === 0;
-  const plusOne =
-    offerPlusOne && answers.bringsPlusOne === "yes"
-      ? { name: answers.plusOneName.trim().replace(/\s+/g, " "), menu_type: answers.plusOneMenu }
-      : null;
+  const plusOne = offerPlusOne ? plusOneIn(answers, toParty) : null;
   return {
     status: nobody ? "no" : party || "no",
     coming: who,
-    menus: Object.fromEntries(Object.entries(answers.menus).filter(([id]) => who.includes(Number(id)))),
+    ...foodOf(answers, who, toParty),
     ceremonies: Object.fromEntries(ceremoniesOf(link).map((kind) => [kind, nobody ? "no" : ceremonies[kind]])),
     message: answers.message.trim() || null,
     children_menus: !nobody && answers.bringsChildren === "yes" ? answers.childMenus : [],
@@ -196,6 +222,7 @@ export const asIfSent = (link: RsvpLink, body: RsvpBody): RsvpLink => ({
     ...guest,
     rsvp_status: body.coming.includes(guest.id) ? body.status : "no",
     menu_type: body.menus[guest.id] ?? guest.menu_type,
+    diet: body.diets[guest.id]?.trim() ?? guest.diet ?? null,
   })),
   children_menus: body.children_menus,
   children_count: body.children_menus.length,

@@ -17,12 +17,15 @@ export function capitalize(value: string): string {
   return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : value;
 }
 
-/** Today's date as YYYY-MM-DD in the browser's time zone. */
-export function todayIso(): string {
-  const now = new Date();
+/** The day of a moment (epoch ms) as YYYY-MM-DD, in the browser's time zone. */
+export function dayOf(moment: number): string {
+  const date = new Date(moment);
   const pad = (value: number) => String(value).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+/** Today's date as YYYY-MM-DD in the browser's time zone. */
+export const todayIso = (): string => dayOf(Date.now());
 
 /** A day before today; not one whose year is still being typed. */
 export const isPast = (day: string): boolean => day >= FIRST_DAY && day < todayIso();

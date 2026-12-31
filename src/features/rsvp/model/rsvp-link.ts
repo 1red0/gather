@@ -10,6 +10,8 @@ export interface InvitedGuest {
   id: number;
   name: string;
   menu_type: MenuType;
+  /** Their allergies or diet, for the restaurant. */
+  diet?: string | null;
   rsvp_status: Answer | "pending";
   always_attending: boolean;
   /** They come to the party or a ceremony (true on an invitation not answered yet). */
@@ -45,7 +47,13 @@ export interface RsvpLink {
   /** Whether whoever comes alone may bring a plus-one, named here. */
   plus_one_allowed?: boolean;
   /** The plus-one named on this link, and the invited guest who brings them. */
-  plus_one?: { id: number; name: string; menu_type: MenuType; with_guest_id?: number | null } | null;
+  plus_one?: {
+    id: number;
+    name: string;
+    menu_type: MenuType;
+    diet?: string | null;
+    with_guest_id?: number | null;
+  } | null;
   /** The message they left the couple. */
   message?: string | null;
 }

@@ -48,6 +48,8 @@ export interface Guest {
   children_menus: ChildMenu[];
   /** This plus-one was named by their guest on the RSVP link. */
   added_by_rsvp: boolean;
+  /** Allergies or a diet, for the restaurant; on the RSVP link too, where the guest can change it. */
+  diet: string | null;
   /** Private notes for the couple; never on the RSVP link. */
   notes: string | null;
   /** The message the guest left with their RSVP answer; only they write it. */
@@ -92,6 +94,7 @@ export function toGuest(row: GuestRow): Guest {
     children_count: row.children_count,
     children_menus: childMenusFor(row.children_count, parseChildMenus(row.children_menus)),
     added_by_rsvp: Boolean(row.added_by_rsvp),
+    diet: row.diet ?? null,
     notes: row.notes ?? null,
     rsvp_message: row.rsvp_message ?? null,
     rsvp_group_id: row.rsvp_group_id ?? null,

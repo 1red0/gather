@@ -46,6 +46,8 @@ export interface GuestsTable {
   added_by_rsvp: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
   /** Private notes for the couple; never shown on RSVP links. */
   notes: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Allergies or a diet, in their words: for the restaurant. The guest sees and changes it on their link. */
+  diet: ColumnType<string | null, string | null | undefined, string | null>;
   /** The message the guest left the couple with their RSVP answer (on the link holder). */
   rsvp_message: ColumnType<string | null, string | null | undefined, string | null>;
   /** The guest holding the RSVP link this guest still answers on after leaving that holder's pair there. */
