@@ -108,7 +108,13 @@ each family with their children and menus, and exports to PDF or CSV.
 - The list shows 25 guests at a time: the bride, the groom and the godparents
   first, then everyone else. A button under the list shows them all at once.
 - Search plus filters by type, side, RSVP, menu, table, plus-one, children,
-  RSVP link state, phone and gift. CSV export of the list.
+  RSVP link state, phone and gift. A phone number is found however it is
+  written. CSV export of the list.
+- What is searched, filtered and sorted, on every list, is kept in the page's
+  address, so a reload, Back and a shared link show the same. What is typed in
+  the search box goes after the `#`, which browsers don't send to the server.
+- A guest whose answer changes stays in place, faded, until another filter is
+  picked; the message names them and offers Undo.
 - **PDF** export of the whole list from A to Z with everyone's table: the
   groom, the bride and the godparents first, in a small part of their own, then
   everyone else. Guests who declined are left out.
@@ -339,8 +345,9 @@ Separate lists for attire (bride, groom, shared), decor (flowers, lighting,
 tableware, furniture), entertainment (music, objects) and photo/video, each
 with the supplier's name, phone and email, price, payments, due date and notes.
 Tapping a phone number, an email or a website calls, writes or opens it, for
-venues, vendors and guests alike. The to-do list tracks tasks with
-deadlines; the dashboard shows what is overdue or coming up.
+venues, vendors and guests alike. The to-do list tracks tasks with deadlines, in
+three parts: still to do (by month), late and finished. The dashboard shows what
+is overdue or coming up.
 
 ### Calendar
 
