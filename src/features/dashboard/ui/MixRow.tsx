@@ -1,11 +1,19 @@
 import type { ReactNode } from "react";
 
-/** A line of a panel's list: what is counted on the left, the count on the right. */
-export function MixRow({ value, children }: { value: number; children: ReactNode }) {
-  return (
-    <div className="mix-row">
+import { PlannerLink } from "@/shared/ui/PlannerLink";
+
+/** A line of a panel's list: what is counted on the left, the count on the right. With `href` it leads to what is counted. */
+export function MixRow({ value, href, children }: { value: number; href?: string; children: ReactNode }) {
+  const row = (
+    <>
       <span>{children}</span>
       <strong>{value}</strong>
-    </div>
+    </>
+  );
+  if (!href) return <div className="mix-row">{row}</div>;
+  return (
+    <PlannerLink className="mix-row" href={href}>
+      {row}
+    </PlannerLink>
   );
 }

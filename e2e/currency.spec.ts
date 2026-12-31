@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ro, menuButton } from "./helpers";
+import { menuButton } from "./helpers";
 
 /** The switch is in the menu, which slides in on a phone. */
 async function pick(page: Page, currency: "RON" | "EUR") {

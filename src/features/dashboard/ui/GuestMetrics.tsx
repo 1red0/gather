@@ -12,10 +12,18 @@ export function GuestMetrics({ totals, tables }: { totals: GuestTotals; tables: 
   const { everyone, coming, notReplied, seated, needsTable } = totals;
   return (
     <div className="metric-grid">
-      <MetricCard art={0} icon="guests" label={t("Guests")} value={everyone.total} detail={describePeople(everyone)} />
+      <MetricCard
+        art={0}
+        icon="guests"
+        href="/guests"
+        label={t("Guests")}
+        value={everyone.total}
+        detail={describePeople(everyone)}
+      />
       <MetricCard
         art={1}
         icon="check"
+        href="/guests?rsvp_status=yes"
         label={t("RSVP yes")}
         value={coming.total}
         detail={`${describePeople(coming)} · ${t("{n} awaiting a reply", { n: notReplied.total })}`}
@@ -24,6 +32,7 @@ export function GuestMetrics({ totals, tables }: { totals: GuestTotals; tables: 
       <MetricCard
         art={2}
         icon="furniture"
+        href="/seating"
         label={t("Seat capacity")}
         value={tables.reduce((sum, table) => sum + (table.capacity || 0), 0)}
         detail={tn(seatsFor(seated), "{n} seat assigned at tables", "{n} seats assigned at tables")}
@@ -32,6 +41,7 @@ export function GuestMetrics({ totals, tables }: { totals: GuestTotals; tables: 
       <MetricCard
         art={3}
         icon="seating"
+        href="/guests?rsvp_status=yes&table_id=unassigned"
         label={t("Needs a table")}
         value={needsTable.total}
         detail={needsTable.children ? describePeople(needsTable) : t("Confirmed guests without a valid table")}

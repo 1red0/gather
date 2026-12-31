@@ -6,4 +6,6 @@ Icons: guests, check (yes, paid), furniture (seats), seating (needs a table), cl
 
 In the looks "Frunze în formă de inimă", "Numere care cresc" and "Save the Date" a small drawing in the top right corner takes the tick's place (see Looks).
 
+On the dashboard the whole card is a link to what it counts (its label is the link, stretched over the card), such as the guests who said yes.
+
 Source: `src/shared/ui/MetricCard.tsx`.
