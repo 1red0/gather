@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 
 import type { Guest } from "@/shared/domain/records";
 import { useFocusInList } from "@/shared/hooks/useFocusPlace";
-import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { listAll } from "@/shared/client/api";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
@@ -98,7 +98,7 @@ function SendingLists({ guests, onMade }: { guests: Guest[]; onMade: () => void 
 const loadGuests = () => listAll("guests");
 
 export function InvitationSending() {
-  const { data: guests, error, reload } = useLoaded(loadGuests, t("Could not load this list."));
+  const { data: guests, error, reload } = useFreshLoaded(loadGuests, t("Could not load this list."));
   if (!guests) return <Loading error={error} onRetry={reload} />;
   return <SendingLists guests={guests} onMade={reload} />;
 }

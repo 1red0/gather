@@ -10,6 +10,7 @@ import { t } from "@/shared/i18n";
 import { useToast } from "@/shared/ui/Toast";
 
 import { useOnceBack } from "./useOnceBack";
+import { useOnReturn } from "./useOnReturn";
 
 export interface Loaded<T> {
   /** Null until it is here. What was loaded stays while it loads again. */
@@ -57,6 +58,13 @@ export function useLoaded<T>(source: string | (() => Promise<T>) | null, otherwi
     failure === null ? null : errorText(failure, otherwise, t("It loads by itself when the connection is back."));
 
   return { data, setData, error, reload, loads };
+}
+
+/** `useLoaded` for what others may change meanwhile: it loads again whenever the person comes back to the page. */
+export function useFreshLoaded<T>(...asked: Parameters<typeof useLoaded<T>>): Loaded<T> {
+  const loaded = useLoaded<T>(...asked);
+  useOnReturn(loaded.reload);
+  return loaded;
 }
 
 /** Says an error in a toast, for what the page also works without. */
