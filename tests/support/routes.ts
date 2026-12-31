@@ -92,6 +92,8 @@ const ADDRESSES = {
   tableGuests: "v1/tables/guests/[id]",
   tableOccupancy: "v1/tables/occupancy/[id]",
   tables: "v1/tables",
+  dayMoment: "v1/day-moments/[id]",
+  dayMoments: "v1/day-moments",
   task: "v1/tasks/[id]",
   tasks: "v1/tasks",
   manyTasks: "v1/tasks/many",

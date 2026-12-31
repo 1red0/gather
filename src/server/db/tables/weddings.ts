@@ -106,10 +106,24 @@ export interface TasksTable {
   title: string;
   /** ISO date (YYYY-MM-DD). */
   due_date: string | null;
+  /** HH:MM, when the day has an hour. */
+  due_time: string | null;
   /** Who takes care of it, as typed: "Ana, Mihai". */
   assignee: string | null;
   done: DbBoolean;
   notes: string | null;
+}
+
+/** Something that happens on the wedding day; the ceremonies and the party are in `event_details`. */
+export interface DayMomentsTable {
+  id: Generated<number>;
+  /** HH:MM; the small hours are the night after. */
+  time: string;
+  title: string;
+  place: string | null;
+  /** Who is in charge, as typed. */
+  assignee: string | null;
+  details: string | null;
 }
 
 export interface AuditLogTable {

@@ -146,7 +146,7 @@ const DrinksTotal = (props: EditorFieldProps) => (
   </>
 );
 
-/** Who does a task: typed, or tapped among the names that are likely. */
+/** Who does something: typed, or tapped among the names that are likely. */
 const Assignee = (props: EditorFieldProps) => (
   <div className="form-field is-wide">
     <PlainField {...props} />

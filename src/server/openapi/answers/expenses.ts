@@ -18,8 +18,8 @@ import {
   VENUE_TYPES,
 } from "../../../shared/domain/enums";
 import type * as Db from "../../db/tables/expenses";
-import type { TasksTable } from "../../db/tables/weddings";
-import { changeId, count, day, id, millis, number, text } from "./fields";
+import type { DayMomentsTable, TasksTable } from "../../db/tables/weddings";
+import { changeId, count, day, id, millis, number, text, time } from "./fields";
 import { guest } from "./guests";
 import { table } from "./seating";
 import { bytes } from "./weddings";
@@ -153,10 +153,20 @@ export const task = z.strictObject({
   id,
   title: z.string(),
   due_date: day.nullable(),
+  due_time: time,
   assignee: text,
   done: z.boolean(),
   notes: text,
 }) satisfies z.ZodType<Selectable<TasksTable>>;
+
+export const dayMoment = z.strictObject({
+  id,
+  time: z.string().describe("HH:MM. The hours before 05:00 are the night after the wedding day."),
+  title: z.string(),
+  place: text,
+  assignee: text,
+  details: text,
+}) satisfies z.ZodType<Selectable<DayMomentsTable>>;
 
 export const addedTasks = z.strictObject({ added: z.int(), change_id: changeId });
 

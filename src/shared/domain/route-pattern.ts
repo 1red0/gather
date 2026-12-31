@@ -33,6 +33,8 @@ const FIXED = new Set([
   "contact",
   "content",
   "dashboard",
+  "day",
+  "day-moments",
   "decorations",
   "definition",
   "demo",

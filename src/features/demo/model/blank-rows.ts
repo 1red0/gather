@@ -17,6 +17,7 @@ export type DemoTable =
   | "photo_videos"
   | "other_expenses"
   | "tasks"
+  | "day_moments"
   | "event_details"
   | "room_plan"
   | "room_features";
@@ -127,7 +128,8 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
     team_menus_vegetarian: null,
   },
   other_expenses: { ...PURCHASE, name: "", category: "other", description: null, link: null, price: null },
-  tasks: { title: "", due_date: null, assignee: null, done: false, notes: null },
+  day_moments: { time: "", title: "", place: null, assignee: null, details: null },
+  tasks: { title: "", due_date: null, due_time: null, assignee: null, done: false, notes: null },
   event_details: {},
   room_plan: { width: 20, length: 14 },
   room_features: { kind: "other", label: null, x: 0, y: 0, width: 2, length: 2, rotation: 0 },

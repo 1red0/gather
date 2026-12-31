@@ -22,6 +22,8 @@ export function rulesOf(subject: Subject, form: FormState, money: GiftMoney): Fo
     guests: () => guestRules(subject, form, money),
     tables: () => tableRules(subject, form.values),
     venues: () => venueRules(form.values),
+    // An hour says nothing without its day.
+    tasks: () => ({ hidden: form.values.due_date ? [] : ["due_time"] }),
     decorations: () => decorRules(withAmounts(subject.config.fields, form.values)),
   };
   const { key } = subject.config;

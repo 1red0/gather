@@ -199,7 +199,7 @@ export function DueCell({ record }: { record: Pick<Task, "due_date"> & Partial<T
   const overdue = !record.done && daysUntil(record.due_date) < 0;
   return (
     <span className="due-cell">
-      {formatDate(record.due_date)}
+      {[formatDate(record.due_date), record.due_time].filter(Boolean).join(", ")}
       {!record.done && <small className={overdue ? "is-overdue" : undefined}>{dueLabel(record.due_date)}</small>}
     </span>
   );
