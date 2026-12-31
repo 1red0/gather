@@ -52,6 +52,15 @@
   background: var(--surface);
   font-weight: 600;
 }
+.room-undo {
+  display: inline-flex;
+  gap: 6px;
+}
+.room-toolbar button[aria-disabled="true"],
+.room-toolbar button[aria-disabled="true"] .nav-icon {
+  color: var(--faint);
+  cursor: default;
+}
 .room-zoom {
   display: inline-flex;
   align-items: center;

@@ -5,9 +5,24 @@
   gap: 18px;
   align-items: start;
 }
+/* The title keeps its line; the buttons go on two when the screen is narrow. */
+.seating-page .page-heading > :first-child {
+  min-width: min(100%, 21rem);
+}
 .seating-actions {
-  flex-wrap: nowrap;
-  flex-shrink: 0;
+  justify-content: flex-end;
+}
+
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.two-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 14px;
 }
 
 .seating-tabs {
@@ -174,11 +189,6 @@
   }
   .seat-action-controls:has(.button-secondary) {
     grid-template-columns: 1fr 1fr;
-  }
-}
-@media (max-width: 640px) {
-  .seating-actions {
-    flex-wrap: wrap;
   }
 }
 @media (max-width: 860px) {
