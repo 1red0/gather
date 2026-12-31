@@ -59,3 +59,7 @@ export const historyEntry = z.strictObject({
   after: snapshots,
   undone_at: millis.nullable(),
 }) satisfies z.ZodType<Omit<HistoryEntry, "before" | "after">>;
+
+export const undoneEntry = historyEntry.extend({
+  redo_id: changeId.describe("The history entry of this undo; undo it to bring the change back."),
+});

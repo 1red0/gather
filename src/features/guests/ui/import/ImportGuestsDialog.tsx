@@ -3,6 +3,7 @@
 import { useRef, type SubmitEvent } from "react";
 
 import { DiscardQuestion } from "@/features/records/ui/editor/EditorActions";
+import type { Guest } from "@/shared/domain/records";
 import { useModalDialog } from "@/shared/hooks/useModalDialog";
 import { t, tn } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
@@ -34,9 +35,18 @@ function Actions({ list, onCancel }: { list: GuestImport; onCancel: () => void }
 }
 
 /** Adds many guests at once, from a pasted list or a CSV file, after showing how it was understood. */
-export function ImportGuestsDialog({ onImported, onClose }: { onImported: OnImported; onClose: () => void }) {
+export function ImportGuestsDialog({
+  guests,
+  onImported,
+  onClose,
+}: {
+  /** Those on the list already. */
+  guests: Guest[];
+  onImported: OnImported;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
-  const list = useGuestImport(onImported);
+  const list = useGuestImport(guests, onImported);
   const { close, dismiss, dialogProps, askedToDiscard, keepEditing } = useModalDialog(
     ref,
     () => list.text.trim() !== "",

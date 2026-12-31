@@ -95,6 +95,10 @@ each family with their children and menus, and exports to PDF or CSV.
   the columns, phones, plus-ones and children, shows everyone before adding them,
   and leaves out who is on the list already until you tick them. What it doesn't
   understand goes to the guest's notes. The whole list is one change, with one undo.
+- **Changing several**: "Pick guests" puts a box before each name. Set the
+  answer, side, type, table or a ceremony of everyone picked, or delete them.
+  Plus-ones follow, except when deleting. It is one change, with one undo; the
+  table takes all of them or nobody. The couple and godparents are changed one by one.
 - **Children** are not on the guest list but each takes a seat at their
   parents' table and counts in every total. Each child has a menu (children's,
   standard or vegetarian). A guest and their plus-one bring at most 10 together;
@@ -182,9 +186,11 @@ who has a link and who replied online.
 - The **Event** page sets the date and time of the party at the restaurant and,
   optionally, of the religious ceremony at the church and the civil ceremony at
   City Hall. Everyone goes to the restaurant; for each ceremony you tick which
-  guests are invited. A ceremony can also be held at a restaurant, the party's or
-  another one. Plus-ones follow their guest, and the couple and
-  godparents are at both ceremonies. A preview shows what guests see.
+  guests are invited, one by one or everyone shown (all, a side, family or
+  friends) at once. When everyone is ticked, a new guest starts ticked too.
+  A ceremony can also be held at a restaurant, the party's or another one.
+  Plus-ones follow their guest, and the couple and godparents are at both
+  ceremonies. A preview shows what guests see.
 - A new date for the party asks what goes along with it: ceremonies on a day of
   their own, due dates still ahead, and asking the guests again. It is one change,
   with one Undo, and the RSVP links say what the date was until each guest answers.
@@ -199,7 +205,10 @@ wedding party table, which you can change or delete; adding or editing the coupl
 or a godparent makes it again if it is missing. The wedding party table is
 always listed first and the parents table second, whenever they were added.
 Each table has a number: the wedding party table is always table 1, and the
-others get the lowest free number or one you choose (no two tables share one). On the seating plan
+others get the lowest free number or one you choose (no two tables share one).
+"Several tables" adds up to 50 that are all alike in one go ("12 tables of 10"),
+and one Undo takes them back. The room can be drawn before there is any table or
+guest: its size, the dance floor, the stage and the doors. On the seating plan
 you drag guests onto tables, or tap a guest and then a table on a phone.
 The search finds guests who have a table too and shows it on the plan; a guest's
 table in the guest list opens it as well. In a table's panel on the plan you seat
@@ -219,6 +228,9 @@ from their seats (round by default, the wedding party at a long table facing
 the room). It moves like a map: drag the empty floor to look around, zoom with two
 fingers or with Ctrl and the mouse wheel, and give it the whole screen with one
 button (a phone turned on its side does so by itself). It opens where you left it.
+The arrows over the plan (or Ctrl+Z and Ctrl+Y) take back what you changed on the
+page since you opened it, one step at a time, and do it again; Escape puts back
+what you are dragging.
 Drag tables to move them (on a phone, hold one until it lifts), or use the keyboard: the arrows go from table to table, Space
 picks one up and puts it down. Turn long tables,
 switch a table between round and long, and drop guests from the list onto a
@@ -364,9 +376,10 @@ The open wedding's name is at the top of the menu and leads to the Weddings page
 which lists the ones you made ("My events") and the ones you were added to
 ("Shared with me"), each as a card with its colours, its day and how far away it
 is. The less used actions (rename, leave, delete) are in the card's ⋯ menu. Anyone can make a new wedding there, view-only members
-included; they become its admin. Opening another wedding does so in every tab of
-the browser: a tab that still shows the one before is refused until it is
-reloaded, so nothing lands in the wrong plan. After signing in, someone in several
+included; they become its admin. Each tab of the browser keeps
+its own wedding, also when it is reloaded, so two can be open side by side; a new
+tab shows the one opened last. With several weddings, the tab's title says whose it is.
+Someone taken out of a wedding while it is open is told so, over the page they were on. After signing in, someone in several
 weddings chooses which to open.
 
 An account can own up to 3 weddings, unless the [master account](#master-account) says
@@ -812,7 +825,7 @@ To a member whose `budget` is `none`, every answer comes without its amounts (nu
 `PUT /api/auth/email` (`email`) changes your own; 409 when another account has it or
 Google is linked. `PUT /api/auth/username` (`username`) changes your own; 409 when it is taken. `GET /api/auth/account` lists the `weddings` that are yours to delete (`can_stay`: whether another admin could keep it) and
 `DELETE /api/auth/account` (`current_password`, and in `delete_weddings` the ids to delete, those that can't stay included) deletes your account. Every other endpoint is about the open wedding. A request may name the one it is
-meant for in an `X-Wedding: <id>` header: it gets 409 when another is open. `PUT /api/auth/password`
+meant for in an `X-Wedding: <id>` header (without it, it is the one opened last); it gets 403 when the account can't open that one. `PUT /api/auth/password`
 (`{ "current_password", "new_password" }`) changes your own password and signs
 your other devices out. After signing in with a temporary password, login and
 `me` answer with `must_change_password: true` and everything else answers 403
@@ -826,7 +839,7 @@ otherwise. Errors look like
 | Resource | Endpoints |
 | --- | --- |
 | Guests | `GET/POST /guests`, `GET/PATCH/DELETE /guests/{id}` (deletes the plus-one too, unless `?keep_plus_one=true` separates them first), `PATCH/DELETE /guests/{id}/partner`, `PATCH /guests/{id}/rsvp` (`status`, and `keep_message`: false deletes the message the guest left with the old answer), `GET /guests/by-name/{text}`, `/by-exact-name/{name}`, `/by-type/{type}`, `/by-side/{side}`, `/by-menu-type/{menu}` |
-| Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
+| Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `POST /tables/several` (`count` 1-50, `capacity`; one change), `/tables/occupancy/{id}`, `/tables/guests/{id}` |
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left; `unplaced` and `room` are only written where nothing is saved yet; answers with every table named, as it stands now, and the saved `room`), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Each takes `booking_status` (`asked`, `offer`, `booked` or `declined`; `booked` when left out): only `booked` counts in the budget; and `vendor_name`, `contact_phone` and `contact_email` for the supplier. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it) and `planned_payments`: `[{ due_on, amount, note? }]`, the instalments still to pay, in the item's currency (`due_date` is for what they don't cover). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. Other expenses also take `link` (http or https), and need a `name` in the category `other`. |
@@ -844,10 +857,11 @@ otherwise. Errors look like
 | App material | `GET /material`, `PUT /material` (`material`: `smooth` \| `watercolour`). `PUT` also returns `change_id`, as above. |
 | Total budget | `GET /budget`, `PUT /budget` (`amount`: more than 0, or null for no budget; `currency`: `RON` \| `EUR`). `PUT` also returns `change_id`, as above. |
 | Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
+| Several guests | `PATCH /guests/picked` (`guest_ids`, `change`: one of `rsvp_status`, `guest_type`, `guest_side`, `table_id`, `attends_church`, `attends_city_hall`) changes them and their plus-ones as one entry in the history, all or none; `DELETE` with `guest_ids` deletes them for good. |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
-| History | `GET /history` (newest first; `q` for a name, `actor`, `about`: `guests` \| `answers` \| `tables` \| `money` \| `tasks` \| `event`, `guest` for one guest's id), `GET /history/people` (who made changes), `POST /history/{id}/undo`. Deleted guests are erased from it. |
+| History | `GET /history` (newest first; `q` for a name, `actor`, `about`: `guests` \| `answers` \| `tables` \| `money` \| `tasks` \| `event`, `guest` for one guest's id), `GET /history/people` (who made changes), `POST /history/{id}/undo` (its `redo_id`, undone the same way, brings the change back). Deleted guests are erased from it. |
 | Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `name?` for who it is for, `receipts?`, `budget?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `from` (the username of who made it), `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
 | RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV; `?lang=ro` writes it in Romanian, with `;` between cells and a decimal comma, as a Romanian Excel opens it). The PDFs are built in the browser. |

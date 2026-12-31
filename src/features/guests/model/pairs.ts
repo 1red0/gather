@@ -59,3 +59,9 @@ export function pairingCandidates(guest: Guest, guests: Guest[]): Guest[] {
     return isCouple(guest.guest_type) ? other.guest_type === opposite : !isCouple(other.guest_type);
   });
 }
+
+/** Whether all the guests who are ticked one by one come to a ceremony too: then a new one most likely does as well. */
+export function everyoneComes(guests: Guest[], field: "attends_church" | "attends_city_hall"): boolean {
+  const others = guests.filter(({ guest_type }) => !isSpecialGuest(guest_type));
+  return others.length > 0 && others.every((guest) => guest[field]);
+}
