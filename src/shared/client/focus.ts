@@ -24,9 +24,9 @@ export interface Place {
   within: number;
 }
 
-/** A table's rows, in however many bodies they are drawn; the parts of any other list. */
+/** A table's rows but for its headings, in however many bodies they are drawn; the parts of any other list. */
 const rowsOf = (list: Element): Element[] =>
-  list instanceof HTMLTableElement ? [...list.tBodies].flatMap((body) => [...body.children]) : [...list.children];
+  list instanceof HTMLTableElement ? [...list.querySelectorAll("tbody > tr:not(.row-heading)")] : [...list.children];
 
 export function placeIn(list: Element, control: Element): Place | null {
   const rows = rowsOf(list);
