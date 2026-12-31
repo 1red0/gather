@@ -6,6 +6,8 @@ import { expectDownload, expectNoHorizontalScroll, ro, showPlan, showRoomTools, 
  * Drags a table on the room plan a little: a new one starts with a free aisle
  * around it (0.9 m), and on a phone 10 px is already over half a metre. Any
  * further and it can land under another test's table, where a tap can't reach it.
+ * Mostly down: a new one may stand by the left wall, and less than 6 px down it
+ * would catch on its own row again.
  */
 async function dragALittle(page: Page, table: Locator) {
   // Clear of the bars at the top and bottom of a phone.
@@ -14,7 +16,7 @@ async function dragALittle(page: Page, table: Locator) {
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  for (let step = 1; step <= 5; step++) await page.mouse.move(start.x - step * 1.6, start.y + step * 1.2);
+  for (let step = 1; step <= 5; step++) await page.mouse.move(start.x - step * 1.2, start.y + step * 1.6);
   await page.mouse.up();
 }
 
@@ -66,9 +68,15 @@ test("room plan: a table is dragged to a new spot, a room item is added and labe
     )
     .toBe(true);
 
+  // On a phone the panel lies over the page's buttons.
+  await page
+    .getByRole("region", { name: label })
+    .getByRole("button", { name: ro("Close") })
+    .click();
   await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
 
   // Removed again, from its panel.
+  await plan.getByRole("button", { name: new RegExp(label) }).click();
   await page
     .getByRole("region", { name: label })
     .getByRole("button", { name: new RegExp(`^${ro("Delete")}: `) })

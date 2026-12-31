@@ -1,7 +1,8 @@
 /** The name search behind the plus-one picker. */
 import { describe, expect, it } from "vitest";
 
-import { foldText, searchGuests } from "@/features/guests/model/guest-search";
+import { foldText } from "@/shared/domain/search";
+import { searchGuests } from "@/features/guests/model/guest-search";
 import { takenGuests } from "@/features/guests/model/pairs";
 import type { Guest } from "@/shared/domain/records";
 

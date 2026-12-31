@@ -19,7 +19,7 @@ import {
 } from "../../../shared/domain/enums";
 import type * as Db from "../../db/tables/expenses";
 import type { TasksTable } from "../../db/tables/weddings";
-import { count, day, id, millis, number, text } from "./fields";
+import { changeId, count, day, id, millis, number, text } from "./fields";
 import { guest } from "./guests";
 import { table } from "./seating";
 import { bytes } from "./weddings";
@@ -157,6 +157,8 @@ export const task = z.strictObject({
   done: z.boolean(),
   notes: text,
 }) satisfies z.ZodType<Selectable<TasksTable>>;
+
+export const addedTasks = z.strictObject({ added: z.int(), change_id: changeId });
 
 export const overview = z.strictObject({
   guests: z.array(guest),

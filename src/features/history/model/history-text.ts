@@ -115,6 +115,9 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
       }),
   ],
   [/^Changed the guests' invitation$/, () => t("Changed the guests' invitation")],
+  [/^Hid the first steps$/, () => t("Hid the first steps")],
+  [/^Showed the first steps$/, () => t("Showed the first steps")],
+  [/^Added (\d+) tasks?$/, (m) => tn(Number(m[1]), "Added {n} task", "Added {n} tasks")],
   [/^Changed the phone for guests' questions$/, () => t("Changed the phone for guests' questions")],
   [/^Removed the wedding budget$/, () => t("Removed the wedding budget")],
   [
