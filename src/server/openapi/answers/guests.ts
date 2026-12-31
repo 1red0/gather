@@ -52,6 +52,11 @@ export const guest = z.strictObject({
   ),
 }) satisfies z.ZodType<Guest>;
 
+export const changedGuests = z.strictObject({
+  changed: z.int().describe("How many people it was about, plus-ones included."),
+  change_id: changeId,
+});
+
 export const importedGuests = z.strictObject({
   added: z.int().describe("How many people joined the list, plus-ones included."),
   change_id: changeId,

@@ -102,6 +102,8 @@ export const privacy = {
     "cookie-uri pentru conectarea cu Google, cel mult 30 de minute (gather_google_trip, gather_google_new, gather_google_confirmed);",
   "the language, the light or dark theme, the currency, the wedding's colours and the app's look, for a year (gather.lang, gather.theme, gather.currency, gather.palette, gather.look);":
     "limba, tema deschisă sau închisă, moneda, culorile nunții și decorul aplicației, un an (gather.lang, gather.theme, gather.currency, gather.palette, gather.look);",
+  "in each tab, the number of the wedding it shows, until you close the tab;":
+    "în fiecare filă, numărul nunții pe care o arată, până închizi fila;",
   "how you last viewed the tables, until you clear it (gather.tablesView), and the invitation you are joining, until you close the tab (gather.joining).":
     "cum ai văzut ultima dată mesele, până ștergi datele din browser (gather.tablesView), și invitația pe care o accepți, până închizi fila (gather.joining).",
   "once you have signed in, a small program that says so when there is no internet, until you clear the browser's data. It keeps nothing about you or the wedding.":
