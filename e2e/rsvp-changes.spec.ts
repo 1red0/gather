@@ -133,3 +133,19 @@ test("Back goes from the form to the invitation, and the answers wait there", as
   await expect(message(page)).toHaveValue("Venim!");
   await page.context().close();
 });
+
+test("a guest is told that the date changed", async ({ request, browser }, testInfo) => {
+  const guest = await addGuest(request, uniqueName(testInfo, "Sorin"));
+  const link = await rsvpLink(request, guest.id);
+  const page = await guestPage(browser, testInfo);
+  // The wedding is shared with other tests, so its own date isn't changed.
+  await page.route("**/api/rsvp/*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), previous_date: "2027-01-02" } });
+  });
+  await page.goto(link);
+  await expect(page.getByText(ro("The date has changed."))).toBeVisible();
+  await expect(page.getByText(/nu sâmbătă, 2 ianuarie 2027/)).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await page.context().close();
+});

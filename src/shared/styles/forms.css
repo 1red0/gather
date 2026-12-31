@@ -138,7 +138,7 @@
   flex-direction: row;
   align-items: center;
   gap: 10px;
-  padding: 0 12px;
+  padding: 6px 12px;
   border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -146,6 +146,7 @@
 }
 .checkbox-field input {
   width: 18px;
+  flex-shrink: 0;
   height: 18px;
   margin: 0;
   accent-color: var(--forest-ink);

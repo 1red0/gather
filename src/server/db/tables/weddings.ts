@@ -93,6 +93,10 @@ export interface EventDetailsTable {
   budget_amount: ColumnType<number | null, number | null | undefined, number | null>;
   /** What it was typed in; null without a budget. */
   budget_currency: ColumnType<Currency | null, Currency | null | undefined, Currency | null>;
+  /** The date guests knew before it was changed; null when it wasn't, or nobody had a link yet. */
+  previous_date: ColumnType<string | null, string | null | undefined, string | null>;
+  /** When it was changed: whoever answered later has seen the new one. */
+  date_changed_at: ColumnType<number | string | null, number | null | undefined, number | null>;
 }
 
 export interface TasksTable {
