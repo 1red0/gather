@@ -105,12 +105,12 @@
   }
 }
 /* At the top while the bottom is taken: by the guest being seated, or by the room plan's panel on a phone. */
-body:has(.seat-action-bar) .toast {
+body:has(:is(.seat-action-bar, .picked-bar)) .toast {
   top: calc(24px + env(safe-area-inset-top));
   bottom: auto;
 }
 @media (max-width: 860px) {
-  body:has(:is(.seat-action-bar, .next-guests, .room-panel)) .toast {
+  body:has(:is(.seat-action-bar, .picked-bar, .next-guests, .room-panel)) .toast {
     top: calc(10px + env(safe-area-inset-top));
     bottom: auto;
   }

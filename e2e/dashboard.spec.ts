@@ -1,6 +1,6 @@
 /** The dashboard's top, its counts and where they lead, and its children report. */
 import { expect, test } from "@playwright/test";
-import { addGuest, expectDownload, expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
+import { addGuest, expectDownload, expectNoHorizontalScroll, openDialog, ro, searchFor, uniqueName } from "./helpers";
 import { daysFromNow, MOCK_COUPLE, MOCK_VENUES } from "./mock-data";
 
 test("dashboard: counts everyone and exports the children report", async ({ page, request }, testInfo) => {
@@ -36,9 +36,10 @@ test("dashboard: opens with the couple and the days left, and a number leads to 
 
   await page.getByRole("link", { name: new RegExp(`^${ro("Awaiting reply")}`) }).click();
   await expect(page).toHaveURL(/\/guests\?rsvp_status=pending$/);
-  await page.getByRole("searchbox").fill("Test");
+  await searchFor(page, waiting);
   await expect(page.getByText(waiting)).toBeVisible();
-  await expect(page.getByText(coming)).toHaveCount(0);
+  await searchFor(page, coming);
+  await expect(page.getByText(ro("No matches found"))).toBeVisible();
 });
 
 test("dashboard: something coming up opens right there", async ({ page, request }, testInfo) => {

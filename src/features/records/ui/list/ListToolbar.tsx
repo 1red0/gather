@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import type { ShownGuest } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
@@ -43,10 +43,13 @@ export function ListToolbar({
   config,
   view,
   records,
+  children,
 }: {
   config: ResourceConfig;
   view: ListView;
   records: ShownGuest[];
+  /** What else can be done to the list. */
+  children?: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const { choice, change, filters, activeFilters } = view;
@@ -67,10 +70,11 @@ export function ListToolbar({
             {t("Clear filters")}
           </button>
         )}
+        {children}
         <span className="record-count" aria-live="polite">
           {config.key === "guests"
-            ? tn(view.total, "{n} guest", "{n} guests")
-            : tn(view.total, "{n} record", "{n} records")}
+            ? tn(view.fitting, "{n} guest", "{n} guests")
+            : tn(view.fitting, "{n} record", "{n} records")}
         </span>
       </div>
       {filters.length > 0 && open && <FilterPanel view={view} records={records} />}

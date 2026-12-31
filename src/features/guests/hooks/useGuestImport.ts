@@ -13,6 +13,7 @@ import { rowsOf } from "../model/import/cells";
 import { columnsOf, type Columns } from "../model/import/columns";
 import { peopleIn, previewOf } from "../model/import/preview";
 import { readGuests, type Defaults } from "../model/import/read-list";
+import { everyoneComes } from "../model/pairs";
 import type { ColumnKind } from "../model/import/words";
 
 /** Says how it went; the entry of the history that takes it back, or null when it isn't known. */
@@ -40,7 +41,7 @@ const tooMany = () =>
   t("At most {most} lines can be added at once. Untick some, and add them after.", { most: MOST_IMPORTED });
 
 /** A pasted list of guests: read, looked over, then added at once. */
-export function useGuestImport(onImported: OnImported) {
+export function useGuestImport(guests: Guest[], onImported: OnImported) {
   const action = useAction();
   const [saveId] = useState(() => crypto.randomUUID());
   const [text, setText] = useState("");
@@ -48,6 +49,8 @@ export function useGuestImport(onImported: OnImported) {
     guest_type: "friend",
     guest_side: "both",
     menu_type: "standard",
+    attends_church: everyoneComes(guests, "attends_church"),
+    attends_city_hall: everyoneComes(guests, "attends_city_hall"),
   });
   const [columns, setColumns] = useState(NO_COLUMNS);
   /** The guests on the list already; null until the pasted ones are looked over. */
@@ -95,8 +98,12 @@ export function useGuestImport(onImported: OnImported) {
     add: () =>
       action.run(async () => {
         if (ticked.length > MOST_IMPORTED) return action.setError(tooMany());
-        const guests = ticked.map(({ guest }) => guest);
-        onImported(...(await send(guests, saveId)));
+        onImported(
+          ...(await send(
+            ticked.map(({ guest }) => guest),
+            saveId,
+          )),
+        );
       }, t("Could not save these details.")),
   };
 }
