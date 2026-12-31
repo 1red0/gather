@@ -25,7 +25,7 @@ import {
   saveInvitation,
 } from "./settings";
 import { get, readableHistory, undo, type DemoStore, type Values } from "./store";
-import { allTables, deleteTable, saveTable } from "./tables";
+import { addTables, allTables, deleteTable, saveTable } from "./tables";
 
 /** The address without /api/v1, split: /guests/12/partner is list "guests", key "12", part "partner". */
 interface Request {
@@ -116,12 +116,18 @@ function answerList(store: DemoStore, list: DemoList, { method, list: name, key,
 const answerChoice: Answer = (store, { method, list, body }) =>
   method === "GET" ? choice(store, list) : saveChoice(store, list, body);
 
+/** Many added in one go. */
+const AT_ONCE: Partial<Record<string, Answer>> = {
+  "guests/import": (store, { body }) => importGuests(store, body),
+  "tasks/many": (store, { body }) => addTasks(store, body),
+  "tables/several": (store, { body }) => addTables(store, body),
+};
+
 function answerFor({ method, list, key, part }: Request): Answer | undefined {
   const page = `${method} ${list}`;
   if (page in PAGES) return PAGES[page];
   if (list in CHOICES) return answerChoice;
-  if (key === "many") return (store, { body }) => addTasks(store, body);
-  if (`${list}/${key}` === "guests/import") return (store, { body }) => importGuests(store, body);
+  if (`${list}/${key}` in AT_ONCE) return AT_ONCE[`${list}/${key}`];
   if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
   const plain = listNamed(list);
   return plain && ((store, request) => answerList(store, plain, request));
