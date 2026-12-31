@@ -44,6 +44,7 @@ const ADDRESSES = {
   ceremonyGuests: "v1/event/ceremony-guests",
   definition: "v1/definition",
   event: "v1/event",
+  eventMove: "v1/event/move",
   exchangeRate: "v1/exchange-rate",
   exportChildren: "v1/export/children",
   exportGuests: "v1/export/guests",

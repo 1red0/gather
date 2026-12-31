@@ -84,6 +84,8 @@ export const rsvp = {
   "You have already answered; you can change it here.": "Ați răspuns deja; puteți schimba răspunsul aici.",
   "Will you celebrate with us?": "Veniți la nunta noastră?",
   "Your answer": "Răspunsul vostru",
+  "The date has changed.": "Data s-a schimbat.",
+  "The wedding is now on {now}, not on {before}.": "Nunta este acum {now}, nu {before}.",
   "Yes, we'll be there": "Da, venim",
   "Yes, I'll be there": "Da, vin",
   "Sorry, we can't make it": "Ne pare rău, nu putem veni",

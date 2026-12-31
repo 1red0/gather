@@ -1,4 +1,5 @@
 import type { EventDetails, InvitationPlace } from "@/shared/client/event-details";
+import { inDayOrder, isAfter } from "@/shared/domain/day-order";
 import type { Venue } from "@/shared/domain/records";
 
 interface Ceremony {
@@ -71,18 +72,24 @@ export const chosenVenue = ({ venue_id }: SlotForm, venues: Venue[]): Venue | un
 export const venuesFor = (slot: Slot, { venue_id }: SlotForm, venues: Venue[]): Venue[] =>
   venues.filter((venue) => venue.venue_type === slot || String(venue.id) === venue_id);
 
+/** Whether a ceremony, as typed, is only after the party: often a mistake, sometimes meant. */
+export const isAfterParty = (slot: Slot, form: EventForm): boolean =>
+  isAfter({ date: form[slot].date || form.restaurant.date, time: form[slot].time }, form.restaurant);
+
 /** What a guest invited to everything will see once saved, in the order of the day. */
 export const invitationPreview = (form: EventForm, venues: Venue[]): InvitationPlace[] =>
-  (["city_hall", "church", "restaurant"] as const)
-    .filter((slot) => slot === "restaurant" || Object.values(form[slot]).some(Boolean))
-    .map((slot) => {
-      const venue = chosenVenue(form[slot], venues);
-      return {
-        kind: slot,
-        date: form[slot].date || form.restaurant.date || null,
-        time: form[slot].time || null,
-        location_name: venue?.name ?? null,
-        location_address: venue?.address ?? null,
-        location_url: venue?.map_url ?? null,
-      };
-    });
+  inDayOrder(
+    (["city_hall", "church", "restaurant"] as const)
+      .filter((slot) => slot === "restaurant" || Object.values(form[slot]).some(Boolean))
+      .map((slot) => {
+        const venue = chosenVenue(form[slot], venues);
+        return {
+          kind: slot,
+          date: form[slot].date || form.restaurant.date || null,
+          time: form[slot].time || null,
+          location_name: venue?.name ?? null,
+          location_address: venue?.address ?? null,
+          location_url: venue?.map_url ?? null,
+        };
+      }),
+  );
