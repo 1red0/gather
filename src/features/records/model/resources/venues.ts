@@ -91,6 +91,7 @@ export const venues: ResourceConfig = {
       label: "Drinks pricing",
       kind: "select",
       choices: enumChoices.drinks_price_mode,
+      default: "fixed_per_person",
       required: true,
     },
     {

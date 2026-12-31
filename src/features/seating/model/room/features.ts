@@ -21,6 +21,8 @@ const FEATURE_SIZES: Partial<Record<string, Room>> = {
   photo_corner: { width: 3, length: 2 },
   entrance: { width: 2, length: 0.4 },
   wall: { width: 4, length: 0.2 },
+  round_pillar: { width: 0.5, length: 0.5 },
+  square_pillar: { width: 0.5, length: 0.5 },
 };
 
 /** The size a new item starts with, cut to the room. */
@@ -29,8 +31,17 @@ export function newFeatureSize(kind: string, room: Room): Room {
   return { width: Math.min(width, room.width), length: Math.min(length, room.length) };
 }
 
-/** Items drawn without a name on the plan and in the PDF (a wall is just a wall). */
-export const isUnlabelled = (kind: string) => kind === "wall";
+/** Whether it is as round as a circle: its length is its width. */
+export const isRound = ({ kind }: Pick<PlanFeature, "kind">): boolean => kind === "round_pillar";
+
+/** What another kind changes: something round is as long as it is wide. */
+export function ofKind(kind: string, { width, length }: Room): Partial<PlanFeature> {
+  const across = Math.min(width, length);
+  return { kind, ...(isRound({ kind }) && width !== length && { width: across, length: across }) };
+}
+
+/** Parts of the building, drawn without a name on the plan and in the PDF: a wall is just a wall. */
+export const isUnlabelled = (kind: string): boolean => ["wall", "round_pillar", "square_pillar"].includes(kind);
 
 export function featureName(feature: Pick<PlanFeature, "kind" | "label">): string {
   if (feature.label) return feature.label;
@@ -47,6 +58,8 @@ export function featureName(feature: Pick<PlanFeature, "kind" | "label">): strin
     photo_corner: t("Photo corner"),
     entrance: t("Entrance"),
     wall: t("Wall"),
+    round_pillar: t("Round pillar"),
+    square_pillar: t("Square pillar"),
     other: t("Other"),
   };
   return names[feature.kind] ?? feature.kind;

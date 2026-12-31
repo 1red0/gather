@@ -36,11 +36,18 @@ function outline({ center, width, depth, rotation }: TurnedBox): string {
   return `M ${corners.map(({ x, y }) => `${x} ${y}`).join(" L ")} Z`;
 }
 
+/** How something is coloured, its line in points. */
+interface Look {
+  fill: RGB;
+  stroke: RGB;
+  thickness: number;
+}
+
 export function drawTurnedBox(
   pdf: Pdf,
   { left, top, scale }: RoomView,
   box: TurnedBox,
-  { fill, stroke, thickness }: { fill: RGB; stroke: RGB; thickness: number },
+  { fill, stroke, thickness }: Look,
 ): void {
   pdf.page.drawSvgPath(outline(box), {
     x: left,
@@ -50,4 +57,15 @@ export function drawTurnedBox(
     borderColor: stroke,
     borderWidth: thickness / scale,
   });
+}
+
+/** A circle this wide, in metres. */
+export function drawDisc(
+  pdf: Pdf,
+  view: RoomView,
+  { center, width }: Pick<TurnedBox, "center" | "width">,
+  { fill, stroke, thickness }: Look,
+): void {
+  const size = (width / 2) * view.scale;
+  pdf.page.drawCircle({ ...onPage(view, center), size, color: fill, borderColor: stroke, borderWidth: thickness });
 }

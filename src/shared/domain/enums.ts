@@ -151,6 +151,8 @@ export const ROOM_FEATURE_KINDS = [
   "photo_corner",
   "entrance",
   "wall",
+  "round_pillar",
+  "square_pillar",
   "other",
 ] as const;
 export type RoomFeatureKind = (typeof ROOM_FEATURE_KINDS)[number];

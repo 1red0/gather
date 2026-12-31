@@ -68,7 +68,7 @@ function onlyMatch(guests: Guest[], query: string): Guest | undefined {
 function useStopsSaving(unpicked: boolean) {
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    inputRef.current?.setCustomValidity(unpicked ? t("Pick a guest from the list to link them.") : "");
+    inputRef.current?.setCustomValidity(unpicked ? t("Pick a guest from the list.") : "");
   }, [unpicked]);
   return inputRef;
 }
@@ -77,7 +77,7 @@ interface Picker {
   guests: Guest[];
   value: string;
   onChange: (id: string) => void;
-  onAddNew: (name: string) => void;
+  onAddNew?: ((name: string) => void) | undefined;
 }
 
 /** What is typed, which guests match and what each key does, for the field that picks a guest by name. */
@@ -111,9 +111,9 @@ export function useGuestCombobox({ guests, value, onChange, onAddNew }: Picker, 
     if (only) pick(only);
   }
 
-  const addNew = () => onAddNew(query.trim());
+  const addNew = () => onAddNew?.(query.trim());
   /** Typed, and nobody free has such a name: it can be somebody new. */
-  const isNew = unpicked && matches.length === 0;
+  const isNew = !!onAddNew && unpicked && matches.length === 0;
 
   const move = (by: 1 | -1) => () => (open ? step(by) : setOpen(true));
   const clear = () => {

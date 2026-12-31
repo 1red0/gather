@@ -65,6 +65,8 @@ import * as dayPlan from "./2027_01_07_day_plan";
 import * as vendorContacts from "./2027_01_06_vendor_contacts";
 import * as questionsPhone from "./2027_01_08_questions_phone";
 import * as calendarLinks from "./2027_01_09_calendar_links";
+import * as giftsInEuros from "./2027_01_07_gifts_in_euros";
+import * as weddingOffers from "./2027_01_07_wedding_offers";
 import { ddlOf, type Ddl, type MigrationStep } from "./ddl";
 
 /**
@@ -139,6 +141,8 @@ const STEPS: Record<string, MigrationStep> = {
   "2027_01_06_vendor_contacts": vendorContacts,
   "2027_01_08_questions_phone": questionsPhone,
   "2027_01_09_calendar_links": calendarLinks,
+  "2027_01_07_gifts_in_euros": giftsInEuros,
+  "2027_01_07_wedding_offers": weddingOffers,
 };
 
 const migration = ({ up, down }: MigrationStep, ddl: Ddl): Migration => ({

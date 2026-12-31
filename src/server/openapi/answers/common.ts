@@ -51,6 +51,8 @@ const snapshots = z.array(
   }),
 );
 
+export const historyPeople = z.array(z.string().describe("A username, RSVP link or Master account."));
+
 export const historyEntry = z.strictObject({
   id,
   at: millis,

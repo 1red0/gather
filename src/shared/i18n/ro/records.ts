@@ -48,6 +48,7 @@ export const records = {
   "Has a phone number": "Are număr de telefon",
   "No phone number": "Fără număr de telefon",
   Gift: "Dar de nuntă",
+  "Gift in euros": "Dar de nuntă în euro",
   "With or without a gift": "Cu sau fără dar de nuntă",
   "Gift recorded": "Cu dar trecut",
   "No gift recorded": "Fără dar trecut",

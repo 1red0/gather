@@ -66,7 +66,7 @@ export type NewGuest = Pick<
   | "attends_church"
   | "attends_city_hall"
 > &
-  Partial<Pick<Guest, "gift_amount" | "children_menus" | "added_by_rsvp" | "notes">>;
+  Partial<Pick<Guest, "gift_amount" | "gift_amount_eur" | "children_menus" | "added_by_rsvp" | "notes">>;
 
 export async function insertGuest(db: Executor, values: NewGuest): Promise<Guest> {
   const row = await db

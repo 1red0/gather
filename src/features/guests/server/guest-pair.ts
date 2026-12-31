@@ -1,5 +1,6 @@
 import { refuse } from "@/shared/errors";
 import { isCoupleType, type RsvpStatus } from "@/shared/domain/enums";
+import { bothGifts, NO_GIFT } from "@/shared/domain/gifts";
 
 import type { Guest } from "./guest-model";
 
@@ -22,10 +23,6 @@ import type { Guest } from "./guest-model";
  *   while linked the plus-one has none. Once unlinked, each can have one.
  *   The bride and groom don't give gifts, so none can be recorded on them.
  */
-
-/** The gift of both, on the guest who brings the plus-one. */
-const giftsOf = (holder: Guest, plusOne: Guest) =>
-  plusOne.gift_amount === null ? holder.gift_amount : (holder.gift_amount ?? 0) + plusOne.gift_amount;
 
 type Answers = Pick<Guest, "rsvp_status" | "church_answer" | "city_hall_answer">;
 
@@ -89,7 +86,7 @@ export function asPair(
       ...ceremonies,
       plus_one: true,
       partner_id: partner.id,
-      gift_amount: giftsOf(guest, partner),
+      ...bothGifts(guest, partner),
     },
     {
       ...partner,
@@ -98,7 +95,7 @@ export function asPair(
       ...ceremonies,
       plus_one: false,
       partner_id: null,
-      gift_amount: null,
+      ...NO_GIFT,
     },
   ];
 }

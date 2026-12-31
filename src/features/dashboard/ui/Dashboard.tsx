@@ -6,7 +6,9 @@ import { calendarItems, kindsFor } from "@/features/calendar/model/calendar";
 import { CalendarEditor } from "@/features/calendar/ui/CalendarEditor";
 import { useBudgetFigures } from "@/features/expenses/hooks/useBudgetFigures";
 import { readyToPrice } from "@/features/expenses/model/item-money";
+import { countedRestaurant } from "@/features/expenses/model/venues";
 import { usePlannerData } from "@/features/records/hooks/usePlannerData";
+import { CapacityWarning } from "@/features/seating/ui/CapacityWarning";
 import type { WeddingDates } from "@/shared/client/event-details";
 import { FALLBACK_RATE } from "@/shared/domain/currency";
 import { isCoupleType } from "@/shared/domain/enums";
@@ -41,6 +43,7 @@ const hasCosts = ({ venues, attires, decorations, entertainments, ...data }: Pla
 function DashboardPanels({ data, event, reload }: { data: PlannerData; event: WeddingDates; reload: () => void }) {
   const { currency, exchangeRate, formatMoney, seesBudget } = usePlanner();
   const today = useToday();
+  const restaurant = countedRestaurant(data);
   const { guests, tables } = data;
   const { report, estimate, payments } = useBudgetFigures(data);
   const totals = guestTotals(guests, tables);
@@ -59,6 +62,7 @@ function DashboardPanels({ data, event, reload }: { data: PlannerData; event: We
       <WeddingHeader event={event} guests={guests} upcoming={upcoming} />
       <FirstSteps />
       {hasGuests && <GuestMetrics totals={totals} tables={tables} />}
+      {restaurant && <CapacityWarning venue={restaurant} guests={guests} withLink />}
       <ComingUp upcoming={upcoming} data={data} today={today} reload={reload} />
       {hasGuests && (
         <div className="insight-grid">

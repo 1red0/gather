@@ -37,6 +37,8 @@ export interface EventMembersTable {
   /** Whether they see the budget and the gifts. */
   budget: BudgetAccess;
   created_at: Millis;
+  /** When the wedding was offered to them, to own; null unless they still have to answer. */
+  offered_at: ColumnType<number | string | null, number | null | undefined, number | null>;
 }
 
 /** A link that makes whoever signs in through it first a member of a wedding. */

@@ -23,7 +23,7 @@ import { tracked, type WithChange } from "./room-changes";
 import { countSeated, type Executor, getTable, summarizeTables, tableLabel, type TableSummary } from "./table-summary";
 import { seatWeddingParty, weddingPartyGuests } from "./wedding-party";
 
-async function ensureSingleTableType(db: Executor, type: TableType, excludeId?: number): Promise<void> {
+export async function ensureSingleTableType(db: Executor, type: TableType, excludeId?: number): Promise<void> {
   if (!SINGLE_TABLE_TYPES.includes(type)) return;
   let query = db.selectFrom("tables").select("id").where("table_type", "=", type);
   if (excludeId !== undefined) query = query.where("id", "!=", excludeId);
@@ -34,14 +34,15 @@ async function ensureSingleTableType(db: Executor, type: TableType, excludeId?: 
 }
 
 /** The numbers of the other tables, and the one kept for the wedding party. */
-async function takenNumbers(db: Executor, current: TableRow | null): Promise<Set<number>> {
+export async function takenNumbers(db: Executor, current: TableRow | null): Promise<Set<number>> {
   let query = db.selectFrom("tables").select("table_number");
   if (current) query = query.where("id", "!=", current.id);
   const rows = await query.execute();
   return new Set([WEDDING_PARTY_TABLE_NUMBER, ...rows.map((row) => row.table_number)]);
 }
 
-function lowestFree(taken: ReadonlySet<number>): number {
+/** The lowest number a table that isn't the wedding party's can have. */
+export function lowestFree(taken: ReadonlySet<number>): number {
   let free = WEDDING_PARTY_TABLE_NUMBER + 1;
   while (taken.has(free)) free++;
   return free;
