@@ -14,8 +14,11 @@ import type { ChangeOption } from "../model/picked-choices";
 
 const NOBODY: ReadonlySet<number> = new Set();
 
-/** Several guests picked in the list, to change or delete at once. The couple and godparents are changed one by one. */
-export function useGuestPicks(guests: Guest[], reload: () => void) {
+/**
+ * Several guests picked in the list, to change or delete at once. The couple and godparents are changed one by one.
+ * `keep` holds the rows that change in their place.
+ */
+export function useGuestPicks(guests: Guest[], reload: () => void, keep: (ids: number[]) => void) {
   const showToast = useToast();
   const { busy, run } = useToastAction();
   const sayUndo = useUndoChange(reload);
@@ -50,6 +53,7 @@ export function useGuestPicks(guests: Guest[], reload: () => void) {
           "/api/v1/guests/picked",
           { method: "PATCH", body: { guest_ids, change } },
         );
+        keep(guest_ids);
         reload();
         sayUndo(tn(changed, "Changed: {what} ({n} guest)", "Changed: {what} ({n} guests)", { what: said }), change_id);
       }, t("Could not save these details.")),
