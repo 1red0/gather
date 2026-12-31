@@ -12,7 +12,7 @@ export const tasks: ResourceConfig = {
     updated: "Task updated.",
     deleted: "Task deleted.",
     empty: "No tasks yet",
-    emptyHint: "Add your first task to get things moving.",
+    emptyHint: "Add your first task, or start from the usual list.",
     details: "TASK DETAILS",
   },
   endpoint: "/api/v1/tasks",
