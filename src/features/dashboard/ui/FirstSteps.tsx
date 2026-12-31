@@ -55,7 +55,7 @@ export function FirstSteps() {
   }
   if (!data || data.hidden || steps.every((step) => data.done.includes(step))) return null;
   return (
-    <section className="insight-panel">
+    <section className="insight-panel" aria-label={t("First steps")}>
       <PanelHeading
         eyebrow={t("WHERE TO BEGIN")}
         icon="tasks"

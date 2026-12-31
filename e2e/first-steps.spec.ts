@@ -14,32 +14,32 @@ test("a new wedding: the first steps, the first guest and the usual tasks", asyn
   await own.goto("/dashboard");
 
   const steps = own.getByRole("region", { name: ro("First steps") });
-  const first = own.getByRole("list").filter({ hasText: ro("The wedding date") });
-  await expect(first.getByRole("listitem").filter({ hasText: ro("The wedding date") })).toContainText(ro("Done"));
+  await expect(steps.getByRole("listitem").filter({ hasText: ro("The wedding date") })).toContainText(ro("Done"));
   await expect(own.getByText(ro("RSVP summary"))).toHaveCount(0);
   await expectNoHorizontalScroll(own);
-  await expect(steps).toHaveCount(1);
 
   await own.getByRole("button", { name: ro("Add guest") }).click();
-  await own.getByRole("dialog").getByLabel(ro("Name"), { exact: true }).fill("Ioana Marin");
+  await own.getByRole("dialog").getByLabel(ro("Full name")).first().fill("Ioana Marin");
+  await own.getByRole("dialog").locator('select[name="guest_type"]').selectOption("friend");
+  await own.getByRole("dialog").locator('select[name="guest_side"]').selectOption("bride");
   await own
     .getByRole("dialog")
     .getByRole("button", { name: ro("Save"), exact: true })
     .click();
   await expect(own.getByRole("link", { name: ro("Tables & seating") }).last()).toBeVisible();
 
-  await first.getByRole("link", { name: ro("The to-dos") }).click();
+  await steps.getByRole("link", { name: ro("The to-dos") }).click();
   await own.getByRole("button", { name: ro("Add the usual list") }).click();
   const dialog = own.getByRole("dialog");
   await dialog.getByLabel(ro("Book the band or the DJ")).uncheck();
   await expectNoHorizontalScroll(own);
   await dialog.locator('button[type="submit"]').click();
-  await expect(own.getByText(ro("Order the rings"))).toBeVisible();
-  await expect(own.getByText(ro("Book the band or the DJ"))).toHaveCount(0);
+  await expect(own.getByRole("cell", { name: ro("Order the rings"), exact: true })).toBeVisible();
+  await expect(own.getByRole("cell", { name: ro("Book the band or the DJ") })).toHaveCount(0);
   await expect(own.getByRole("button", { name: ro("Add the usual list") })).toHaveCount(0);
 
   await own.goto("/dashboard");
   await own.getByRole("button", { name: ro("Hide"), exact: true }).click();
-  await expect(first).toHaveCount(0);
+  await expect(steps).toHaveCount(0);
   await context.close();
 });
