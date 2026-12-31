@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [4.0.1](https://github.com/1red0/gather/compare/v4.0.0...v4.0.1) (2026-12-31)
+
+
+### Bug fixes
+
+* show the payment window whole and count invitations as sent only once they were ([#495](https://github.com/1red0/gather/issues/495)) ([3021772](https://github.com/1red0/gather/commit/3021772d9b2c53fcee46b37c013fe5ed1734bd439d0971baea8208641974c9cb))
+
 ## [4.0.0](https://github.com/1red0/gather/compare/v3.6.0...v4.0.0) (2026-12-31)
 
 
