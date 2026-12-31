@@ -1,6 +1,6 @@
 /** Moving things on the room plan: with the keyboard, with a finger, and faster than the server answers. */
 import { expect, test, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
-import { ro, showTables, uniqueName } from "./helpers";
+import { ro, showPlan, uniqueName } from "./helpers";
 
 /** A table that stands at this spot, and how to read where it is saved. */
 async function placedTable(request: APIRequestContext, testInfo: TestInfo, spot: { x: number; y: number }) {
@@ -19,8 +19,7 @@ async function placedTable(request: APIRequestContext, testInfo: TestInfo, spot:
 
 async function openPlan(page: Page) {
   await page.goto("/seating");
-  await showTables(page);
-  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  await showPlan(page);
   const plan = page.getByRole("group", { name: ro("Room plan") });
   await expect(plan).toBeVisible();
   return { plan, onPlan: (name: string) => plan.getByRole("button", { name: new RegExp(`· ${name},`) }) };
@@ -88,14 +87,20 @@ test.describe("with a finger", () => {
     page,
     request,
     browserName,
+    isMobile,
   }, testInfo) => {
     test.skip(browserName !== "chromium", "Only Chromium can be sent real touches.");
-    const { name, saved } = await placedTable(request, testInfo, { x: 15, y: 10 });
+    // Not where the same test on the other screen puts its table.
+    const x = isMobile ? 12 : 15;
+    const { name, saved } = await placedTable(request, testInfo, { x, y: 10 });
     const { onPlan } = await openPlan(page);
     const table = onPlan(name);
-    await table.evaluate((element) => element.scrollIntoView({ block: "center" }));
-    const box = (await table.boundingBox())!;
-    const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    const middle = async () => {
+      await table.evaluate((element) => element.scrollIntoView({ block: "center", inline: "center" }));
+      const box = (await table.boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    let from = await middle();
     const touch = await page.context().newCDPSession(page);
     const send = (type: "touchStart" | "touchMove" | "touchEnd", points: Array<{ x: number; y: number }>) =>
       touch.send("Input.dispatchTouchEvent", { type, touchPoints: points });
@@ -107,19 +112,21 @@ test.describe("with a finger", () => {
     };
 
     await swipe(0);
-    expect(await saved()).toEqual({ x: 15, y: 10 });
-    await expect(table).toHaveAttribute("transform", "translate(15 10)");
+    expect(await saved()).toEqual({ x, y: 10 });
+    await expect(table).toHaveAttribute("transform", `translate(${x} 10)`);
 
+    // The finger moved the zoomed plan instead.
+    from = await middle();
     await swipe(400);
-    await expect.poll(async () => (await saved()).x).toBeGreaterThan(15);
+    await expect.poll(async () => (await saved()).x).toBeGreaterThan(x);
     expect((await saved()).y).toBe(10);
 
     // Two fingers zoom the plan.
     const level = page.getByRole("button", { name: ro("Fit the room") });
-    await expect(level).toHaveText("100%");
+    const before = (await level.textContent())!;
     await send("touchStart", [from, { x: from.x + 40, y: from.y }]);
     for (const apart of [60, 80, 100]) await send("touchMove", [from, { x: from.x + apart, y: from.y }]);
     await send("touchEnd", []);
-    await expect(level).not.toHaveText("100%");
+    await expect(level).not.toHaveText(before);
   });
 });

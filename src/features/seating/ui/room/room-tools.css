@@ -149,10 +149,6 @@
   animation: rise 200ms var(--ease) backwards;
   scroll-margin: 12px;
 }
-.room-panel.is-left {
-  right: auto;
-  left: 10px;
-}
 .room-panel:focus {
   outline: none;
 }
@@ -275,9 +271,6 @@
     box-shadow: var(--shadow-bar);
     animation: sheet-in 240ms var(--ease) backwards;
   }
-  .room-panel.is-left {
-    left: 10px;
-  }
   .room-panel {
     bottom: calc(var(--tab-bar) + 8px);
   }
@@ -290,8 +283,5 @@
     right: 10px;
     width: min(320px, 45vw);
     max-height: none;
-  }
-  .room-panel.is-left {
-    left: auto;
   }
 }
