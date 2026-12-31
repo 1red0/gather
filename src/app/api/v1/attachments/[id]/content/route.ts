@@ -3,12 +3,16 @@ import { parseId, respond, respondWith, type RouteParams } from "@/server/http";
 import { openAttachment } from "@/features/attachments/server/attachments";
 import { receiveFile } from "@/features/attachments/server/upload";
 
+/** The browser asks for files by address alone, so their wedding is in it. */
+const namedIn = (request: Request) => ({ wedding: new URL(request.url).searchParams.get("wedding") });
+
 /**
  * Download a file
  *
  * @operationId getAttachmentContent
  * @tag Receipts
  * @path idParams
+ * @query fileQuery
  * @header openWeddingHeader
  * @response 200
  * @responseDescription The file.
@@ -17,8 +21,8 @@ import { receiveFile } from "@/features/attachments/server/upload";
  * @add 404:errorAnswer:No such file.
  * @openapi-override {"responses":{"200":{"content":{"image/jpeg":{},"image/png":{},"image/webp":{},"application/pdf":{},"application/msword":{},"application/vnd.openxmlformats-officedocument.wordprocessingml.document":{}}}}}
  */
-export function GET(_request: Request, { params }: RouteParams<"id">) {
-  return respondWith(async () => openAttachment(await getDb(), parseId((await params).id)));
+export function GET(request: Request, { params }: RouteParams<"id">) {
+  return respondWith(async () => openAttachment(await getDb(), parseId((await params).id)), namedIn(request));
 }
 
 /**
@@ -29,6 +33,7 @@ export function GET(_request: Request, { params }: RouteParams<"id">) {
  * @operationId putAttachmentContent
  * @tag Receipts
  * @path idParams
+ * @query fileQuery
  * @header openWeddingHeader
  * @response 200:ok:Done.
  * @responseSet wedding,invalid
@@ -41,5 +46,5 @@ export function PUT(request: Request, { params }: RouteParams<"id">) {
   return respond(async () => {
     await receiveFile(await getDb(), parseId((await params).id), request);
     return { ok: true };
-  });
+  }, namedIn(request));
 }
