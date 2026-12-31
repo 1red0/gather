@@ -3,6 +3,7 @@ import { looksTooShort } from "@/features/guests/model/phone-numbers";
 import { tableTitle } from "@/features/seating/model/seating";
 import { plainText } from "@/shared/client/format";
 import { knownAmount } from "@/shared/client/money";
+import { GIFT_FIELDS, hasGift } from "@/shared/domain/gifts";
 import { t, tn } from "@/shared/i18n";
 
 import { choices } from "../choices";
@@ -29,7 +30,7 @@ export function guestRules(subject: Subject, form: FormState, money: GiftMoney):
     fixed: {
       ...(special && { table_id: String(weddingTable?.id ?? ""), ...everyCeremony }),
       ...(couple && { guest_side: "none", plus_one: true }),
-      ...(giftHolder && { gift_amount: "" }),
+      ...(giftHolder && Object.fromEntries(GIFT_FIELDS.map((name) => [name, ""]))),
     },
     locked: lockedFields(facts),
     choices: guestChoices(subject, facts),
@@ -45,7 +46,7 @@ export function guestRules(subject: Subject, form: FormState, money: GiftMoney):
 
 /** The bride and groom don't give gifts. Answers are changed in the list, or on the guest's link. */
 const hiddenFields = ({ couple, leavesParty }: GuestFacts): string[] => [
-  ...(couple ? ["gift_amount"] : []),
+  ...(couple ? GIFT_FIELDS : []),
   ...(leavesParty ? [] : ["rsvp_status"]),
 ];
 
@@ -53,7 +54,7 @@ const lockedFields = ({ couple, special, giftHolder, guest }: GuestFacts): strin
   ...(couple ? ["guest_side", "plus_one"] : []),
   ...(isCouple(guest?.guest_type) ? ["guest_type"] : []),
   ...(special ? ["table_id", ...CEREMONY_FIELDS] : []),
-  ...(giftHolder ? ["gift_amount"] : []),
+  ...(giftHolder ? GIFT_FIELDS : []),
 ];
 
 function guestChoices({ config, tables }: Subject, { couple, guest }: GuestFacts): Record<string, readonly Choice[]> {
@@ -111,7 +112,7 @@ function giftHint({ giftHolder, partner, picked }: GuestFacts): string | undefin
       { name: giftHolder.name },
     );
   if (partner) return t("The gift of the couple ({name} included).", { name: partner.name });
-  if (picked?.gift_amount != null)
+  if (picked && hasGift(picked))
     return t("{name}'s gift will be added to this one when you save.", { name: picked.name });
   return undefined;
 }
