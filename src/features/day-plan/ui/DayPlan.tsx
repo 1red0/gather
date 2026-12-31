@@ -80,7 +80,7 @@ export function DayPlan() {
   const showToast = useToast();
   const list = useResourceList("day-moments");
   const event = useLoaded<WeddingDates>("/api/v1/event", t("Could not load the event details."));
-  const { deleteRecord } = useRowActions(config, list, () => {});
+  const { deleteRecord } = useRowActions(config, list);
   const [editing, setEditing] = useState<{ record: DayMoment | null } | null>(null);
 
   async function make() {
