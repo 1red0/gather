@@ -7,7 +7,7 @@ import { LETTERING_NAMES, LOOK_NAMES, MATERIAL_NAMES } from "@/shared/appearance
 import { featureName } from "@/features/seating/model/room/features";
 import { itemAt } from "@/shared/item-at";
 import { choiceLabel } from "@/features/records/model/choices";
-import { capitalize } from "@/shared/client/format";
+import { capitalize, formatDate } from "@/shared/client/format";
 
 /**
  * History summaries are stored in English by the server (see the services);
@@ -68,6 +68,14 @@ const nameIn = (names: Record<string, string>, value: string) => t(names[value] 
 
 const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Edited the event details$/, () => t("Edited the event details")],
+  [
+    /^Moved the wedding from ([\d-]+) to ([\d-]+)$/,
+    (m) =>
+      t("Moved the wedding from {before} to {now}", {
+        before: formatDate(itemAt(m, 1)),
+        now: formatDate(itemAt(m, 2)),
+      }),
+  ],
   [/^Changed the guests' invitation$/, () => t("Changed the guests' invitation")],
   [/^Removed the wedding budget$/, () => t("Removed the wedding budget")],
   [

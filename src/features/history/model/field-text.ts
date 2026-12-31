@@ -17,6 +17,8 @@ const HIDDEN_FIELDS = new Set([
   "rsvp_responded_at",
   "rsvp_by_link",
   "rsvp_group_id",
+  "previous_date",
+  "date_changed_at",
   "item_table",
   "item_id",
   "plus_one",

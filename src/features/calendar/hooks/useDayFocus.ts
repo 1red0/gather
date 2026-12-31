@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 
-import { addDays, addMonths, monthOf, sameDayIn } from "../model/calendar";
+import { addDays } from "@/shared/domain/dates";
+
+import { addMonths, monthOf, sameDayIn } from "../model/calendar";
 
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 

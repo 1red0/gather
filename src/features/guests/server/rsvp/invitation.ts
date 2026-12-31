@@ -6,6 +6,7 @@ import {
   type InvitationCard,
   type InvitationPlace,
 } from "@/features/event/server/invitation-settings";
+import { previousDate } from "@/features/event/server/date-change";
 import { getPalette } from "@/features/event/server/appearance";
 import type { DB } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
@@ -58,6 +59,8 @@ export interface Invitation {
   couple: string | null;
   /** When and where the party is: the same for every invitation. */
   event: Pick<EventDetails, "event_date" | "event_time" | "location_name" | "location_address" | "location_url">;
+  /** The party's date before the couple changed it, until these guests answer again; null when it stayed. */
+  previous_date: string | null;
   /** Every place on this invitation in the order of the day: ceremonies its guests attend, then the party. */
   places: InvitationPlace[];
   /** Their answer for each ceremony on the invitation (null: not answered yet). */
@@ -133,6 +136,7 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
     card,
     couple: card?.names ?? (await coupleOnTheList(db)),
     event: guestEventView(event),
+    previous_date: await previousDate(db, holder.rsvp_responded_at),
     places,
     ceremony_answers: Object.fromEntries(ceremoniesIn(places).map((kind) => [kind, sharedAnswer(members, kind)])),
     children_count: members.reduce((sum, { children_count }) => sum + children_count, 0),
