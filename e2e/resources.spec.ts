@@ -231,6 +231,8 @@ test("an item keeps the exchange rate of a chosen day, and the rest can follow t
   await fillForm(add, "photo-videos", marker);
   // No price: other tests convert the shared budget's total at one rate.
   await add.getByLabel(`${ro("Price")} (RON)`).fill("");
+  // In lei the rates are out of the way; once one is chosen, they are in sight.
+  await add.getByText(ro("Exchange rates, for the amounts in euros")).click();
   const rate = ro("Exchange rate");
   const rest = ro("Exchange rate for what is left to pay");
   await expect(add.getByRole("combobox", { name: rate, exact: true })).toHaveValue("today");
@@ -250,6 +252,44 @@ test("an item keeps the exchange rate of a chosen day, and the rest can follow t
   const edit = page.getByRole("dialog", { name: phrases.edit });
   await expect(edit.getByLabel(ro("{label}: day", { label: rate }), { exact: true })).toHaveValue("2026-06-10");
   await expect(edit.getByRole("combobox", { name: rest, exact: true })).toHaveValue("today");
+});
+
+test("a restaurant is saved with only its name, and a wrong price folded away is shown", async ({ page }, testInfo) => {
+  const { phrases } = resource("venues");
+  await page.goto("/venues");
+  const add = page.getByRole("dialog", { name: phrases.add });
+  await openDialog(page.getByRole("button", { name: phrases.add }), add);
+  await add.getByLabel(new RegExp(`^${ro("Venue name")}`)).fill(uniqueName(testInfo, "Vizitat"));
+  const child = add.getByLabel(new RegExp(`^${ro("Children's menu price")}`));
+  const fold = add.getByText(ro("Other menu prices: vegetarian, children, vendor teams"));
+  await expect(child).toBeHidden();
+  await fold.click();
+  await child.fill("mult");
+  await fold.click();
+  await expect(child).toBeHidden();
+  await add.getByRole("button", { name: ro("Save details") }).click();
+  await expect(child).toBeFocused();
+  await child.fill("");
+  await add.getByRole("button", { name: ro("Save details") }).click();
+  await expect(add).toBeHidden();
+});
+
+test("another currency keeps the numbers, says so and offers to convert them", async ({ page }) => {
+  await page.goto("/demo/entertainments");
+  const { phrases } = resource("entertainments");
+  const add = page.getByRole("dialog", { name: phrases.add });
+  await openDialog(page.getByRole("button", { name: phrases.add }), add);
+  const currency = add.getByLabel(new RegExp(`^${ro("Currency")} \\*`));
+  await add.getByLabel(`${ro("Price")} (RON)`).fill("5200");
+  await currency.selectOption("EUR");
+  await expect(add.getByLabel(`${ro("Price")} (EUR)`)).toHaveValue("5200");
+  const convert = add.getByRole("button", { name: ro("Convert the amounts") });
+  await expectNoHorizontalScroll(page);
+  await convert.click();
+  // The demo's rate is 5.20.
+  await expect(add.getByLabel(`${ro("Price")} (EUR)`)).toHaveValue("1000");
+  await expect(convert).toHaveCount(0);
+  await expect(currency).toBeFocused();
 });
 
 test("an item in EUR takes payments one by one, and keeps them when edited", async ({ page }, testInfo) => {

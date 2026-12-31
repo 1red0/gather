@@ -7,6 +7,33 @@
   grid-template-columns: minmax(0, 1fr) 96px;
   gap: 10px;
 }
+/* The envelopes written down so far, under the form. */
+.envelopes p {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.envelopes ul {
+  max-height: 168px;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.envelopes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.envelopes strong {
+  font-variant-numeric: tabular-nums;
+}
 /* Money figures are long: scale them with the screen so four fit in a row. */
 .money-grid .metric-card {
   min-width: 0;

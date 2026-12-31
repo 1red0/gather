@@ -13,6 +13,7 @@ import {
   type MenuType,
   type RsvpStatus,
 } from "@/shared/domain/enums";
+import { NO_GIFT, type Gift } from "@/shared/domain/gifts";
 
 /** A guest as returned by the API. */
 export interface Guest {
@@ -26,8 +27,9 @@ export interface Guest {
   rsvp_status: RsvpStatus;
   table_id: number | null;
   menu_type: MenuType;
-  /** Money gift received (RON). Always null for the bride and groom. */
+  /** Money gift received, in RON and in EUR. Always null for the bride and groom. */
   gift_amount: number | null;
+  gift_amount_eur: number | null;
   /** Token of the guest's RSVP link, once one was created. */
   rsvp_token: string | null;
   /** When the guest last answered through their RSVP link (epoch ms). */
@@ -68,6 +70,10 @@ function parseChildMenus(value: string | null | undefined): ChildMenu[] {
   }
 }
 
+/** One stored for the bride or groom, from when that was possible, counts nowhere and goes at their next save. */
+const giftOf = ({ guest_type, gift_amount, gift_amount_eur }: GuestRow): Gift =>
+  isCoupleType(guest_type) ? NO_GIFT : { gift_amount, gift_amount_eur };
+
 export function toGuest(row: GuestRow): Guest {
   return {
     id: row.id,
@@ -80,8 +86,7 @@ export function toGuest(row: GuestRow): Guest {
     rsvp_status: row.rsvp_status,
     table_id: row.table_id,
     menu_type: row.menu_type,
-    // One stored for the bride or groom, from when that was possible, counts nowhere and goes at their next save.
-    gift_amount: isCoupleType(row.guest_type) ? null : row.gift_amount,
+    ...giftOf(row),
     rsvp_token: row.rsvp_token ?? null,
     rsvp_responded_at: row.rsvp_responded_at == null ? null : Number(row.rsvp_responded_at),
     rsvp_by_link: Boolean(row.rsvp_by_link),
