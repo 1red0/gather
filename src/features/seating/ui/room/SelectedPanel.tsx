@@ -1,17 +1,20 @@
 import type { SeatingTable } from "@/shared/domain/records";
 
 import type { RoomChanges } from "../../hooks/useRoomChanges";
+import type { Group } from "../../hooks/useGroup";
 import type { LoadedSeating } from "../../hooks/useSeating";
 import type { Spot } from "../../model/room/arrange";
 import type { Item } from "../../model/room/items";
 import type { PlanFeature, Room } from "../../model/room/types";
 import { FeaturePanel } from "./FeaturePanel";
+import { GroupPanel } from "./GroupPanel";
 import type { PanelFrame } from "./RoomPanel";
 import { TablePanel } from "./TablePanel";
 
 /** The panel about whatever is selected on the plan. */
 export function SelectedPanel({
   selected,
+  group,
   features,
   spots,
   room,
@@ -21,6 +24,8 @@ export function SelectedPanel({
   ...panel
 }: {
   selected: Item | null;
+  /** Tables picked together, when nothing is open. */
+  group: Group;
   seating: LoadedSeating;
   features: PlanFeature[];
   spots: Map<number, Spot>;
@@ -34,6 +39,8 @@ export function SelectedPanel({
   frame: PanelFrame;
 }) {
   const { seating, changes } = panel;
+  if (!selected && group.members.length > 0)
+    return <GroupPanel group={group} room={room} changes={changes} frame={{ ...panel.frame, onClose: group.clear }} />;
   const table = selected?.type === "table" && seating.tables.find(({ id }) => id === selected.id);
   if (table)
     return <TablePanel table={table} spot={spots.get(table.id)} onEdit={onEditTable} onCopy={onCopy} {...panel} />;

@@ -43,7 +43,11 @@ export function useRoomChanges(seating: LoadedSeating, data: RoomPlanData, layou
   const saveFeature = (feature: PlanFeature, changes: Partial<PlanFeature>, message: string) =>
     void runMove(() => items.save(feature, changes, message), notSaved(featureName(feature)));
 
-  function move({ type, id, at }: Moving) {
+  const placeTables = (places: TableChange[], message: string) =>
+    void runMove(() => saveTables(places, message), otherwise);
+  function move({ type, id, at, others }: Moving) {
+    if (others?.length)
+      return placeTables([{ id, ...at }, ...others], tn(others.length + 1, "{n} table moved.", "{n} tables moved."));
     if (type === "table") {
       const table = tables.find((item) => item.id === id);
       if (table) saveTable(table, { id, ...at }, t("{table} moved.", { table: tableTitle(table) }));
@@ -61,6 +65,8 @@ export function useRoomChanges(seating: LoadedSeating, data: RoomPlanData, layou
     next: steps.next,
 
     move,
+    /** Several tables at once, as one change. */
+    placeTables,
     /** To an exact place, as near to it as the room allows. */
     moveTo: (item: Item, at: Point) =>
       move({ ...item, at: clampToRoom(at, halfExtentOf(item, tables, data.features), room) }),

@@ -11,6 +11,7 @@ import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { createPortal } from "react-dom";
 
 import { useCopies } from "../../hooks/useCopies";
+import { useGroup } from "../../hooks/useGroup";
 import { useFullScreen } from "../../hooks/useFullScreen";
 import { usePlanControls } from "../../hooks/usePlanControls";
 import { usePhoneView } from "../../hooks/usePhoneView";
@@ -91,6 +92,7 @@ function OpenRoomPlan({
   const { room, positions, spots, resting } = layout;
   const changes = useRoomChanges(seating, data, layout, changeRoom);
   const selection = useSelectedItem(svg, panel, show);
+  const group = useGroup(tables, layout, selection, moving);
   const named = { tables, features: data.features };
 
   /** The plan takes the keyboard back from the panel of what was removed. */
@@ -99,7 +101,7 @@ function OpenRoomPlan({
       selection.clear();
       svg.current?.focus({ preventScroll: true });
     });
-  const { controls, handlers, isMovingByKeys } = usePlanControls(
+  const { controls, handlers, box, isMovingByKeys } = usePlanControls(
     { svg, canvas },
     canEdit,
     seatByTap(seating, selection),
@@ -107,6 +109,8 @@ function OpenRoomPlan({
       ...named,
       room,
       positions,
+      spots,
+      group,
       moving,
       onMoving: setMoving,
       onMoved: changes.move,
@@ -128,6 +132,7 @@ function OpenRoomPlan({
   const details = (
     <SelectedPanel
       selected={selection.selected}
+      group={group}
       seating={seating}
       features={data.features}
       spots={spots}
@@ -159,6 +164,7 @@ function OpenRoomPlan({
           hasTables={tables.length > 0}
           onArrange={() => setIsArranging(true)}
           changes={changes}
+          group={group}
           onAdded={({ id }) => selection.open({ type: "feature", id })}
           isFull={isFull}
           toggleFull={toggleFull}
@@ -174,13 +180,14 @@ function OpenRoomPlan({
               canEdit={canEdit}
               controls={controls}
               handlers={handlers}
+              box={box}
             />
           </div>
           {side && isBeside ? createPortal(details, side) : details}
         </div>
         <RoomStatus layout={layout} sizeIsSaved={data.saved} canEdit={canEdit} />
         {canEdit && <RoomProblems {...resting} named={named} onShow={selection.open} />}
-        {!selection.selected && <RoomHint canEdit={canEdit} />}
+        <RoomHint canEdit={canEdit} isQuiet={group.hasPanel} />
         <RoomVoice canEdit={canEdit} saying={saying} />
       </div>
     </>

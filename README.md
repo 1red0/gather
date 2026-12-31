@@ -233,7 +233,10 @@ table, candy bar, salt bar, gentlemen's corner, photo corner, entrance, walls an
 round or square pillars (drawn without a name, to shape the room) or anything else,
 each with its own size and label. The panel of a table or an item has its exact place
 in metres, to type from the venue's sketch, and "Duplicate" (Ctrl+D) for another one
-like it. "Preset layouts" shows ways to lay
+like it. Pick several tables with Shift and a click, with a box drawn with Shift, or with
+"Pick several", then move them together, or put them in a row, in a column or at equal
+spaces. While something moves, lines show what it stands in line with, where it also
+catches, and how many metres are free around it. "Preset layouts" shows ways to lay
 them out, each drawn before anything moves: around the dance floor, in straight
 rows or staggered. On a phone the plan itself shows them, one at a time and as
 wide as the screen. Choose whether it places only the tables without a place yet,

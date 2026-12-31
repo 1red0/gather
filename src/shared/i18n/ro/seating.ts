@@ -102,6 +102,21 @@ export const seating = {
   "marked * in this plan": "marcați cu * în acest plan",
   "Could not load the room plan.": "Planul sălii nu a putut fi încărcat.",
   "Could not save the room plan.": "Planul sălii nu a putut fi salvat.",
+  "{table} is locked, so it stays where it is.": "{table} este blocată, așa că rămâne unde este.",
+  "{n} table moved.": "{n} masă mutată.",
+  "{n} tables moved.": "{n} {de}mese mutate.",
+  "{n} table put in line.": "{n} masă aliniată.",
+  "{n} tables put in line.": "{n} {de}mese aliniate.",
+  "{n} table picked": "{n} masă aleasă",
+  "{n} tables picked": "{n} {de}mese alese",
+  "Pick at least one more.": "Mai alege cel puțin una.",
+  "Drag one of them and the others come along.": "Trage una dintre ele și celelalte vin cu ea.",
+  "In a row": "Pe un rând",
+  "In a column": "Pe o coloană",
+  "Equal spaces": "Spații egale",
+  "Pick several": "Alege mai multe",
+  "Draw a box with Shift to pick several tables, and move them together.":
+    "Ține apăsat Shift și trage un chenar în jurul mai multor mese, ca să le muți împreună.",
   "{table} added.": "{table} a fost adăugată.",
   "Round pillar": "Stâlp rotund",
   "Square pillar": "Stâlp pătrat",
@@ -134,8 +149,8 @@ export const seating = {
   "{item} updated.": "{item}: modificat.",
   "Drag tables and room items to move them. Drop guests from the list onto a table to seat them.":
     "Trage mesele și elementele sălii ca să le muți. Trage invitații din listă pe o masă ca să-i așezi.",
-  "The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it. Space picks it up: the arrows move it, a metre at a time with Shift, Space puts it down and Escape puts it back. Delete removes a room item.":
-    "Săgețile trec de la o masă la alta, iar numărul unei mese duce la ea. Enter o deschide. Spațiu o ridică: săgețile o mută, câte un metru cu Shift, Spațiu o lasă jos și Escape o pune la loc. Delete scoate un element din sală.",
+  "The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it. Space picks it up: the arrows move it, a metre at a time with Shift, Space puts it down and Escape puts it back. Shift and Enter pick several tables, which move together. Delete removes a room item.":
+    "Săgețile trec de la o masă la alta, iar numărul unei mese duce la ea. Enter o deschide. Spațiu o ridică: săgețile o mută, câte un metru cu Shift, Spațiu o lasă jos și Escape o pune la loc. Shift și Enter aleg mai multe mese, care se mută împreună. Delete scoate un element din sală.",
   "The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it.":
     "Săgețile trec de la o masă la alta, iar numărul unei mese duce la ea. Enter o deschide.",
   "{x} m from the left, {y} m from the top": "la {x} m de la stânga și {y} m de sus",

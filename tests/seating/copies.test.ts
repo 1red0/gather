@@ -54,7 +54,11 @@ describe("a copy of a table", () => {
 
 it("works in the demo too", async () => {
   const demo = demoApi();
-  type Row = { id: number; table_type: string; capacity: number };
+  interface Row {
+    id: number;
+    table_type: string;
+    capacity: number;
+  }
   const list = async () => (await demo("/api/v1/tables", "GET", undefined)) as Row[];
   const before = await list();
   const table = before.find(({ table_type }) => table_type === "guests")!;
