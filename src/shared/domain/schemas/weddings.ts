@@ -46,5 +46,10 @@ export type WeddingInput = z.infer<typeof weddingCreateSchema>;
 /** A wedding's new name, or its name typed again to delete it. */
 export const weddingNameSchema = z.strictObject({ name: weddingName });
 
+/** Who a wedding is offered to, with its name typed again. */
+export const weddingOfferSchema = z.strictObject({ user_id: z.int().positive(), name: weddingName });
+
+export type WeddingOffer = z.infer<typeof weddingOfferSchema>;
+
 /** How much a wedding's receipts may take, in MB. The most depends on the total (features/attachments/server/storage.ts). */
 export const storageLimitSchema = z.strictObject({ limit_mb: z.int().min(1).max(MAX_STORAGE_MB) });
