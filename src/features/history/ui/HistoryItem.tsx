@@ -1,13 +1,10 @@
-import { formatDateTime, humanize } from "@/shared/client/format";
+import { formatTime, humanize } from "@/shared/client/format";
 import { t, tn } from "@/shared/i18n";
 import { BadgeIcon } from "@/shared/ui/Icons";
 
 import type { Names } from "../model/field-text";
-import { changeLines, deletesFile, type Entry, isErased, isUndo } from "../model/changes";
+import { actorName, changeLines, deletesFile, type Entry, isErased, isUndo } from "../model/changes";
 import { translateSummary } from "../model/history-text";
-
-/** Changes made by no member in particular; everyone else is a username. */
-const ACTOR_LABELS = new Set(["RSVP link", "Master account"]);
 
 const KINDS = new Map([
   ["create", { icon: "plus", label: "Added" }],
@@ -76,7 +73,7 @@ export function HistoryItem({
       <div className="history-body">
         <p className="history-summary">{translateSummary(entry.summary)}</p>
         <p className="history-meta">
-          {formatDateTime(entry.at)} · {ACTOR_LABELS.has(entry.actor) ? t(entry.actor) : entry.actor}
+          {formatTime(entry.at)} · {actorName(entry.actor)}
           {entry.undone_at ? ` · ${t("reverted")}` : ""}
         </p>
         {isFirst && <p className="history-first">{t("Revert this one first.")}</p>}

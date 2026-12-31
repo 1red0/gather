@@ -1,5 +1,5 @@
 import type { Guest, SeatingTable, ShownGuest } from "@/shared/domain/records";
-import { matchesSearch } from "@/features/guests/model/guest-search";
+import { matchesSearch } from "@/shared/domain/search";
 import { isSpecialGuest } from "@/features/guests/model/pairs";
 import { t, tn } from "@/shared/i18n";
 

@@ -50,3 +50,11 @@ export function placePoint(center: Point, offset: Point, rotation: number): Poin
   const turned = turn(offset, rotation);
   return { x: center.x + turned.x, y: center.y + turned.y };
 }
+
+/** What several things take together. */
+export const boxAround = (boxes: Box[]): Box => ({
+  left: Math.min(...boxes.map(({ left }) => left)),
+  top: Math.min(...boxes.map(({ top }) => top)),
+  right: Math.max(...boxes.map(({ right }) => right)),
+  bottom: Math.max(...boxes.map(({ bottom }) => bottom)),
+});

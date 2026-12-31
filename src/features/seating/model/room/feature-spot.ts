@@ -1,4 +1,4 @@
-import { featureHalfExtent } from "./features";
+import { featureHalfExtent, isUnlabelled } from "./features";
 import { boxAt, clampToRoom, outsideRoom, overlapBoxes, round, snap } from "./geometry";
 import { tableHalfExtent } from "./table-size";
 import type { Box, PlanFeature, PlanTable, Point, Room } from "./types";
@@ -23,7 +23,8 @@ const spotsAround = ({ x, y }: Point, furthest: number): Point[] =>
 type Spot = Point & { placed?: boolean };
 
 /** What stands in the room already. */
-interface Standing {
+export interface Standing {
+  room: Room;
   tables: PlanTable[];
   positions: Map<number, Spot>;
   features: PlanFeature[];
@@ -41,26 +42,21 @@ const tableBoxes = ({ tables, positions }: Standing): Box[] =>
 /** Where an item of this kind usually stands: the stage and the band at the top wall, what guests walk up to at the side. */
 function usualSpot(kind: string, room: Room): Point {
   if (kind === "stage" || kind === "dj") return { x: room.width / 2, y: 0 };
-  const inTheMiddle = ["dance_floor", "wall", "other"].includes(kind);
+  const inTheMiddle = isUnlabelled(kind) || ["dance_floor", "other"].includes(kind);
   return { x: inTheMiddle ? room.width / 2 : room.width, y: room.length / 2 };
 }
 
 /**
- * A spot for a new item, always inside the room: the nearest to where its kind
- * usually stands that touches nothing. In a full room it stands on as little as
- * possible, rather on tables, which are moved more easily, than on other items.
+ * The spot nearest to a point, always inside the room, where something this big
+ * touches nothing. In a full room it stands on as little as possible, rather on
+ * tables, which are moved more easily, than on other items.
  */
-export function spotForFeature(
-  { kind, width, length }: Pick<PlanFeature, "kind" | "width" | "length">,
-  { room, ...standing }: { room: Room } & Standing,
-): Point {
-  const half = { x: width / 2, y: length / 2 };
-  // A door goes on the wall facing the head table, in the middle.
-  if (kind === "entrance") return { x: round(room.width / 2), y: round(room.length - half.y) };
-  const [items, tables] = [featureBoxes(standing), tableBoxes(standing)];
-  const start = clampToRoom(usualSpot(kind, room), half, room);
+function freeSpotNear(near: Point, half: Point, standing: Standing, beside: Box[] = []): Point {
+  const { room } = standing;
+  const [items, tables] = [[...featureBoxes(standing), ...beside], tableBoxes(standing)];
   const touched = (at: Point, boxes: Box[]) =>
     boxes.filter((other) => overlapBoxes(boxAt(at, half), other, GAP)).length;
+  const start = clampToRoom(near, half, room);
   let best = { at: start, cost: Infinity };
   for (const at of spotsAround(start, Math.hypot(room.width, room.length))) {
     if (outsideRoom(boxAt(at, half), room)) continue;
@@ -70,3 +66,19 @@ export function spotForFeature(
   }
   return best.at;
 }
+
+/** A spot for a new item: the nearest free one to where its kind usually stands. */
+export function spotForFeature(
+  { kind, width, length }: Pick<PlanFeature, "kind" | "width" | "length">,
+  standing: Standing,
+): Point {
+  const { room } = standing;
+  const half = { x: width / 2, y: length / 2 };
+  // A door goes on the wall facing the head table, in the middle.
+  if (kind === "entrance") return { x: round(room.width / 2), y: round(room.length - half.y) };
+  return freeSpotNear(usualSpot(kind, room), half, standing);
+}
+
+/** The free spot nearest to what is copied, for a copy that takes as much. */
+export const spotForCopy = (at: Point, half: Point, standing: Standing): Point =>
+  freeSpotNear(at, half, standing, [boxAt(at, half)]);

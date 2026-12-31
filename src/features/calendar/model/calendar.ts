@@ -145,7 +145,7 @@ export function calendarItems(
       kind: "task",
       date: task.due_date,
       title: task.title,
-      detail: null,
+      detail: task.assignee,
       record: { resource: "tasks", id: task.id },
       done: task.done,
     }));

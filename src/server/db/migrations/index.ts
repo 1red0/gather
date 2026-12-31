@@ -60,6 +60,7 @@ import * as dateChanged from "./2027_01_04_date_changed";
 import * as rsvpByLink from "./2027_01_04_rsvp_by_link";
 import * as plannedPayments from "./2027_01_05_planned_payments";
 import * as firstSteps from "./2027_01_05_first_steps";
+import * as taskAssignee from "./2027_01_06_task_assignee";
 import * as vendorContacts from "./2027_01_06_vendor_contacts";
 import * as giftsInEuros from "./2027_01_07_gifts_in_euros";
 import { ddlOf, type Ddl, type MigrationStep } from "./ddl";
@@ -131,6 +132,7 @@ const STEPS: Record<string, MigrationStep> = {
   "2027_01_04_rsvp_by_link": rsvpByLink,
   "2027_01_05_planned_payments": plannedPayments,
   "2027_01_05_first_steps": firstSteps,
+  "2027_01_06_task_assignee": taskAssignee,
   "2027_01_06_vendor_contacts": vendorContacts,
   "2027_01_07_gifts_in_euros": giftsInEuros,
 };

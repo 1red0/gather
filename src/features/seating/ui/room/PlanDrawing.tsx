@@ -16,6 +16,7 @@ import { freeSeats, seatsTaken, tableNumber } from "../../model/seating";
 import { LiftedNumber } from "./DrawnTable";
 import { FeatureOnPlan } from "./FeatureOnPlan";
 import { RaisedItem } from "./ItemOnPlan";
+import { PlacingLines } from "./PlacingLines";
 import { RoomFloor } from "./RoomFloor";
 import { KEYS_HINT } from "./RoomNotes";
 import { TableOnPlan } from "./TableOnPlan";
@@ -47,13 +48,14 @@ export function PlanDrawing({
   canEdit,
   controls,
   handlers,
+  box,
 }: {
   svg: RefObject<SVGSVGElement | null>;
   seating: LoadedSeating;
   layout: RoomLayout;
   view: PlanView;
   canEdit: boolean;
-} & Pick<ReturnType<typeof usePlanControls>, "controls" | "handlers">) {
+} & Pick<ReturnType<typeof usePlanControls>, "controls" | "handlers" | "box">) {
   const { tables, guests, selected: party } = seating;
   const { room, positions, features, problems } = layout;
   const drop = useGuestDrop(canEdit, seating.move);
@@ -102,6 +104,19 @@ export function PlanDrawing({
           at={{ x: raisedAt.x, y: raisedAt.y }}
           controls={controls}
           {...(raised.type === "table" && { dropProps: drop.dropProps(itemKey(raised), raised.id) })}
+        />
+      )}
+      {controls.moving && (
+        <PlacingLines moving={controls.moving} tables={tables} layout={layout} size={view.minLabel * 1.1} />
+      )}
+      {box && (
+        <rect
+          className="room-pick-box"
+          x={box.left}
+          y={box.top}
+          width={box.right - box.left}
+          height={box.bottom - box.top}
+          vectorEffect="non-scaling-stroke"
         />
       )}
       <LiftedTable moving={controls.moving} tables={tables} view={view} />
