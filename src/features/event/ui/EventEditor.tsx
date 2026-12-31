@@ -1,9 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { CEREMONIES } from "@/shared/domain/enums";
-import type { Guest, Venue } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
@@ -11,10 +10,12 @@ import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { useEventForm } from "../hooks/useEventForm";
 import { withCeremonySaved } from "../model/ceremony-guests";
-import { invitationPreview, type PlannerEvent } from "../model/event-form";
+import type { EventData } from "../model/event-data";
+import { invitationPreview, isAfterParty } from "../model/event-form";
 import { CeremonyGuests } from "./CeremonyGuests";
 import { EventPreview } from "./EventPreview";
 import { EventSlotFields } from "./EventSlotFields";
+import { MoveWedding } from "./MoveWedding";
 
 /** Sticks to the bottom of the screen while there is something to save. */
 const SaveBar = ({ changed, busy }: { changed: boolean; busy: boolean }) => (
@@ -26,17 +27,12 @@ const SaveBar = ({ changed, busy }: { changed: boolean; busy: boolean }) => (
   </div>
 );
 
-export interface EventData {
-  event: PlannerEvent;
-  venues: Venue[];
-  guests: Guest[];
-}
-
 /** The three places' form, what guests will see of it, and who comes to each ceremony. */
 export function EventEditor({ event, venues, guests: loadedGuests }: EventData) {
   const canEdit = useCanEdit();
-  const { form, change, changed, busy, error, save } = useEventForm(event);
   const [guests, setGuests] = useState(loadedGuests);
+  const showGuests = useCallback((fresh: EventData) => setGuests(fresh.guests), []);
+  const { form, change, changed, busy, error, save, moving } = useEventForm(event, showGuests);
   return (
     <>
       <div className="event-layout">
@@ -49,6 +45,7 @@ export function EventEditor({ event, venues, guests: loadedGuests }: EventData) 
                 slot={slot}
                 form={form[slot]}
                 venues={venues}
+                afterParty={isAfterParty(slot, form)}
                 onChange={(values) => change(slot, values)}
               />
             ))}
@@ -66,6 +63,7 @@ export function EventEditor({ event, venues, guests: loadedGuests }: EventData) 
         </form>
         <EventPreview places={invitationPreview(form, venues)} changed={changed} />
       </div>
+      {moving && <MoveWedding {...moving} />}
 
       <div className="ceremony-guests-grid">
         {CEREMONIES.map((ceremony) => (

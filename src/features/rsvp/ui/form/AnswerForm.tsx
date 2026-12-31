@@ -10,6 +10,7 @@ import { ceremoniesOf } from "../../model/rsvp-link";
 import { goToQuestion } from "./Asked";
 import { ChildrenQuestion } from "./ChildrenQuestion";
 import { MenuQuestion } from "./MenuQuestion";
+import { DateChanged } from "./DateChanged";
 import { Places } from "./Places";
 import { PlusOneQuestion } from "./PlusOneQuestion";
 import type { QuestionProps } from "./question";
@@ -112,6 +113,7 @@ export function AnswerForm({
       {deadline && todayIso() <= deadline && (
         <p className="rsvp-deadline">{t("You can respond until {date}.", { date: formatDate(deadline) })}</p>
       )}
+      <DateChanged link={link} />
       <Questions {...question} missing={tried ? missing : null} />
       {/* Always shown: guests can leave a message whatever (and in whichever order) they answer. */}
       <label className="form-field rsvp-message">

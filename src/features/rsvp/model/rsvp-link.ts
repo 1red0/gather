@@ -32,6 +32,8 @@ export interface RsvpLink {
   /** The couple's names; null while the app doesn't know them. */
   couple?: string | null;
   event?: EventDetails;
+  /** The party's date before the couple changed it, until these guests answer again. */
+  previous_date?: string | null;
   /** The ceremonies this invitation's guests attend, then the party. */
   places?: InvitationPlace[];
   /** Their answer for each ceremony on the invitation. */
