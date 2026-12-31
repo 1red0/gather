@@ -25,6 +25,7 @@ import {
   saveChoice,
   saveEvent,
   saveInvitation,
+  saveQuestionsPhone,
 } from "./settings";
 import { get, undo, type DemoStore, type Values } from "./store";
 import { addTables, allTables, copyTable, deleteTable, saveTable } from "./tables";
@@ -45,11 +46,17 @@ type Answer = (store: DemoStore, request: Request) => unknown;
 const listed = (store: DemoStore, name: string, { table }: DemoList) =>
   name === "tables" ? allTables(store) : store.rows[table];
 
-const overview: Answer = (store) =>
-  Object.fromEntries(Object.entries(LISTS).map(([name, list]) => [name, listed(store, name, list)]));
+/** Every list but the wedding day's, which has a page of its own. */
+const overview: Answer = (store) => {
+  const { "day-moments": _own, ...lists } = LISTS;
+  return Object.fromEntries(Object.entries(lists).map(([name, list]) => [name, listed(store, name, list)]));
+};
 
 const saveEventOrCeremony: Answer = (store, { key, body }) =>
   key === "ceremony-guests" ? setCeremony(store, body) : saveEvent(store, body);
+
+const saveInvitationOrPhone: Answer = (store, { key, body }) =>
+  key === "contact" ? saveQuestionsPhone(store, body) : saveInvitation(store, body);
 
 const saveRoomOrTables: Answer = (store, { key, body }) =>
   key === "tables" ? placeTables(store, body) : saveRoom(store, body);
@@ -70,7 +77,7 @@ const PAGES: Record<string, Answer> = {
   "GET budget": budget,
   "PUT budget": (store, { body }) => saveBudget(store, body),
   "GET invitation": invitation,
-  "PUT invitation": (store, { body }) => saveInvitation(store, body),
+  "PUT invitation": saveInvitationOrPhone,
   "GET room": room,
   "PUT room": saveRoomOrTables,
   "POST room": (store, { body }) => addFeature(store, body),

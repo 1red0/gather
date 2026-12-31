@@ -23,13 +23,14 @@ import {
   photoVideoCreateSchema,
   photoVideoUpdateSchema,
 } from "@/shared/domain/schemas/expenses";
+import { dayMomentCreateSchema, dayMomentUpdateSchema } from "@/shared/domain/schemas/day-moments";
 import { taskCreateSchema, taskUpdateSchema } from "@/shared/domain/schemas/tasks";
 import { venueCreateSchema, venueUpdateSchema } from "@/shared/domain/schemas/venues";
 import { type RefusalCode, said } from "@/shared/domain/refusals";
 import { HttpError, refuse } from "@/shared/errors";
 
 export type SimpleTable =
-  "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "other_expenses" | "tasks";
+  "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "other_expenses" | "tasks" | "day_moments";
 
 /**
  * A resource with plain create/read/update/delete behavior and no
@@ -165,4 +166,12 @@ export const tasksResource: SimpleResource = {
   updateSchema: taskUpdateSchema,
   toApi: (row) => ({ ...row, done: Boolean(row.done) }),
   describe: (row) => `task "${text(row.title, "untitled")}"`,
+};
+
+export const dayMomentsResource: SimpleResource = {
+  table: "day_moments",
+  missing: "momentNotFound",
+  createSchema: dayMomentCreateSchema,
+  updateSchema: dayMomentUpdateSchema,
+  describe: (row) => `moment "${text(row.title, "untitled")}"`,
 };

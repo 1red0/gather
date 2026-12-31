@@ -3,6 +3,7 @@ import {
   coupleOnTheList,
   getInvitationCard,
   invitationPlaces,
+  questionsPhone,
   type InvitationCard,
   type InvitationPlace,
 } from "@/features/event/server/invitation-settings";
@@ -59,6 +60,8 @@ export interface Invitation {
   couple: string | null;
   /** When and where the party is: the same for every invitation. */
   event: Pick<EventDetails, "event_date" | "event_time" | "location_name" | "location_address" | "location_url">;
+  /** Whom they call with questions; null when the couple wrote no phone for that. */
+  questions_phone: string | null;
   /** The party's date before the couple changed it, until these guests answer again; null when it stayed. */
   previous_date: string | null;
   /** Every place on this invitation in the order of the day: ceremonies its guests attend, then the party. */
@@ -136,6 +139,7 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
     card,
     couple: card?.names ?? (await coupleOnTheList(db)),
     event: guestEventView(event),
+    questions_phone: await questionsPhone(db),
     previous_date: await previousDate(db, holder.rsvp_responded_at),
     places,
     ceremony_answers: Object.fromEntries(ceremoniesIn(places).map((kind) => [kind, sharedAnswer(members, kind)])),

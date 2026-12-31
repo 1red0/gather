@@ -2,7 +2,6 @@
 
 import { useAttachments } from "@/features/attachments/hooks/useAttachments";
 import { useResource } from "@/features/records/hooks/useResource";
-import type { ResourceKey } from "@/features/records/model/resource-config";
 import { RecordEditor } from "@/features/records/ui/RecordEditor";
 import type { ApiRecord } from "@/shared/client/api";
 import type { PlannerData } from "@/shared/domain/records";
@@ -11,7 +10,7 @@ import { useToast } from "@/shared/ui/Toast";
 
 /** What the form is open for: a record, or a new task. */
 export interface Editing {
-  key: ResourceKey;
+  key: keyof PlannerData;
   record: ApiRecord | null;
 }
 

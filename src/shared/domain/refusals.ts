@@ -146,6 +146,7 @@ export const REFUSALS = {
   photoVideoNotFound: "Photo/video service not found",
   expenseNotFound: "Expense not found",
   taskNotFound: "Task not found",
+  momentNotFound: "Moment not found",
   noSuchVenue: "Selected venue does not exist",
   restaurantNeeded: "The event venue must be a restaurant",
   churchNeeded: "The religious ceremony needs a church or a restaurant",

@@ -1,31 +1,14 @@
-import { refuse } from "@/shared/errors";
-import { RSVP_ACTOR } from "@/shared/domain/history";
-import { runAs } from "@/server/actor";
-import { RSVP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
 import { getDb } from "@/server/db";
 import { invitationResponseSchema } from "@/shared/domain/schemas/rsvp";
 import { readJson, respond, type RouteParams } from "@/server/http";
-import { getInvitation, invitationEventId } from "@/features/guests/server/rsvp/invitation";
+import { getInvitation } from "@/features/guests/server/rsvp/invitation";
+import { onLink, RSVP_LINK } from "@/features/guests/server/rsvp/public-link";
 import { respondToInvitation } from "@/features/guests/server/rsvp/respond";
 
 /*
  * Public: guests answer their invitation through a private link, without an
  * account. Unknown tokens count against the caller's network address.
  */
-
-const PUBLIC = { public: true, actor: { userId: null, name: RSVP_ACTOR } } as const;
-async function guarded<T>(request: Request, token: string, work: () => Promise<T | null>): Promise<T> {
-  const db = await getDb();
-  const address = clientAddress(request);
-  await assertNotThrottled(db, RSVP_RULE, address);
-  const eventId = await invitationEventId(db, token);
-  const result = eventId === null ? null : await runAs({ ...PUBLIC.actor, eventId }, work);
-  if (result === null) {
-    await noteFailure(db, RSVP_RULE, address);
-    throw refuse(404, "rsvpLinkNotValid");
-  }
-  return result;
-}
 
 /**
  * Get the invitation behind an RSVP link
@@ -42,8 +25,8 @@ async function guarded<T>(request: Request, token: string, work: () => Promise<T
 export function GET(request: Request, { params }: RouteParams<"token">) {
   return respond(async () => {
     const { token } = await params;
-    return guarded(request, token, async () => getInvitation(await getDb(), token));
-  }, PUBLIC);
+    return onLink(request, token, async () => getInvitation(await getDb(), token));
+  }, RSVP_LINK);
 }
 
 /**
@@ -70,6 +53,6 @@ export function POST(request: Request, { params }: RouteParams<"token">) {
   return respond(async () => {
     const { token } = await params;
     const answer = await readJson(request, invitationResponseSchema);
-    return guarded(request, token, async () => respondToInvitation(await getDb(), token, answer));
-  }, PUBLIC);
+    return onLink(request, token, async () => respondToInvitation(await getDb(), token, answer));
+  }, RSVP_LINK);
 }

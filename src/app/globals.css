@@ -35,6 +35,7 @@
 @import "../features/accounts/ui/sign-in.css";
 @import "../features/api-reference/ui/api-reference.css";
 @import "../features/attachments/ui/attachments.css";
+@import "../features/day-plan/ui/day-plan.css";
 @import "../features/calendar/ui/agenda.css";
 @import "../features/calendar/ui/calendar-kinds.css";
 @import "../features/calendar/ui/calendar.css";

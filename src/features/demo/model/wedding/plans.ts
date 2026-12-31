@@ -17,6 +17,26 @@ export function addTasks({ add, say }: WeddingWriter): void {
     add("tasks", { title: say(ro, en), due_date: dayFromNow(days), assignee, done });
 }
 
+export function addDayPlan({ add, say }: WeddingWriter): void {
+  const home = say("Acasă la mireasă", "The bride's home");
+  const godparents = say("Nașii", "The godparents");
+  for (const [time, ro, en, place, assignee, details] of [
+    ["09:00", "Coafură și machiaj", "Hair and make-up", home, "Ana", null],
+    ["11:00", "Vine fotograful", "The photographer arrives", home, "Mihai", null],
+    ["14:00", "Plecăm spre biserică", "We leave for the church", null, godparents, null],
+    ["21:00", "Dansul mirilor", "The first dance", null, "DJ", null],
+    [
+      "00:30",
+      "Tortul",
+      "The cake",
+      null,
+      null,
+      say("Cu lumânări, după ce se sting luminile.", "With candles, once the lights are off."),
+    ],
+  ] as const)
+    add("day_moments", { time, title: say(ro, en), place, assignee, details });
+}
+
 export function addDetails({ add }: WeddingWriter): void {
   add("event_details", {
     event_date: demoWeddingDay(),
@@ -35,6 +55,7 @@ export function addDetails({ add }: WeddingWriter): void {
     invitation_design: "flower-heart",
     invitation_names: "Ana & Mihai",
     invitation_message: null,
+    questions_phone: null,
     budget_amount: 90_000,
     budget_currency: "RON",
   });

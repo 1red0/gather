@@ -17,6 +17,7 @@ import {
   SAMPLE_NAMES,
   type GuestCount,
 } from "./InvitationPreview";
+import { QuestionsPhone } from "./QuestionsPhone";
 
 type Invitation = ReturnType<typeof useInvitation>;
 
@@ -156,15 +157,19 @@ export function InvitationSettings() {
   useUnsavedWarning(invitation.hasUnsavedTyping);
   if (!invitation.isLoaded) return null;
   return (
-    <SettingsRow
-      id="invitation"
-      title={t("Your guests' invitation")}
-      hint={t("What a guest sees when they open their link, before they answer. Tap one to watch it.")}
-    >
-      <WordsForm invitation={invitation} />
-      <GuestCountSwitch count={count} onPick={setCount} />
-      <InvitationPicker invitation={invitation} count={count} />
-      <PickedPreview invitation={invitation} count={count} onCount={setCount} />
-    </SettingsRow>
+    <>
+      <SettingsRow
+        id="invitation"
+        title={t("Your guests' invitation")}
+        hint={t("What a guest sees when they open their link, before they answer. Tap one to watch it.")}
+      >
+        <WordsForm invitation={invitation} />
+        <GuestCountSwitch count={count} onPick={setCount} />
+        <InvitationPicker invitation={invitation} count={count} />
+        <PickedPreview invitation={invitation} count={count} onCount={setCount} />
+      </SettingsRow>
+      {/* Undo puts another phone there: the field starts from it. */}
+      <QuestionsPhone key={invitation.phone} phone={invitation.phone} onSaved={invitation.showPhone} />
+    </>
   );
 }

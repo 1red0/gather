@@ -42,6 +42,16 @@ describe("the to-do list", () => {
     expect(of("nobody")).toEqual([3]);
   });
 
+  it("goes by the hour within a day", () => {
+    const due_date = "2027-03-20";
+    const day = [
+      aTask({ id: 1, due_date }),
+      aTask({ id: 2, due_date, due_time: "17:00" }),
+      aTask({ id: 3, due_date, due_time: "09:30" }),
+    ];
+    expect(ids(chosenRecords(day, resource("tasks"), EVERYTHING))).toEqual([3, 2, 1]);
+  });
+
   it("has a heading for what is late, each month and what has no day", () => {
     expect([...monthHeadings(chosen(""), EVERYTHING)]).toEqual([
       [4, "Late"],
